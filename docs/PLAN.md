@@ -23,3 +23,15 @@ Later: gap-filling and designs for supported modded woods.
 - **Fences:** need `#minecraft:wooden_fences`; gates need `#minecraft:fence_gates` and `#c:fence_gates/wooden`.
 - **Mosaic slabs and stairs:** keep them out of `wooden_slabs` and `wooden_stairs`, as vanilla does.
 - **Burning:** fuel is per item (data map) and flammability is per block; ladders, bookshelves, tables and mosaic need both.
+
+## Step 3 and 4 notes (from reading the 26.1.2 source)
+Effort: shelf 1, chiseled bookshelf and barrel 1-2, lectern 2, hanging signs 3, composter 4, chests 4 (out of 5).
+- **Recipes:** the base chest, barrel, composter, bookshelf and lectern recipes accept any planks or slabs, so wood
+  variants need another route, as in step 2. Extra shelf and sign designs would also clash on the same stripped log.
+- **Block entities:** `BlockEntityTypeAddBlocksEvent` is enough for all of them. Chests also need their own type, because
+  the chest texture follows the block entity type.
+- **Composter:** farmers only use the vanilla block, and NeoForge's hopper wrapper rejects others. Its loot table names
+  `minecraft:composter`.
+- **Trapped chest:** tag it both `c:chests/wooden` and `c:chests/trapped`, or neither.
+- **Register by hand:** villager job sites, chest and composter item capabilities, fuel, flammability.
+- **Chests:** cats, copper golems and donkeys only recognise vanilla's.
