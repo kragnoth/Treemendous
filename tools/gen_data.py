@@ -58,6 +58,9 @@ for kind in ('block', 'item'):
 B = [f'{M}:{x}_branch' for x, _ in allw]; L = [f'{M}:{x}_leafy_branch' for x, _ in allw]; T = [f'{M}:{x}_twigs' for x, _ in allw]
 tag(f'{M}/tags/block/branches.json', *B, *L)
 tag('minecraft/tags/block/logs_that_burn.json', f'#{M}:branches')   # block tag only: tree fellers see them, recipes do not
+# also in each wood's own _logs block tag: Tree Harvester otherwise pairs branch and log by translated name
+for x, ns in allw: tag(f'{ns}/tags/block/{x}_logs.json', f'{M}:{x}_branch', f'{M}:{x}_leafy_branch')
+tag('timber/tags/block/branches.json', *B, *L)   # Profet's Timber: lets whole limbs fall with our trunks
 tag('minecraft/tags/block/leaves.json', *L)
 tag('minecraft/tags/block/mineable/hoe.json', *T)
 tag('minecraft/tags/block/sword_efficient.json', *T)

@@ -3,6 +3,8 @@
     "treemendous:hazel_log",
     "treemendous:hazel_wood",
     "treemendous:stripped_hazel_log",
-    "treemendous:stripped_hazel_wood"
+    "treemendous:stripped_hazel_wood",
+    "treemendous:hazel_branch",
+    "treemendous:hazel_leafy_branch"
   ]
 }

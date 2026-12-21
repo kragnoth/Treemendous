@@ -289,9 +289,20 @@ public final class TreeConverter {
 
     private void twig(final BlockPos on, final Direction side, final double chance, final Set<BlockPos> used) {
         BlockPos pos = on.relative(side);
-        if (this.random.nextDouble() < chance && this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir() && used.add(pos)) {
+        if (this.random.nextDouble() < chance && this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir()
+            && !touchesTwig(pos, used) && used.add(pos)) {
             this.setter.accept(pos, this.set.twigs.get().defaultBlockState().setValue(TwigsBlock.FACING, side));
         }
+    }
+
+    /** Twigs never touch: it looks better, and Falling Trees refuses trees with clumps of unknown blocks on them. */
+    private static boolean touchesTwig(final BlockPos pos, final Set<BlockPos> used) {
+        for (Direction direction : DIRECTIONS) {
+            if (used.contains(pos.relative(direction))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** HashSet order depends on nothing random, but sorting keeps the same seed giving the same tree everywhere. */

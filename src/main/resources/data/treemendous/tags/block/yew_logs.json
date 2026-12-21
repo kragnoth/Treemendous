@@ -3,6 +3,8 @@
     "treemendous:yew_log",
     "treemendous:yew_wood",
     "treemendous:stripped_yew_log",
-    "treemendous:stripped_yew_wood"
+    "treemendous:stripped_yew_wood",
+    "treemendous:yew_branch",
+    "treemendous:yew_leafy_branch"
   ]
 }

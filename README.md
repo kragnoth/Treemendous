@@ -27,6 +27,11 @@ corner-only steps are bridged. If a step cannot be bridged the log is left alone
 `#minecraft:logs`, not the item tag, so tree fellers see them and recipes do not. Losing the trunk drops the limbs.
 Twigs drop nothing without shears.
 
+Tree feller notes (read from source, not tested in game): FallingTree, Tree Harvester, TreeChop, FTB Ultimine, Vein
+Mining, Veinminer (with its Logs preset) and Falling Trees should fell converted trees. Some charge 1 durability per
+branch. In FallingTree, hit the trunk: hitting a branch only takes the connected branches. Profet's Timber drops limbs
+of vanilla trees a moment later instead of with the trunk.
+
 Banyan is registered but has no worldgen on purpose.
 
 ## Regenerating assets and data

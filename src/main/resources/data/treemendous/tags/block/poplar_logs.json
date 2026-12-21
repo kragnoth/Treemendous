@@ -3,6 +3,8 @@
     "treemendous:poplar_log",
     "treemendous:poplar_wood",
     "treemendous:stripped_poplar_log",
-    "treemendous:stripped_poplar_wood"
+    "treemendous:stripped_poplar_wood",
+    "treemendous:poplar_branch",
+    "treemendous:poplar_leafy_branch"
   ]
 }
