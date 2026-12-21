@@ -1,5 +1,6 @@
 package com.kragnoth.treemendous.client;
 
+import com.kragnoth.treemendous.ClientConfig;
 import com.kragnoth.treemendous.Treemendous;
 import com.kragnoth.treemendous.registry.BranchSet;
 import com.kragnoth.treemendous.registry.WoodSet;
@@ -12,7 +13,9 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.BoatRenderer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
@@ -22,7 +25,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = Treemendous.MOD_ID, dist = Dist.CLIENT)
 public final class TreemendousClient {
-    public TreemendousClient(final IEventBus bus) {
+    public TreemendousClient(final IEventBus bus, final ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         bus.addListener(TreemendousClient::clientSetup);
         bus.addListener(TreemendousClient::layers);
         bus.addListener(TreemendousClient::renderers);
@@ -55,10 +59,17 @@ public final class TreemendousClient {
         }
     }
 
-    /** Only vanilla woods with greyscale leaves need a tint; ours, cherry and pale oak are pre-coloured. */
+    /**
+     * Vanilla woods with greyscale leaves get vanilla's tint; cherry and pale oak are pre-coloured. Ours keep their
+     * species colour and lean partway toward the biome's foliage (see BiomeLeafTint).
+     */
     private static void tints(final RegisterColorHandlersEvent.BlockTintSources event) {
+        for (WoodSet wood : WoodSet.ALL) {
+            event.register(List.of(BiomeLeafTint.INSTANCE), wood.leaves.get());
+        }
         for (BranchSet set : BranchSet.ALL) {
             if (!set.vanilla) {
+                event.register(List.of(BiomeLeafTint.INSTANCE), set.leafyBranch.get(), set.twigs.get());
                 continue;
             }
             BlockTintSource tint = switch (set.name) {

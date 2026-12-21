@@ -1,6 +1,7 @@
 {
  "parent": "minecraft:item/generated",
  "textures": {
-  "layer0": "treemendous:block/ash_twigs"
+  "layer0": "treemendous:block/ash_twigs",
+  "layer1": "treemendous:block/ash_twigs_foliage"
  }
 }

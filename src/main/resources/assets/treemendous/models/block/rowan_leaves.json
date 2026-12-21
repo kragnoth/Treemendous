@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/leaves",
-  "textures": {
-    "all": "treemendous:block/rowan_leaves"
-  }
+ "parent": "treemendous:block/template_leaves_overlay",
+ "textures": {
+  "all": "treemendous:block/rowan_leaves",
+  "overlay": "treemendous:block/rowan_leaves_overlay"
+ }
 }

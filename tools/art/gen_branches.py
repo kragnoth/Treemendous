@@ -34,6 +34,10 @@ def planes(tex,tint):
             {'from':[8,0,0],'to':[8,16,16],'rotation':r,**S,'faces':{'west':f(0),'east':f(1)}}]
 w(A,'models/block/template_twigs.json',dict(parent='minecraft:block/block',textures={'particle':'#twig'},elements=planes('#twig',0)))
 w(A,'models/block/template_twigs_tinted.json',dict(parent='minecraft:block/block',textures={'particle':'#twig'},elements=planes('#twig',0)+planes('#foliage',1)))
+# our leaves: foliage tinted toward the biome (client/BiomeLeafTint), flowers and berries on an untinted second layer
+def cube(tex,tint):
+    return {'from':[0,0,0],'to':[16,16,16],'faces':{d:dict(uv=[0,0,16,16],texture=tex,cullface=d,**({'tintindex':0} if tint else {})) for d in DIRS}}
+w(A,'models/block/template_leaves_overlay.json',dict(parent='minecraft:block/block',textures={'particle':'#all'},elements=[cube('#all',1),cube('#overlay',0)]))
 
 AX=[('north','south'),('east','west'),('up','down')]
 def straight(ax): return {d:('true' if d in ax else 'false') for d in DIRS}
@@ -74,19 +78,22 @@ tx=os.path.join(A,'textures/block'); lang={}; branches=[]; leafy=[]; twigs=[]
 for wood in MOD+VAN:
     van=wood in VAN; src=VT if van else tx; ns='minecraft' if van else NS; bark='%s:block/%s_log'%(ns,wood); leaves='%s:block/%s_leaves'%(ns,wood)
     T,F=twig(wood,load(os.path.join(src,wood+'_log.png')),load(os.path.join(src,wood+'_leaves.png'))); tint=TINT.get(wood)
-    if tint: F.save(os.path.join(tx,wood+'_twigs_foliage.png'))
+    split=tint is not None or not van   # foliage on its own tinted layer: vanilla greyscale leaves, and all of ours
+    if split: F.save(os.path.join(tx,wood+'_twigs_foliage.png'))
     else: T.alpha_composite(F)
+    if not van and os.path.exists(os.path.join(tx,wood+'_leaves_overlay.png')):
+        w(A,'models/block/%s_leaves.json'%wood,dict(parent='%s:block/template_leaves_overlay'%NS,textures=dict(all=leaves,overlay=leaves+'_overlay')))
     T.save(os.path.join(tx,wood+'_twigs.png'))
     for n in('branch','thin_branch'):
         for m in('straight','arm','cap'): w(A,'models/block/%s_%s_%s.json'%(wood,n,m),dict(parent='%s:block/template_%s_%s'%(NS,n,m),textures=dict(bark=bark)))
     p='%s:block/%s'%(NS,wood)
     w(A,'blockstates/%s_branch.json'%wood,branch_state(p+'_branch'))
     w(A,'blockstates/%s_leafy_branch.json'%wood,branch_state(p+'_thin_branch',[dict(apply=dict(model=leaves))]))
-    t=dict(twig=p+'_twigs',**({'foliage':p+'_twigs_foliage'} if tint else {}))
-    w(A,'models/block/%s_twigs.json'%wood,dict(parent='%s:block/template_twigs%s'%(NS,'_tinted' if tint else ''),textures=t))
+    t=dict(twig=p+'_twigs',**({'foliage':p+'_twigs_foliage'} if split else {}))
+    w(A,'models/block/%s_twigs.json'%wood,dict(parent='%s:block/template_twigs%s'%(NS,'_tinted' if split else ''),textures=t))
     R=dict(up={},down={'x':180},north={'x':90},south={'x':90,'y':180},west={'x':90,'y':270},east={'x':90,'y':90})
     w(A,'blockstates/%s_twigs.json'%wood,{'variants':{'facing='+d:dict(model=p+'_twigs',**r) for d,r in R.items()}})
-    w(A,'models/item/%s_twigs.json'%wood,dict(parent='minecraft:item/generated',textures=dict(layer0=t['twig'],**({'layer1':t['foliage']} if tint else {}))))
+    w(A,'models/item/%s_twigs.json'%wood,dict(parent='minecraft:item/generated',textures=dict(layer0=t['twig'],**({'layer1':t['foliage']} if split else {}))))
     im=lambda m,ts=None:{'model':dict(type='minecraft:model',model=m,**({'tints':ts} if ts else {}))}
     k=lambda v:{'type':'minecraft:constant','value':v}
     w(A,'items/%s_branch.json'%wood,im(p+'_branch_straight')); w(A,'items/%s_leafy_branch.json'%wood,im(leaves,[k(tint)] if tint else None))

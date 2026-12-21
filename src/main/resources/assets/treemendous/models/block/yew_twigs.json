@@ -1,6 +1,7 @@
 {
- "parent": "treemendous:block/template_twigs",
+ "parent": "treemendous:block/template_twigs_tinted",
  "textures": {
-  "twig": "treemendous:block/yew_twigs"
+  "twig": "treemendous:block/yew_twigs",
+  "foliage": "treemendous:block/yew_twigs_foliage"
  }
 }

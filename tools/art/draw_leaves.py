@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Original species-specific 16x16 leaves. Usage: python3 draw_leaves.py --out <dir>"""
+"""Original species-specific 16x16 leaves. Usage: python3 draw_leaves.py --out <dir>
+Writes <wood>_leaves.png (foliage only; the game tints it partly toward the biome's foliage colour) and, for species
+with flowers or berries, <wood>_leaves_overlay.png holding just those, drawn untinted on top."""
 import argparse,os,random
 from PIL import Image
 H=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4)); N=16
@@ -59,11 +61,14 @@ def make(n,out):
     for k in [k for k in g if g[k]==0]:
         if r.random()<.25: del g[k]
     for k,v in g.items(): im.putpixel(k,ramp[v]+(255,))
+    ov=Image.new('RGBA',(N,N))
     for sh,c in ex:
         for i in range(c):
             x=(3+i*(N//c)+r.randrange(3))%N; y=(2+i*7+r.randrange(3))%N
-            for a,b,col in sh: im.putpixel(((x+a)%N,(y+b)%N),H(col)+(255,))
-    im.save(os.path.join(out,n+'_leaves.png')); return sum(1 for a in im.getchannel('A').get_flattened_data() if a)/256
+            for a,b,col in sh: ov.putpixel(((x+a)%N,(y+b)%N),H(col)+(255,))
+    im.save(os.path.join(out,n+'_leaves.png'))
+    if ex: ov.save(os.path.join(out,n+'_leaves_overlay.png'))
+    return sum(1 for a in im.getchannel('A').get_flattened_data() if a)/256
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--out',default='leaves');o=os.path.join(a.parse_args().out,'textures','block');os.makedirs(o,exist_ok=True)
     print({n:round(make(n,o),2) for n in L})
