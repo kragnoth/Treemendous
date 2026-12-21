@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "treemendous:block/jungle_twigs",
+  "layer1": "treemendous:block/jungle_twigs_foliage"
+ }
+}

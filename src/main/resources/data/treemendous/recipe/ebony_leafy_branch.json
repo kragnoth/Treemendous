@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:ebony_branch",
+    "treemendous:ebony_leaves"
+  ],
+  "result": {
+    "id": "treemendous:ebony_leafy_branch",
+    "count": 1
+  }
+}

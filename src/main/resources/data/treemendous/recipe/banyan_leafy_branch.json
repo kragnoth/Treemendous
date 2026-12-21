@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:banyan_branch",
+    "treemendous:banyan_leaves"
+  ],
+  "result": {
+    "id": "treemendous:banyan_leafy_branch",
+    "count": 1
+  }
+}

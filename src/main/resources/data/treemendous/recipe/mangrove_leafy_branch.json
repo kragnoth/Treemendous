@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:mangrove_branch",
+    "minecraft:mangrove_leaves"
+  ],
+  "result": {
+    "id": "treemendous:mangrove_leafy_branch",
+    "count": 1
+  }
+}

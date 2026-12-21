@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_right",
+  "textures": {
+    "all": "treemendous:block/yew_shelf",
+    "particle": "treemendous:block/stripped_yew_log"
+  }
+}

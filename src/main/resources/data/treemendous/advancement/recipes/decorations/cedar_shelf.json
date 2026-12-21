@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stripped_oak_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "treemendous:stripped_cedar_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "treemendous:cedar_shelf"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stripped_oak_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "treemendous:cedar_shelf"
+    ]
+  }
+}

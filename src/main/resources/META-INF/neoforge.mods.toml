@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="treemendous"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Kragnoth"
+description='''New trees placed by climate, plus thin branches, leafy branches and twigs for every tree.'''
+
+[[mixins]]
+config="treemendous.mixins.json"
+
+[[dependencies.treemendous]]
+modId="neoforge"
+type="required"
+versionRange="[26.1.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.treemendous]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2,26.2)"
+ordering="NONE"
+side="BOTH"

@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_thin_branch_cap",
+ "textures": {
+  "bark": "treemendous:block/blackthorn_log"
+ }
+}

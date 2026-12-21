@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_inventory",
+  "textures": {
+    "all": "treemendous:block/banyan_shelf",
+    "particle": "treemendous:block/stripped_banyan_log"
+  }
+}

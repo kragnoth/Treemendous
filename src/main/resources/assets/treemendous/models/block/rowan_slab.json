@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "treemendous:block/rowan_planks",
+    "side": "treemendous:block/rowan_planks",
+    "top": "treemendous:block/rowan_planks"
+  }
+}

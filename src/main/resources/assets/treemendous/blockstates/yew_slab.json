@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/yew_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/yew_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/yew_slab_top"
+    }
+  }
+}

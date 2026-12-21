@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_branch_arm",
+ "textures": {
+  "bark": "minecraft:block/cherry_log"
+ }
+}

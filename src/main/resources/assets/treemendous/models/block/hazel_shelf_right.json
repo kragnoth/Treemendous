@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_right",
+  "textures": {
+    "all": "treemendous:block/hazel_shelf",
+    "particle": "treemendous:block/stripped_hazel_log"
+  }
+}

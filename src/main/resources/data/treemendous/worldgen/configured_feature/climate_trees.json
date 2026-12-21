@@ -1,0 +1,361 @@
+{
+  "type": "treemendous:climate_trees",
+  "config": {
+    "density": 1.0,
+    "excluded_biomes": "#treemendous:no_climate_trees",
+    "species": [
+      {
+        "feature": {
+          "feature": "treemendous:hemlock",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:hemlock_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          -0.2,
+          0.45
+        ],
+        "wetness": [
+          0.4,
+          1.0
+        ],
+        "near_water": 0,
+        "weight": 1.2
+      },
+      {
+        "feature": {
+          "feature": "treemendous:cedar",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:cedar_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.2,
+          0.6
+        ],
+        "wetness": [
+          0.35,
+          0.75
+        ],
+        "near_water": 0,
+        "weight": 1
+      },
+      {
+        "feature": {
+          "feature": "treemendous:yew",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:yew_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.2,
+          0.7
+        ],
+        "wetness": [
+          0.55,
+          1.0
+        ],
+        "near_water": 0,
+        "weight": 0.4
+      },
+      {
+        "feature": {
+          "feature": "treemendous:rowan",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:rowan_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.0,
+          0.6
+        ],
+        "wetness": [
+          0.35,
+          0.9
+        ],
+        "near_water": 0,
+        "weight": 0.7,
+        "altitude": [
+          80.0,
+          220.0
+        ]
+      },
+      {
+        "feature": {
+          "feature": "treemendous:alder",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:alder_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.2,
+          0.85
+        ],
+        "wetness": [
+          0.5,
+          1.0
+        ],
+        "near_water": 0.85,
+        "weight": 1.5
+      },
+      {
+        "feature": {
+          "feature": "treemendous:willow",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:willow_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.5,
+          0.95
+        ],
+        "wetness": [
+          0.5,
+          1.0
+        ],
+        "near_water": 0.95,
+        "weight": 2
+      },
+      {
+        "feature": {
+          "feature": "treemendous:ash",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:ash_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.4,
+          0.85
+        ],
+        "wetness": [
+          0.45,
+          0.85
+        ],
+        "near_water": 0,
+        "weight": 1
+      },
+      {
+        "feature": {
+          "feature": "treemendous:hazel",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:hazel_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.45,
+          0.85
+        ],
+        "wetness": [
+          0.4,
+          0.8
+        ],
+        "near_water": 0,
+        "weight": 0.9
+      },
+      {
+        "feature": {
+          "feature": "treemendous:elder",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:elder_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.5,
+          0.9
+        ],
+        "wetness": [
+          0.4,
+          0.85
+        ],
+        "near_water": 0,
+        "weight": 0.6
+      },
+      {
+        "feature": {
+          "feature": "treemendous:blackthorn",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:blackthorn_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.5,
+          1.0
+        ],
+        "wetness": [
+          0.25,
+          0.5
+        ],
+        "near_water": 0,
+        "weight": 0.8
+      },
+      {
+        "feature": {
+          "feature": "treemendous:poplar",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:poplar_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.3,
+          0.85
+        ],
+        "wetness": [
+          0.3,
+          0.65
+        ],
+        "near_water": 0.3,
+        "weight": 0.7
+      },
+      {
+        "feature": {
+          "feature": "treemendous:ebony",
+          "placement": [
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:ebony_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.9,
+          1.4
+        ],
+        "wetness": [
+          0.55,
+          1.0
+        ],
+        "near_water": 0,
+        "weight": 1
+      }
+    ]
+  }
+}

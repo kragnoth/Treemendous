@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:cedar_log",
+  "result": {
+    "id": "treemendous:cedar_branch",
+    "count": 1
+  }
+}

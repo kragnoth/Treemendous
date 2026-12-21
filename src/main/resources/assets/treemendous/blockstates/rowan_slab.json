@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/rowan_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/rowan_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/rowan_slab_top"
+    }
+  }
+}

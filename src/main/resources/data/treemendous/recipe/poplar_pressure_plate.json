@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "treemendous:poplar_planks"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "treemendous:poplar_pressure_plate"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:ash_branch",
+    "treemendous:ash_leaves"
+  ],
+  "result": {
+    "id": "treemendous:ash_leafy_branch",
+    "count": 1
+  }
+}

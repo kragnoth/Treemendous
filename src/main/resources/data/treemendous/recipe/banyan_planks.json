@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#treemendous:banyan_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "treemendous:banyan_planks"
+  }
+}

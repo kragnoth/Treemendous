@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#treemendous:blackthorn_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "treemendous:blackthorn_planks"
+  }
+}

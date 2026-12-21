@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chest_boat",
+  "ingredients": [
+    "minecraft:chest",
+    "treemendous:hemlock_boat"
+  ],
+  "result": {
+    "id": "treemendous:hemlock_chest_boat"
+  }
+}

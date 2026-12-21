@@ -1,0 +1,95 @@
+package com.kragnoth.treemendous.registry;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.neoforge.registries.DeferredBlock;
+
+public final class ModBlocks {
+    public static final WoodSet ALDER = wood("alder", MapColor.TERRACOTTA_ORANGE, MapColor.PODZOL);
+    public static final WoodSet ASH = wood("ash", MapColor.SAND, MapColor.STONE);
+    /** Admin/component wood: registered, but never placed by worldgen. */
+    public static final WoodSet BANYAN = wood("banyan", MapColor.TERRACOTTA_YELLOW, MapColor.STONE);
+    public static final WoodSet BLACKTHORN = shrub("blackthorn", MapColor.TERRACOTTA_PURPLE, MapColor.COLOR_BLACK);
+    public static final WoodSet CEDAR = wood("cedar", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
+    public static final WoodSet EBONY = wood("ebony", MapColor.COLOR_BLACK, MapColor.COLOR_BLACK);
+    public static final WoodSet ELDER = wood("elder", MapColor.SAND, MapColor.PODZOL);
+    public static final WoodSet HAZEL = shrub("hazel", MapColor.COLOR_ORANGE, MapColor.PODZOL);
+    public static final WoodSet HEMLOCK = wood("hemlock", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_BROWN);
+    public static final WoodSet POPLAR = wood("poplar", MapColor.SAND, MapColor.QUARTZ);
+    public static final WoodSet ROWAN = wood("rowan", MapColor.TERRACOTTA_RED, MapColor.STONE);
+    public static final WoodSet WILLOW = wood("willow", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_GREEN);
+    public static final WoodSet YEW = wood("yew", MapColor.COLOR_ORANGE, MapColor.TERRACOTTA_RED);
+
+    static {
+        vanilla("oak", () -> Blocks.OAK_LOG);
+        vanilla("spruce", () -> Blocks.SPRUCE_LOG);
+        vanilla("birch", () -> Blocks.BIRCH_LOG);
+        vanilla("jungle", () -> Blocks.JUNGLE_LOG);
+        vanilla("acacia", () -> Blocks.ACACIA_LOG);
+        vanilla("dark_oak", () -> Blocks.DARK_OAK_LOG);
+        vanilla("mangrove", () -> Blocks.MANGROVE_LOG);
+        vanilla("cherry", () -> Blocks.CHERRY_LOG);
+        vanilla("pale_oak", () -> Blocks.PALE_OAK_LOG);
+    }
+
+    private ModBlocks() {}
+
+    /** Loads the class so everything above is queued before the registers are attached. */
+    public static void init() {}
+
+    private static WoodSet wood(final String name, final MapColor planks, final MapColor bark) {
+        return wood(name, planks, bark, BranchSet.Style.TREE);
+    }
+
+    private static WoodSet shrub(final String name, final MapColor planks, final MapColor bark) {
+        return wood(name, planks, bark, BranchSet.Style.SHRUB);
+    }
+
+    private static WoodSet wood(final String name, final MapColor planks, final MapColor bark, final BranchSet.Style style) {
+        WoodSet set = new WoodSet(name, planks, bark);
+        new BranchSet(name, false, style, set.log);
+        return set;
+    }
+
+    private static void vanilla(final String name, final Supplier<Block> log) {
+        new BranchSet(name, true, BranchSet.Style.TREE, log);
+    }
+
+    static <B extends Block> DeferredBlock<B> withItem(final String id, final Function<BlockBehaviour.Properties, B> factory,
+        final Supplier<BlockBehaviour.Properties> properties) {
+        DeferredBlock<B> block = ModRegistries.BLOCKS.registerBlock(id, factory, properties);
+        ModRegistries.ITEMS.registerSimpleBlockItem(id, block);
+        return block;
+    }
+
+    static BlockBehaviour.Properties branchProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
+            .strength(1.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava();
+    }
+
+    static BlockBehaviour.Properties leafLike(final SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).sound(sound).noOcclusion()
+            .isValidSpawn((state, level, pos, type) -> false)
+            .isSuffocating((state, level, pos) -> false)
+            .isViewBlocking((state, level, pos) -> false)
+            .isRedstoneConductor((state, level, pos) -> false)
+            .ignitedByLava().pushReaction(PushReaction.DESTROY);
+    }
+
+    /** Like leaves, but it never decays by itself, so no random ticks. */
+    static BlockBehaviour.Properties leafyBranchProperties() {
+        return leafLike(SoundType.GRASS).strength(0.6F);
+    }
+
+    static BlockBehaviour.Properties twigProperties() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak()
+            .sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY);
+    }
+}

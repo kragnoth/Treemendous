@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "treemendous:block/hemlock_planks",
+    "side": "treemendous:block/hemlock_planks",
+    "top": "treemendous:block/hemlock_planks"
+  }
+}

@@ -1,0 +1,69 @@
+package com.kragnoth.treemendous.client;
+
+import com.kragnoth.treemendous.Treemendous;
+import com.kragnoth.treemendous.registry.BranchSet;
+import com.kragnoth.treemendous.registry.WoodSet;
+import java.util.List;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.object.boat.BoatModel;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.entity.BoatRenderer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+
+@Mod(value = Treemendous.MOD_ID, dist = Dist.CLIENT)
+public final class TreemendousClient {
+    public TreemendousClient(final IEventBus bus) {
+        bus.addListener(TreemendousClient::clientSetup);
+        bus.addListener(TreemendousClient::layers);
+        bus.addListener(TreemendousClient::renderers);
+        bus.addListener(TreemendousClient::tints);
+    }
+
+    private static ModelLayerLocation boatLayer(final WoodSet wood, final boolean chest) {
+        // BoatRenderer derives the texture from this path: textures/entity/(chest_)boat/<wood>.png
+        return new ModelLayerLocation(Treemendous.id((chest ? "chest_boat/" : "boat/") + wood.name), "main");
+    }
+
+    private static void clientSetup(final FMLClientSetupEvent event) {
+        event.enqueueWork(() -> WoodSet.ALL.forEach(wood -> Sheets.addWoodType(wood.woodType)));
+    }
+
+    private static void layers(final EntityRenderersEvent.RegisterLayerDefinitions event) {
+        for (WoodSet wood : WoodSet.ALL) {
+            event.registerLayerDefinition(boatLayer(wood, false), BoatModel::createBoatModel);
+            event.registerLayerDefinition(boatLayer(wood, true), BoatModel::createChestBoatModel);
+        }
+    }
+
+    private static void renderers(final EntityRenderersEvent.RegisterRenderers event) {
+        for (WoodSet wood : WoodSet.ALL) {
+            event.registerEntityRenderer(wood.boat.get(), context -> new BoatRenderer(context, boatLayer(wood, false)));
+            event.registerEntityRenderer(wood.chestBoat.get(), context -> new BoatRenderer(context, boatLayer(wood, true)));
+        }
+    }
+
+    /** Only vanilla woods with greyscale leaves need a tint; ours, cherry and pale oak are pre-coloured. */
+    private static void tints(final RegisterColorHandlersEvent.BlockTintSources event) {
+        for (BranchSet set : BranchSet.ALL) {
+            if (!set.vanilla) {
+                continue;
+            }
+            BlockTintSource tint = switch (set.name) {
+                case "oak", "jungle", "acacia", "dark_oak", "mangrove" -> BlockTintSources.foliage();
+                case "spruce" -> BlockTintSources.constant(-10380959);
+                case "birch" -> BlockTintSources.constant(-8345771);
+                default -> null;
+            };
+            if (tint != null) {
+                event.register(List.of(tint), set.leafyBranch.get(), set.twigs.get());
+            }
+        }
+    }
+}

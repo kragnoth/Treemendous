@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_thin_branch_arm",
+ "textures": {
+  "bark": "treemendous:block/banyan_log"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_branch_cap",
+ "textures": {
+  "bark": "treemendous:block/willow_log"
+ }
+}

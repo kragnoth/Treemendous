@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_right",
+  "textures": {
+    "bottom": "treemendous:block/hemlock_door_bottom",
+    "top": "treemendous:block/hemlock_door_top"
+  }
+}

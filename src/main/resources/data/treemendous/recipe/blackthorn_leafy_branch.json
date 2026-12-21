@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:blackthorn_branch",
+    "treemendous:blackthorn_leaves"
+  ],
+  "result": {
+    "id": "treemendous:blackthorn_leafy_branch",
+    "count": 1
+  }
+}

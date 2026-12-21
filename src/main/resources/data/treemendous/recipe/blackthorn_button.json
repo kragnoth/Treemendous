@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "group": "wooden_button",
+  "ingredients": [
+    "treemendous:blackthorn_planks"
+  ],
+  "result": {
+    "id": "treemendous:blackthorn_button"
+  }
+}

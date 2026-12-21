@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/blackthorn_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/blackthorn_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/blackthorn_slab_top"
+    }
+  }
+}

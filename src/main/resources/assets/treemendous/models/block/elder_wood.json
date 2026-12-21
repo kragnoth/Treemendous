@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "treemendous:block/elder_log",
+    "side": "treemendous:block/elder_log"
+  }
+}

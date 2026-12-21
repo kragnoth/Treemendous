@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_left",
+  "textures": {
+    "all": "treemendous:block/alder_shelf",
+    "particle": "treemendous:block/stripped_alder_log"
+  }
+}

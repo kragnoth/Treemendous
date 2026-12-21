@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:birch_log",
+  "result": {
+    "id": "treemendous:birch_branch",
+    "count": 1
+  }
+}

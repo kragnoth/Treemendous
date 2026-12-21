@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_thin_branch_straight",
+ "textures": {
+  "bark": "minecraft:block/spruce_log"
+ }
+}

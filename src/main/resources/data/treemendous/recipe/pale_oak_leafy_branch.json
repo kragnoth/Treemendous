@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:pale_oak_branch",
+    "minecraft:pale_oak_leaves"
+  ],
+  "result": {
+    "id": "treemendous:pale_oak_leafy_branch",
+    "count": 1
+  }
+}

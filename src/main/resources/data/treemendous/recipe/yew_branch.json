@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:yew_log",
+  "result": {
+    "id": "treemendous:yew_branch",
+    "count": 1
+  }
+}

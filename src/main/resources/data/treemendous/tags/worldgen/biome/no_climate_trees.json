@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:mushroom_fields",
+    "minecraft:meadow",
+    "minecraft:deep_dark",
+    "minecraft:pale_garden",
+    "#minecraft:is_ocean",
+    "#minecraft:is_beach"
+  ]
+}

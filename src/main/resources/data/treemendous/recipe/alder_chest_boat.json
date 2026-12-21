@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chest_boat",
+  "ingredients": [
+    "minecraft:chest",
+    "treemendous:alder_boat"
+  ],
+  "result": {
+    "id": "treemendous:alder_chest_boat"
+  }
+}

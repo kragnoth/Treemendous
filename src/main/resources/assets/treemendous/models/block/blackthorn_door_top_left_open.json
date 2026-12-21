@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "textures": {
+    "bottom": "treemendous:block/blackthorn_door_bottom",
+    "top": "treemendous:block/blackthorn_door_top"
+  }
+}

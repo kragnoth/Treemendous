@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:poplar_branch",
+    "treemendous:poplar_leaves"
+  ],
+  "result": {
+    "id": "treemendous:poplar_leafy_branch",
+    "count": 1
+  }
+}

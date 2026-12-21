@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:tree",
+  "config": {
+    "below_trunk_provider": {
+      "type": "minecraft:rule_based_state_provider",
+      "rules": [
+        {
+          "if_true": {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "tag": "minecraft:cannot_replace_below_tree_trunk"
+            }
+          },
+          "then": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          }
+        }
+      ]
+    },
+    "decorators": [],
+    "ignore_vines": true,
+    "foliage_placer": {
+      "type": "treemendous:ellipsoid_foliage_placer",
+      "radius": 2,
+      "offset": 1,
+      "height": 4,
+      "roughness": 0.4,
+      "droop_chance": 0,
+      "droop_length": 0
+    },
+    "foliage_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "treemendous:hazel_leaves",
+        "Properties": {
+          "distance": "7",
+          "persistent": "false",
+          "waterlogged": "false"
+        }
+      }
+    },
+    "minimum_size": {
+      "type": "minecraft:two_layers_feature_size",
+      "limit": 1,
+      "lower_size": 0,
+      "upper_size": 1
+    },
+    "trunk_placer": {
+      "type": "treemendous:limbed_trunk_placer",
+      "base_height": 4,
+      "height_rand_a": 1,
+      "height_rand_b": 1,
+      "width": 1,
+      "stems": 3,
+      "limbs": {
+        "count": 0,
+        "length": 1,
+        "start": 0.6,
+        "rise": 0.8
+      }
+    },
+    "trunk_provider": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "treemendous:hazel_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
+  }
+}

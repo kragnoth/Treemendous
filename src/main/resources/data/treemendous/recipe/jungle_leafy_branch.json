@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:jungle_branch",
+    "minecraft:jungle_leaves"
+  ],
+  "result": {
+    "id": "treemendous:jungle_leafy_branch",
+    "count": 1
+  }
+}

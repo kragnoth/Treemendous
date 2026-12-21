@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:willow_log",
+  "result": {
+    "id": "treemendous:willow_branch",
+    "count": 1
+  }
+}

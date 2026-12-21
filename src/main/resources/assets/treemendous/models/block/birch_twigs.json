@@ -1,0 +1,7 @@
+{
+ "parent": "treemendous:block/template_twigs_tinted",
+ "textures": {
+  "twig": "treemendous:block/birch_twigs",
+  "foliage": "treemendous:block/birch_twigs_foliage"
+ }
+}

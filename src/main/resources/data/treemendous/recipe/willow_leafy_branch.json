@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:willow_branch",
+    "treemendous:willow_leaves"
+  ],
+  "result": {
+    "id": "treemendous:willow_leafy_branch",
+    "count": 1
+  }
+}

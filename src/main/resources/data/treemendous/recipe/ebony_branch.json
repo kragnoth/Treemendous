@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:ebony_log",
+  "result": {
+    "id": "treemendous:ebony_branch",
+    "count": 1
+  }
+}

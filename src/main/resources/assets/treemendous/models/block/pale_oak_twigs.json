@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_twigs",
+ "textures": {
+  "twig": "treemendous:block/pale_oak_twigs"
+ }
+}

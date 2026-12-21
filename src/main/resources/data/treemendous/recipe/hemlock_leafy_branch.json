@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:hemlock_branch",
+    "treemendous:hemlock_leaves"
+  ],
+  "result": {
+    "id": "treemendous:hemlock_leafy_branch",
+    "count": 1
+  }
+}

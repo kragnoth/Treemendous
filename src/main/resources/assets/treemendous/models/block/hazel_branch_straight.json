@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_branch_straight",
+ "textures": {
+  "bark": "treemendous:block/hazel_log"
+ }
+}

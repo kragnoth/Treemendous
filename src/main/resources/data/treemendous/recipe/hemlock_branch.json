@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:hemlock_log",
+  "result": {
+    "id": "treemendous:hemlock_branch",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/poplar_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/poplar_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/poplar_slab_top"
+    }
+  }
+}

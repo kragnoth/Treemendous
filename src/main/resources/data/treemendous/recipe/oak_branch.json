@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:oak_log",
+  "result": {
+    "id": "treemendous:oak_branch",
+    "count": 1
+  }
+}

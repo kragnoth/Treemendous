@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_inventory",
+  "textures": {
+    "all": "treemendous:block/hemlock_shelf",
+    "particle": "treemendous:block/stripped_hemlock_log"
+  }
+}

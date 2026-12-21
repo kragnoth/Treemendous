@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:cherry_branch",
+    "minecraft:cherry_leaves"
+  ],
+  "result": {
+    "id": "treemendous:cherry_leafy_branch",
+    "count": 1
+  }
+}
