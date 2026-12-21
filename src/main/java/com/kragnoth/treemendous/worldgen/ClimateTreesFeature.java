@@ -26,7 +26,11 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 /**
  * Picks a tree species from the climate at the spot instead of from a biome list, so it works in any biome mod.
  * Temperature is the biome's own, cooled with altitude; wetness blends the biome's downfall with the world's
- * humidity noise, which gives groves and gradients inside a biome. Wetter ground also grows denser woodland.
+ * humidity noise, which gives groves and gradients inside a biome.
+ * <p>
+ * Our trees mix into woodland that is already there rather than making their own: how often one grows follows the
+ * leaf cover around the spot, which this step reads after the biome's own trees. Open plains and deserts stay open.
+ * Place it on the MOTION_BLOCKING_NO_LEAVES heightmap, so spots under a canopy reach the ground.
  */
 public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
     public record Range(float min, float max) {
@@ -52,7 +56,10 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
         ).apply(i, Species::new));
     }
 
-    /** @param density 1 = default woodland density; @param excludedBiomes opt-out for biomes that must stay bare */
+    /**
+     * @param density chance per attempt under full canopy; it scales with the leaf cover around the spot
+     * @param excludedBiomes opt-out for biomes that must stay bare
+     */
     public record Config(float density, HolderSet<Biome> excludedBiomes, List<Species> species) implements FeatureConfiguration {
         public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.floatRange(0.0F, 8.0F).fieldOf("density").forGetter(Config::density),
@@ -68,6 +75,10 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
 
     private static final float COOLING_PER_BLOCK = 0.00125F; // vanilla's own lapse rate
     private static final int[][] WATER_PROBES = {{4, 0}, {-4, 0}, {0, 4}, {0, -4}, {5, 5}, {-5, 5}, {5, -5}, {-5, -5}};
+    /** Two rings, within the chunks a feature may read. */
+    private static final int[][] CANOPY_PROBES = {
+        {3, 0}, {-3, 0}, {0, 3}, {0, -3}, {2, 2}, {-2, 2}, {2, -2}, {-2, -2},
+        {6, 0}, {-6, 0}, {0, 6}, {0, -6}, {4, 4}, {-4, 4}, {4, -4}, {-4, -4}};
 
     public ClimateTreesFeature(final Codec<Config> codec) {
         super(codec);
@@ -91,8 +102,8 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
         float cooling = Math.max(0, origin.getY() - (level.getSeaLevel() + 17)) * COOLING_PER_BLOCK;
         float temperature = biome.value().getBaseTemperature() - cooling;
 
-        float cover = Mth.clamp((wetness - 0.2F) / 0.7F, 0.0F, 1.0F);
-        if (random.nextFloat() >= cover * cover * cover * config.density()) {
+        float canopy = canopy(level, origin);
+        if (canopy <= 0.0F || random.nextFloat() >= canopy * config.density()) {
             return false;
         }
 
@@ -125,6 +136,19 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
             }
         }
         return false;
+    }
+
+    /** Share of the spots around that are under leaves. */
+    private static float canopy(final WorldGenLevel level, final BlockPos origin) {
+        int covered = 0;
+        for (int[] probe : CANOPY_PROBES) {
+            int x = origin.getX() + probe[0];
+            int z = origin.getZ() + probe[1];
+            if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) > level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)) {
+                covered++;
+            }
+        }
+        return covered / (float) CANOPY_PROBES.length;
     }
 
     private static boolean nearWater(final WorldGenLevel level, final BlockPos origin) {

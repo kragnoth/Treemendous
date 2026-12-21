@@ -103,19 +103,21 @@ tree('rowan', (5, 2, 0), blob((2, 2), 3, 1, .5), (3, 4), (2, 2), .7, 1)
 tree('willow', (7, 2, 0), blob((2, 3), 3, 1, .3, .5, 4), (4, 5), (3, 3), .6, .7)
 tree('yew', (6, 1, 0), blob((2, 3), 4, 2, .25), (4, 5), (3, 3), .45, .7, width=2)
 
-# ---- where they grow. temperature: vanilla scale (snowy 0, taiga .25, plains .8, savanna/desert 2). wetness: 0-1.
+# ---- where they grow. Ours only mix into existing woodland: see ClimateTreesFeature. Under full canopy each of
+# the 4 attempts per chunk succeeds 60% of the time, before the climate match: a forest's ~10 vanilla trees get 1-2 of ours.
+# temperature: vanilla scale (snowy 0, taiga .25, plains .8, savanna/desert 2). wetness: 0-1.
 def sp(wood, t, wet, near=0, weight=1, alt=None):
     o = {'feature': {'feature': f'{M}:{wood}', 'placement': [{'type': 'minecraft:block_predicate_filter', 'predicate': {
         'type': 'minecraft:would_survive', 'state': {'Name': f'{M}:{wood}_sapling', 'Properties': {'stage': '0'}}}}]}, 'temperature': [float(x) for x in t], 'wetness': [float(x) for x in wet], 'near_water': near, 'weight': weight}
     if alt: o['altitude'] = [float(x) for x in alt]
     return o
-w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_trees', 'config': {'density': 1.0, 'excluded_biomes': f'#{M}:no_climate_trees', 'species': [
+w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_trees', 'config': {'density': 0.6, 'excluded_biomes': f'#{M}:no_climate_trees', 'species': [
     sp('hemlock', (-.2, .45), (.4, 1), weight=1.2), sp('cedar', (.2, .6), (.35, .75)), sp('yew', (.2, .7), (.55, 1), weight=.4),
     sp('rowan', (0, .6), (.35, .9), weight=.7, alt=(80, 220)), sp('alder', (.2, .85), (.5, 1), .85, 1.5), sp('willow', (.5, .95), (.5, 1), .95, 2),
     sp('ash', (.4, .85), (.45, .85)), sp('hazel', (.45, .85), (.4, .8), weight=.9), sp('elder', (.5, .9), (.4, .85), weight=.6),
     sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 1.4), (.55, 1))]}})
-w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_trees', 'placement': [{'type': 'minecraft:count', 'count': 5}, {'type': 'minecraft:in_square'},
-    {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'}]})
+w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_trees', 'placement': [{'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'},
+    {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING_NO_LEAVES'}]})
 # Dynamic Trees strips tree features from vanilla biomes; this keeps ours
 w('dynamictrees/tags/worldgen/placed_feature/feature_canceller_exclusions.json', {'values': [f'{M}:climate_trees']})
 w(f'{M}/neoforge/biome_modifier/climate_trees.json', {'type': 'neoforge:add_features', 'biomes': '#c:is_overworld', 'features': f'{M}:climate_trees', 'step': 'vegetal_decoration'})

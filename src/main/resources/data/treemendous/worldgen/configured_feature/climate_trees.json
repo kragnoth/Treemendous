@@ -1,7 +1,7 @@
 {
   "type": "treemendous:climate_trees",
   "config": {
-    "density": 1.0,
+    "density": 0.6,
     "excluded_biomes": "#treemendous:no_climate_trees",
     "species": [
       {
