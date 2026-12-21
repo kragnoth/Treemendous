@@ -13,3 +13,13 @@ Rules for every step
 | 4 | Chests, trapped chests, hanging sign designs | |
 
 Later: gap-filling and designs for supported modded woods.
+
+## Step 2 notes (from reading the 26.1.2 source)
+- **Crafting table:** `CraftingMenu.stillValid` only accepts the vanilla block, so the screen would close at once. Use a menu subclass.
+- **Recipes that would collide with base ones:** a wood's normal fence, gate, bookshelf and crafting table patterns are
+  already taken. Get the wood variants from the stonecutter, or from the finished vanilla item plus planks.
+- **Ladder:** extend `LadderBlock` and add `#minecraft:climbable`, or climbing through a trapdoor above it fails.
+- **Bookshelf:** `#minecraft:enchantment_power_provider` is enough for enchanting.
+- **Fences:** need `#minecraft:wooden_fences`; gates need `#minecraft:fence_gates` and `#c:fence_gates/wooden`.
+- **Mosaic slabs and stairs:** keep them out of `wooden_slabs` and `wooden_stairs`, as vanilla does.
+- **Burning:** fuel is per item (data map) and flammability is per block; ladders, bookshelves, tables and mosaic need both.
