@@ -35,6 +35,11 @@ public final class TreeConverter {
     /** Full logs that stay. */
     private final Set<BlockPos> logs = new HashSet<>();
     private final Set<BlockPos> leaves = new HashSet<>();
+    /**
+     * False when the crown is not this wood's own leaves, e.g. azalea on oak logs or a mod's maple. Then only bare
+     * branches are used and the crown is left alone, because our leafy blocks would show the wrong foliage.
+     */
+    private boolean ownLeaves = true;
     /** New branch positions. */
     private final Set<BlockPos> branches = new HashSet<>();
 
@@ -62,8 +67,10 @@ public final class TreeConverter {
         }
         TreeConverter converter = new TreeConverter(level, random, setter, set);
         for (BlockPos pos : foliage) {
-            if (level.getBlockState(pos).is(BlockTags.LEAVES)) {
+            BlockState leaf = level.getBlockState(pos);
+            if (leaf.is(BlockTags.LEAVES)) {
                 converter.leaves.add(pos.immutable());
+                converter.ownLeaves &= leaf.is(set.leaves.get());
             }
         }
         converter.run(logs);
@@ -77,11 +84,15 @@ public final class TreeConverter {
             this.logs.addAll(trunk);
         }
         this.thinLimbs(all, trunk);
-        this.addOffshoots();
+        if (this.ownLeaves) {
+            this.addOffshoots();
+        }
         for (BlockPos pos : this.branches) {
             this.setter.accept(pos, this.branchState(pos));
         }
-        this.addTwigs();
+        if (this.ownLeaves) {
+            this.addTwigs();
+        }
     }
 
     /**
@@ -178,7 +189,10 @@ public final class TreeConverter {
     }
 
     private boolean canTake(final BlockPos pos) {
-        return this.leaves.contains(pos) || this.isWood(pos) || this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir();
+        if (this.leaves.contains(pos)) {
+            return this.ownLeaves;
+        }
+        return this.isWood(pos) || this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir();
     }
 
     private boolean isWood(final BlockPos pos) {
@@ -246,7 +260,7 @@ public final class TreeConverter {
                 leafy++;
             }
         }
-        boolean inCanopy = this.leaves.contains(pos) || leafy >= 2;
+        boolean inCanopy = this.ownLeaves && (this.leaves.contains(pos) || leafy >= 2);
         BlockState state = (inCanopy ? this.set.leafyBranch : this.set.branch).get().defaultBlockState();
         for (Direction direction : DIRECTIONS) {
             BlockPos neighbour = pos.relative(direction);

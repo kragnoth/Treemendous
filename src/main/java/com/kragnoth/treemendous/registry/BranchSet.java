@@ -23,15 +23,19 @@ public final class BranchSet {
     public final boolean vanilla;
     public final Style style;
     public final Supplier<? extends Block> log;
+    /** The leaves our leafy branch and twigs are drawn with. */
+    public final Supplier<? extends Block> leaves;
     public final DeferredBlock<BranchBlock> branch;
     public final DeferredBlock<BranchBlock> leafyBranch;
     public final DeferredBlock<TwigsBlock> twigs;
 
-    public BranchSet(final String name, final boolean vanilla, final Style style, final Supplier<? extends Block> log) {
+    public BranchSet(final String name, final boolean vanilla, final Style style, final Supplier<? extends Block> log,
+        final Supplier<? extends Block> leaves) {
         this.name = name;
         this.vanilla = vanilla;
         this.style = style;
         this.log = log;
+        this.leaves = leaves;
         this.branch = ModBlocks.withItem(name + "_branch", BranchBlock::new, ModBlocks::branchProperties);
         this.leafyBranch = ModBlocks.withItem(name + "_leafy_branch", BranchBlock::new, ModBlocks::leafyBranchProperties);
         this.twigs = ModBlocks.withItem(name + "_twigs", TwigsBlock::new, ModBlocks::twigProperties);

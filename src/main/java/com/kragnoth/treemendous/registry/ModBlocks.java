@@ -28,15 +28,15 @@ public final class ModBlocks {
     public static final WoodSet YEW = wood("yew", MapColor.COLOR_ORANGE, MapColor.TERRACOTTA_RED);
 
     static {
-        vanilla("oak", () -> Blocks.OAK_LOG);
-        vanilla("spruce", () -> Blocks.SPRUCE_LOG);
-        vanilla("birch", () -> Blocks.BIRCH_LOG);
-        vanilla("jungle", () -> Blocks.JUNGLE_LOG);
-        vanilla("acacia", () -> Blocks.ACACIA_LOG);
-        vanilla("dark_oak", () -> Blocks.DARK_OAK_LOG);
-        vanilla("mangrove", () -> Blocks.MANGROVE_LOG);
-        vanilla("cherry", () -> Blocks.CHERRY_LOG);
-        vanilla("pale_oak", () -> Blocks.PALE_OAK_LOG);
+        vanilla("oak", () -> Blocks.OAK_LOG, () -> Blocks.OAK_LEAVES);
+        vanilla("spruce", () -> Blocks.SPRUCE_LOG, () -> Blocks.SPRUCE_LEAVES);
+        vanilla("birch", () -> Blocks.BIRCH_LOG, () -> Blocks.BIRCH_LEAVES);
+        vanilla("jungle", () -> Blocks.JUNGLE_LOG, () -> Blocks.JUNGLE_LEAVES);
+        vanilla("acacia", () -> Blocks.ACACIA_LOG, () -> Blocks.ACACIA_LEAVES);
+        vanilla("dark_oak", () -> Blocks.DARK_OAK_LOG, () -> Blocks.DARK_OAK_LEAVES);
+        vanilla("mangrove", () -> Blocks.MANGROVE_LOG, () -> Blocks.MANGROVE_LEAVES);
+        vanilla("cherry", () -> Blocks.CHERRY_LOG, () -> Blocks.CHERRY_LEAVES);
+        vanilla("pale_oak", () -> Blocks.PALE_OAK_LOG, () -> Blocks.PALE_OAK_LEAVES);
     }
 
     private ModBlocks() {}
@@ -54,12 +54,12 @@ public final class ModBlocks {
 
     private static WoodSet wood(final String name, final MapColor planks, final MapColor bark, final BranchSet.Style style) {
         WoodSet set = new WoodSet(name, planks, bark);
-        new BranchSet(name, false, style, set.log);
+        new BranchSet(name, false, style, set.log, set.leaves);
         return set;
     }
 
-    private static void vanilla(final String name, final Supplier<Block> log) {
-        new BranchSet(name, true, BranchSet.Style.TREE, log);
+    private static void vanilla(final String name, final Supplier<Block> log, final Supplier<Block> leaves) {
+        new BranchSet(name, true, BranchSet.Style.TREE, log, leaves);
     }
 
     static <B extends Block> DeferredBlock<B> withItem(final String id, final Function<BlockBehaviour.Properties, B> factory,
