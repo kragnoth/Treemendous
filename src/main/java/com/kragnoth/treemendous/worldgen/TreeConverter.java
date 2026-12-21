@@ -6,8 +6,11 @@ import com.kragnoth.treemendous.registry.BranchSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
@@ -42,6 +45,13 @@ public final class TreeConverter {
     private boolean ownLeaves = true;
     /** New branch positions. */
     private final Set<BlockPos> branches = new HashSet<>();
+    /**
+     * The faces each branch is joined on: only the way it grew, never every touching neighbour, so limbs that run
+     * side by side stay separate instead of closing into rings.
+     */
+    private final Map<BlockPos, Set<Direction>> links = new HashMap<>();
+    /** Branches already joined to the tree. Full logs count as joined too. */
+    private final Set<BlockPos> attached = new HashSet<>();
 
     private TreeConverter(final WorldGenLevel level, final RandomSource random, final BiConsumer<BlockPos, BlockState> setter, final BranchSet set) {
         this.level = level;
@@ -80,6 +90,7 @@ public final class TreeConverter {
         Set<BlockPos> trunk = findTrunk(all);
         if (this.set.style == BranchSet.Style.SHRUB) {
             this.branches.addAll(trunk);
+            this.linkShrubStems(trunk);
         } else {
             this.logs.addAll(trunk);
         }
@@ -90,6 +101,7 @@ public final class TreeConverter {
         for (BlockPos pos : this.branches) {
             this.setter.accept(pos, this.branchState(pos));
         }
+        this.clearStranded();
         if (this.ownLeaves) {
             this.addTwigs();
         }
@@ -121,6 +133,87 @@ public final class TreeConverter {
     }
 
     /**
+     * Vines, hanging moss and the like need a full face, and a thin branch has none. Whatever the tree's decorators
+     * hung on a log we thinned goes now, with anything hanging from it, instead of popping off at the next update.
+     */
+    private void clearStranded() {
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> seen = new HashSet<>();
+        for (BlockPos pos : sorted(this.branches)) {
+            for (Direction direction : DIRECTIONS) {
+                BlockPos neighbour = pos.relative(direction);
+                if (!this.isWood(neighbour) && seen.add(neighbour)) {
+                    queue.add(neighbour);
+                }
+            }
+        }
+        while (!queue.isEmpty() && seen.size() < 4096) {
+            BlockPos pos = queue.remove();
+            BlockState state = this.level.getBlockState(pos);
+            if (state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.canSurvive(this.level, pos)) {
+                continue;
+            }
+            this.setter.accept(pos, state.getFluidState().createLegacyBlock());
+            for (Direction direction : DIRECTIONS) {
+                BlockPos next = pos.relative(direction);
+                if (!this.isWood(next) && seen.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+    }
+
+    /** Joins a shrub's thin stems from the ground up, upwards first, so each stem reads as one piece. */
+    private void linkShrubStems(final Set<BlockPos> trunk) {
+        int bottom = Integer.MAX_VALUE;
+        for (BlockPos pos : trunk) {
+            bottom = Math.min(bottom, pos.getY());
+        }
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (BlockPos pos : sorted(trunk)) {
+            if (pos.getY() == bottom) {
+                this.attached.add(pos);
+                queue.add(pos);
+            }
+        }
+        Direction[] order = {Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.DOWN};
+        while (!queue.isEmpty()) {
+            BlockPos from = queue.remove();
+            for (Direction direction : order) {
+                BlockPos to = from.relative(direction);
+                if (trunk.contains(to) && this.attach(from, to)) {
+                    queue.add(to);
+                }
+            }
+        }
+        for (BlockPos pos : trunk) {
+            this.attached.add(pos); // a stem piece with no way down still counts, so limbs can join it
+        }
+    }
+
+    /**
+     * Joins {@code child} to {@code parent} if the child is not part of the tree yet. Everything joined is already
+     * connected to the trunk, so a second join would only close a loop.
+     */
+    private boolean attach(final BlockPos parent, final BlockPos child) {
+        if (this.logs.contains(child) || !this.attached.add(child)) {
+            return false;
+        }
+        Direction direction = null;
+        for (Direction d : DIRECTIONS) {
+            if (parent.relative(d).equals(child)) {
+                direction = d;
+            }
+        }
+        if (direction == null) {
+            throw new IllegalArgumentException("not neighbours: " + parent + " " + child);
+        }
+        this.links.computeIfAbsent(parent, p -> EnumSet.noneOf(Direction.class)).add(direction);
+        this.links.computeIfAbsent(child, p -> EnumSet.noneOf(Direction.class)).add(direction.getOpposite());
+        return true;
+    }
+
+    /**
      * Walks outwards from the trunk through all 26 neighbours, because vanilla limbs often touch only at corners.
      * Branches need shared faces, so corner steps are bridged. Anything that cannot be bridged stays a full log.
      */
@@ -141,7 +234,10 @@ public final class TreeConverter {
                                 continue;
                             }
                             queue.add(to);
-                            if (reach == 1 || this.bridge(from, dx, dy, dz)) {
+                            if (reach == 1) {
+                                this.branches.add(to);
+                                this.attach(from, to);
+                            } else if (this.bridge(from, dx, dy, dz)) {
                                 this.branches.add(to);
                             } else {
                                 this.logs.add(to);
@@ -177,11 +273,18 @@ public final class TreeConverter {
                 previous = step;
             }
             if (open && previous.distManhattan(to) == 1) {
+                BlockPos parent = from;
                 for (BlockPos step : order) {
-                    if (!step.equals(from) && !step.equals(to) && !this.logs.contains(step)) {
+                    if (step.equals(from) || step.equals(to) || step.equals(parent)) {
+                        continue;
+                    }
+                    if (!this.logs.contains(step)) {
                         this.branches.add(step);
                     }
+                    this.attach(parent, step);
+                    parent = step;
                 }
+                this.attach(parent, to);
                 return true;
             }
         }
@@ -190,7 +293,7 @@ public final class TreeConverter {
 
     private boolean canTake(final BlockPos pos) {
         if (this.leaves.contains(pos)) {
-            return this.ownLeaves;
+            return this.ownLeaves && !this.holdsSomething(pos);
         }
         return this.isWood(pos) || this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir();
     }
@@ -207,20 +310,23 @@ public final class TreeConverter {
             if (wanted <= 0) {
                 return;
             }
-            if (this.isWood(start) || !this.isVisibleFromBelow(start)) {
+            if (this.isWood(start) || !this.isVisibleFromBelow(start) || this.holdsSomething(start)) {
                 continue;
             }
             Direction out = this.onlyWoodNeighbour(start);
             if (out == null) {
                 continue;
             }
+            BlockPos parent = start.relative(out);
             out = out.getOpposite();
             BlockPos pos = start;
             for (int length = 1 + this.random.nextInt(3); length > 0; length--) {
-                if (!this.leaves.contains(pos) || this.isWood(pos) || this.onlyWoodNeighbour(pos) == null) {
+                if (!this.leaves.contains(pos) || this.isWood(pos) || this.onlyWoodNeighbour(pos) == null || this.holdsSomething(pos)) {
                     break;
                 }
                 this.branches.add(pos);
+                this.attach(parent, pos);
+                parent = pos;
                 if (this.random.nextFloat() < 0.3F) {
                     out = this.random.nextBoolean() || out.getAxis().isVertical() ? Direction.UP : out.getClockWise();
                 }
@@ -228,6 +334,25 @@ public final class TreeConverter {
             }
             wanted--;
         }
+    }
+
+    /**
+     * True if a decoration hangs from or clings to this leaf (mangrove propagules, vines, bee nests). Those check for
+     * leaves, so turning the leaf into a branch would make them pop off later.
+     */
+    private boolean holdsSomething(final BlockPos pos) {
+        for (Direction direction : DIRECTIONS) {
+            BlockPos neighbour = pos.relative(direction);
+            if (this.leaves.contains(neighbour) || this.isWood(neighbour)) {
+                continue;
+            }
+            BlockState state = this.level.getBlockState(neighbour);
+            if (!state.isAir() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS) && state.getFluidState().isEmpty()
+                && !state.isFaceSturdy(this.level, neighbour, direction.getOpposite())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isVisibleFromBelow(final BlockPos pos) {
@@ -262,10 +387,9 @@ public final class TreeConverter {
         }
         boolean inCanopy = this.ownLeaves && (this.leaves.contains(pos) || leafy >= 2);
         BlockState state = (inCanopy ? this.set.leafyBranch : this.set.branch).get().defaultBlockState();
+        Set<Direction> joined = this.links.getOrDefault(pos, Set.of());
         for (Direction direction : DIRECTIONS) {
-            BlockPos neighbour = pos.relative(direction);
-            boolean connected = this.isWood(neighbour) || this.level.getBlockState(neighbour).is(BlockTags.LOGS);
-            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction), connected);
+            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction), joined.contains(direction));
         }
         return state;
     }
@@ -284,7 +408,7 @@ public final class TreeConverter {
         for (BlockPos pos : sorted(this.logs)) {
             if (pos.getY() >= bottom + 2) { // keep the first two blocks clear for the player
                 for (Direction side : Direction.Plane.HORIZONTAL) {
-                    this.twig(pos, side, 0.05 * density, used);
+                    this.twig(pos, side, 0.025 * density, used);
                 }
             }
         }
@@ -295,7 +419,7 @@ public final class TreeConverter {
                 continue; // bare branches are too thin to hold a twig
             }
             for (Direction side : DIRECTIONS) {
-                double chance = side == Direction.UP ? 0.05 : side == Direction.DOWN ? (hanging ? 0.20 : 0.06) : 0.085;
+                double chance = side == Direction.UP ? 0.015 : side == Direction.DOWN ? (hanging ? 0.10 : 0.025) : 0.03;
                 this.twig(pos, side, chance * density, used);
             }
         }
@@ -309,10 +433,13 @@ public final class TreeConverter {
         }
     }
 
-    /** Twigs never touch: it looks better, and Falling Trees refuses trees with clumps of unknown blocks on them. */
+    /**
+     * Twigs keep a block of space between them, corners included: clumps read as spam, and Falling Trees refuses
+     * trees with clumps of unknown blocks on them.
+     */
     private static boolean touchesTwig(final BlockPos pos, final Set<BlockPos> used) {
-        for (Direction direction : DIRECTIONS) {
-            if (used.contains(pos.relative(direction))) {
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) {
+            if (used.contains(near)) {
                 return true;
             }
         }

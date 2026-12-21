@@ -6,7 +6,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,8 +35,12 @@ import net.minecraft.world.level.storage.loot.LootParams;
 public class BranchBlock extends PipeBlock {
     public static final MapCodec<BranchBlock> CODEC = simpleCodec(BranchBlock::new);
     public static final TagKey<Block> BRANCHES = TagKey.create(Registries.BLOCK, Treemendous.id("branches"));
-    /** How many branch blocks may separate a branch from a log or the ground. */
-    private static final int MAX_REACH = 12;
+    /**
+     * How many branch blocks the support search may visit. Long diagonal limbs (mangrove, acacia) are bridged into
+     * twice as many blocks, so a depth limit broke real limbs; a cap on blocks visited only guards against huge
+     * player builds, and when it is hit the branch stays up.
+     */
+    private static final int MAX_VISITED = 512;
 
     public BranchBlock(final BlockBehaviour.Properties properties) {
         super(6.0F, properties);
@@ -60,25 +63,36 @@ public class BranchBlock extends PipeBlock {
         return neighbour.is(BRANCHES) || neighbour.is(BlockTags.LOGS);
     }
 
+    /**
+     * Joins only the block it was placed against. Touching a branch is not enough to join it: limbs side by side
+     * would close into rings.
+     */
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context) {
-        BlockState state = this.defaultBlockState();
-        for (Map.Entry<Direction, BooleanProperty> e : PROPERTY_BY_DIRECTION.entrySet()) {
-            BlockPos neighbour = context.getClickedPos().relative(e.getKey());
-            state = state.setValue(e.getValue(), connects(context.getLevel().getBlockState(neighbour)));
-        }
-        return state;
+        Direction against = context.getClickedFace().getOpposite();
+        BlockState neighbour = context.getLevel().getBlockState(context.getClickedPos().relative(against));
+        return this.defaultBlockState().setValue(PROPERTY_BY_DIRECTION.get(against), connects(neighbour));
     }
 
+    /**
+     * Keeps the joins it has while their wood is still there. The only new join it takes is from a branch that
+     * points at it, so placing a branch against another joins both ends.
+     */
     @Override
     protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos,
         final Direction directionToNeighbour, final BlockPos neighbourPos, final BlockState neighbourState, final RandomSource random) {
         BooleanProperty property = PROPERTY_BY_DIRECTION.get(directionToNeighbour);
-        boolean connected = connects(neighbourState);
-        if (state.getValue(property) && !connected || directionToNeighbour == Direction.DOWN && !connected) {
+        boolean wood = connects(neighbourState);
+        boolean joined;
+        if (neighbourState.getBlock() instanceof BranchBlock) {
+            joined = neighbourState.getValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour.getOpposite()));
+        } else {
+            joined = wood && state.getValue(property);
+        }
+        if (state.getValue(property) && !wood || directionToNeighbour == Direction.DOWN && !wood) {
             ticks.scheduleTick(pos, this, 1);
         }
-        return state.setValue(property, connected);
+        return state.setValue(property, joined);
     }
 
     @Override
@@ -94,22 +108,23 @@ public class BranchBlock extends PipeBlock {
         Set<BlockPos> seen = new HashSet<>();
         queue.add(pos);
         seen.add(pos);
-        for (int depth = 0; depth <= MAX_REACH && !queue.isEmpty(); depth++) {
-            for (int n = queue.size(); n > 0; n--) {
-                BlockPos at = queue.remove();
-                BlockPos below = at.below();
-                if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+        while (!queue.isEmpty()) {
+            if (seen.size() > MAX_VISITED) {
+                return true;
+            }
+            BlockPos at = queue.remove();
+            BlockPos below = at.below();
+            if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+                return true;
+            }
+            for (Direction direction : Direction.values()) {
+                BlockPos next = at.relative(direction);
+                BlockState nextState = level.getBlockState(next);
+                if (isFullLog(nextState)) {
                     return true;
                 }
-                for (Direction direction : Direction.values()) {
-                    BlockPos next = at.relative(direction);
-                    BlockState nextState = level.getBlockState(next);
-                    if (isFullLog(nextState)) {
-                        return true;
-                    }
-                    if (nextState.is(BRANCHES) && seen.add(next)) {
-                        queue.add(next);
-                    }
+                if (nextState.is(BRANCHES) && seen.add(next)) {
+                    queue.add(next);
                 }
             }
         }
