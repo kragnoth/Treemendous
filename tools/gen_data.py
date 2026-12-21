@@ -116,5 +116,7 @@ w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_
     sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 1.4), (.55, 1))]}})
 w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_trees', 'placement': [{'type': 'minecraft:count', 'count': 5}, {'type': 'minecraft:in_square'},
     {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 0}, {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'}]})
+# Dynamic Trees strips tree features from vanilla biomes; this keeps ours
+w('dynamictrees/tags/worldgen/placed_feature/feature_canceller_exclusions.json', {'values': [f'{M}:climate_trees']})
 w(f'{M}/neoforge/biome_modifier/climate_trees.json', {'type': 'neoforge:add_features', 'biomes': '#c:is_overworld', 'features': f'{M}:climate_trees', 'step': 'vegetal_decoration'})
 print(n, 'derived files;', len(tags), 'tags')
