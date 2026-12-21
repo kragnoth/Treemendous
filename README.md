@@ -34,6 +34,16 @@ of vanilla trees a moment later instead of with the trunk.
 
 Banyan is registered but has no worldgen on purpose.
 
+## Wood products
+House rules: **only add**. Never change, replace or remove a vanilla or other mod's recipe, and never hide their items.
+
+Every vanilla door and trapdoor design comes in every wood (`registry/StyledBlocks`). Swap designs at the stonecutter;
+normal door recipes are untouched. `client/WoodStyleSprites` redraws the textures while resources load, from the active
+resource packs, keeping hinges, handles and panes. Preview: `python3 tools/recolor_preview.py --vanilla <vanilla>`.
+
+JEI and our creative tab show one entry per design (the vanilla original). Holding Shift shows it in every wood, and JEI's
+item tag page (`#treemendous:door_designs/<design>`) lists them clickably. See docs/PLAN.md for what comes next.
+
 ## Regenerating assets and data
 `tools/` holds the generators; all need an extracted 26.1.2 client jar as `<vanilla>` (never commit it). Work in a scratch folder:
 

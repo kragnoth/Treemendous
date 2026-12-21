@@ -25,6 +25,19 @@ neoForge {
     }
 }
 
+repositories {
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+}
+
 processResources {
     def props = [mod_version: project.version, mod_name: mod_name, minecraft_version: minecraft_version]
     inputs.properties props

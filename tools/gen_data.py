@@ -120,3 +120,7 @@ w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_t
 w('dynamictrees/tags/worldgen/placed_feature/feature_canceller_exclusions.json', {'values': [f'{M}:climate_trees']})
 w(f'{M}/neoforge/biome_modifier/climate_trees.json', {'type': 'neoforge:add_features', 'biomes': '#c:is_overworld', 'features': f'{M}:climate_trees', 'step': 'vegetal_decoration'})
 print(n, 'derived files;', len(tags), 'tags')
+
+# ---- doors and trapdoors in every design; merges into the tags written above
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_styles.py'), '--vanilla', a.vanilla], check=True)

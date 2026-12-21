@@ -15,7 +15,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = Treemendous.MOD_ID, dist = Dist.CLIENT)
 public final class TreemendousClient {
@@ -24,6 +27,9 @@ public final class TreemendousClient {
         bus.addListener(TreemendousClient::layers);
         bus.addListener(TreemendousClient::renderers);
         bus.addListener(TreemendousClient::tints);
+        bus.addListener((RegisterSpriteSourcesEvent event) -> event.register(Treemendous.id("wood_styles"), WoodStyleSprites.CODEC));
+        bus.addListener((RegisterClientTooltipComponentFactoriesEvent event) -> event.register(VariantTooltip.class, VariantTooltip.Renderer::new));
+        NeoForge.EVENT_BUS.addListener(VariantTooltip::gather);
     }
 
     private static ModelLayerLocation boatLayer(final WoodSet wood, final boolean chest) {

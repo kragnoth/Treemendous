@@ -35,7 +35,17 @@ public final class ModRegistries {
         TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.treemendous"))
             .icon(() -> new ItemStack(ModBlocks.WILLOW.sapling.get()))
-            .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+            .displayItems((parameters, output) -> {
+                // one entry per door design, shown as its vanilla original; the other woods are found by searching
+                ITEMS.getEntries().forEach(item -> {
+                    if (StyledBlocks.isFolded(item.get())) {
+                        output.accept(item.get(), CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                    } else {
+                        output.accept(item.get());
+                    }
+                });
+                StyledBlocks.GROUPS.forEach(group -> output.accept(group.base.get(), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY));
+            })
             .build());
     }
 
@@ -43,6 +53,7 @@ public final class ModRegistries {
 
     public static void register(final IEventBus bus) {
         ModBlocks.init();
+        StyledBlocks.init();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
