@@ -3,7 +3,12 @@
 NeoForge mod for Minecraft 26.1.2 by Kragnoth. 13 new woods, trees placed by climate instead of by biome list, and
 thin branches, leafy branches and twigs for every tree (ours and vanilla's).
 
-Build: JDK 25, `./gradlew build` (or `./gradlew runClient`).
+Build: JDK 25, `./gradlew build` (or `./gradlew runClient`). Dev runs also load JEI, JourneyMap and Profet's Timber
+for playtesting; they are `runtimeOnly` and never dependencies of the mod.
+
+Tests: `./gradlew runGameTestServer` grows every vanilla tree and every one of ours from 6 seeds each and fails on branch
+loops, one-sided joins, anything that would pop off, or limbs left standing after felling. It logs twigs per 100 leaves
+for review. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
 
 ## How it fits together
 | Part | Where |
@@ -15,17 +20,24 @@ Build: JDK 25, `./gradlew build` (or `./gradlew runClient`).
 | Tree shapes | `worldgen/LimbedTrunkPlacer`, `EllipsoidFoliagePlacer` + `data/.../configured_feature/<wood>.json` |
 | Species choice | `worldgen/ClimateTreesFeature` + `configured_feature/climate_trees.json` |
 
-**Climate placement.** One feature is added to every overworld biome. At each spot it reads temperature (biome value,
+**Climate placement.** One feature is added to every overworld biome. Our trees mix into woodland that is already
+there: each try succeeds in proportion to the leaf cover around the spot, so open plains and deserts stay open and a
+forest gets roughly one of ours for every ten of its own. At each spot it reads temperature (biome value,
 cooled with altitude) and wetness (60% biome downfall, 40% world humidity noise), scores each species, and picks one.
 Willow and alder also want water nearby. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 
 **Conversion.** Columns rising from the lowest log layer, and any 2x2 section, are trunk. Other logs become branches;
-corner-only steps are bridged. If a step cannot be bridged the log is left alone.
+corner-only steps are bridged. If a step cannot be bridged the log is left alone. Branches join only the way they grew,
+never every branch they touch, so limbs side by side stay separate. Leaves that hold something (propagules, vines)
+are never turned into branches, and decorations left without a full face on a thinned limb are removed.
 
 **Drops and felling.** Branches and leafy branches drop the wood's normal log. They are in the block tag
 `#minecraft:logs`, not the item tag, so tree fellers see them and recipes do not. Losing the trunk drops the limbs.
-Twigs drop nothing without shears.
+Twigs drop nothing without shears, and keep a block of space from each other.
+
+**Leaves.** Ours keep their species colour but lean toward the biome's foliage colour (`leafBiomeTint` in the client
+config, default 0.65); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).
 
 Tree feller notes (read from source, not tested in game): FallingTree, Tree Harvester, TreeChop, FTB Ultimine, Vein
 Mining, Veinminer (with its Logs preset) and Falling Trees should fell converted trees. Some charge 1 durability per
@@ -53,6 +65,8 @@ item tag page (`#treemendous:door_designs/<design>`) lists them clickably. See d
     cp leaves/textures/block/*.png out/assets/treemendous/textures/block/
     python3 tools/art/gen_branches.py --vanilla <vanilla> --pack out --modid treemendous
 
-Copy `out/assets` into `src/main/resources`. Ignore `out/data`; the mod's data comes only from:
+Copy `out/assets` into `src/main/resources` (only what changed: the ash and yew saplings and the lang key order in
+`src/main/resources` differ from a fresh run on purpose). The game tests' empty plot comes from
+`python3 tools/gen_test_plot.py`. Ignore `out/data`; the mod's data comes only from:
 
     python3 tools/gen_data.py --vanilla <vanilla>

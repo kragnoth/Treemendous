@@ -9,6 +9,14 @@ base { archivesName = mod_id }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+// Game tests: grow every tree headlessly and check the result. Never part of the mod jar.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
 neoForge {
     version = neo_version
 
@@ -18,12 +26,23 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        // ./gradlew runGameTestServer: runs every treemendous test and exits non-zero on failure
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
     }
 
     mods {
-        "${mod_id}" { sourceSet(sourceSets.main) }
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gametest)
+        }
     }
 }
+
+neoForge.addModdingDependenciesTo(sourceSets.gametest)
 
 repositories {
     maven {
@@ -34,11 +53,26 @@ repositories {
             includeGroup 'net.mezzdev.config'
         }
     }
+    // playtest-only mods, see dependencies
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
 }
 
 dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // Playtest only: in runClient/runServer, never a dependency of the mod
+    runtimeOnly "maven.modrinth:journeymap:${journeymap_version}"
+    runtimeOnly "curse.maven:profets-timber-1709833:${profets_timber_file}"
 }
 
 processResources {
