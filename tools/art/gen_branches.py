@@ -4,7 +4,7 @@ Usage: python3 gen_branches.py --vanilla <dir with assets/minecraft> --pack <dir
 Reads log/leaf textures from the pack, writes models/blockstates/items/textures/lang/data back into it. Run last."""
 import argparse,json,os,random
 from PIL import Image
-ap=argparse.ArgumentParser();ap.add_argument('--vanilla',required=True);ap.add_argument('--pack',required=True);ap.add_argument('--modid',default='yourmodid')
+ap=argparse.ArgumentParser();ap.add_argument('--vanilla',required=True);ap.add_argument('--pack',required=True);ap.add_argument('--modid',default='treemendous')
 a=ap.parse_args();NS=a.modid;A=os.path.join(a.pack,'assets',NS);D=os.path.join(a.pack,'data');VT=os.path.join(a.vanilla,'assets/minecraft/textures/block')
 MOD='alder ash banyan blackthorn cedar ebony elder hazel hemlock poplar rowan willow yew'.split()
 # vanilla leaves that are greyscale + tinted; item tint constants match vanilla's own item definitions
