@@ -27,8 +27,9 @@ cooled with altitude) and wetness (60% biome downfall, 40% world humidity noise)
 Willow and alder also want water nearby. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 
-**Conversion.** Columns rising from the lowest log layer, and any 2x2 section, are trunk. Other logs become branches;
-corner-only steps are bridged. If a step cannot be bridged the log is left alone. Branches join only the way they grew,
+**Conversion.** Columns rising from the lowest log layer, and 2x2 sections that continue as 2x2 above or below, are
+trunk (two limbs lying side by side are not). Other logs become branches; logs that touch the tree only at an edge or
+corner are bridged, and nothing a face path reaches is. If a step cannot be bridged the log is left alone. Branches join only the way they grew,
 never every branch they touch, so limbs side by side stay separate. Leaves that hold something (propagules, vines)
 are never turned into branches, and decorations left without a full face on a thinned limb are removed.
 

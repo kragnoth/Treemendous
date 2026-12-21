@@ -5,7 +5,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,6 +68,7 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random, final int treeHeight, final BlockPos origin, final TreeConfiguration config) {
         List<FoliagePlacer.FoliageAttachment> attachments = new ArrayList<>();
+        Set<BlockPos> limbWood = new HashSet<>();
         int turn = random.nextInt(4);
         for (int stem = 0; stem < this.stems; stem++) {
             int sx = STEMS[stem][0];
@@ -89,7 +92,7 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
         for (int i = 0; i < count; i++) {
             float along = count == 1 ? 1.0F : (float) i / (count - 1);
             int from = Math.min(treeHeight - 1, Math.round(treeHeight * Mth.lerp(along, this.limbs.start(), 0.95F)));
-            attachments.add(this.limb(level, trunkSetter, random, origin.above(from), angle, config));
+            attachments.add(this.limb(level, trunkSetter, random, origin.above(from), angle, config, limbWood));
             angle += GOLDEN_ANGLE + (random.nextFloat() - 0.5F) * 0.6F;
         }
         return attachments;
@@ -108,9 +111,12 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
         }
     }
 
-    /** Walks out one axis at a time, stopping early if something is in the way. */
+    /**
+     * Walks out one axis at a time, stopping early if something is in the way or the next block would touch an earlier
+     * limb: limbs running alongside each other read as combs once thinned.
+     */
     private FoliagePlacer.FoliageAttachment limb(final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> trunkSetter, final RandomSource random,
-        final BlockPos from, final float angle, final TreeConfiguration config) {
+        final BlockPos from, final float angle, final TreeConfiguration config, final Set<BlockPos> limbWood) {
         int length = this.limbs.length().sample(random);
         float dx = Mth.cos(angle);
         float dz = Mth.sin(angle);
@@ -121,6 +127,7 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
         int ty = Math.round(this.limbs.rise() * length);
         int total = Math.abs(tx) + Math.abs(ty) + Math.abs(tz);
         BlockPos.MutableBlockPos at = start.mutable();
+        List<BlockPos> placed = new ArrayList<>();
         int x = 0;
         int y = 0;
         int z = 0;
@@ -145,10 +152,11 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
                 direction = tz > 0 ? Direction.SOUTH : Direction.NORTH;
             }
             at.move(direction);
-            if (!this.isFree(level, at)) {
+            if (!this.isFree(level, at) || touchesLimb(limbWood, at)) {
                 at.move(direction.getOpposite());
                 break;
             }
+            placed.add(at.immutable());
             x += direction.getStepX();
             y += direction.getStepY();
             z += direction.getStepZ();
@@ -156,6 +164,19 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
                 this.placeLog(level, trunkSetter, random, at, config, state -> state.trySetValue(RotatedPillarBlock.AXIS, direction.getAxis()));
             }
         }
+        limbWood.addAll(placed);
         return new FoliagePlacer.FoliageAttachment(at.immutable(), 0, false);
+    }
+
+    private static boolean touchesLimb(final Set<BlockPos> limbWood, final BlockPos pos) {
+        if (limbWood.contains(pos)) {
+            return true;
+        }
+        for (Direction direction : Direction.values()) {
+            if (limbWood.contains(pos.relative(direction))) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -43,7 +43,8 @@ import org.slf4j.Logger;
  * <li>nothing in the tree would pop off on the next block update (branches, twigs, propagules, vines...);</li>
  * <li>after the full logs are removed, no unsupported branch is left standing.</li>
  * </ul>
- * Counts per tree (twigs per 100 leaves, full logs resting on branches) are logged for review rather than asserted.
+ * Counts per tree (twigs per 100 leaves, full logs resting on branches, touching branches that are not joined, i.e.
+ * limbs lying side by side) are logged for review rather than asserted.
  * Run with {@code ./gradlew runGameTestServer}, or {@code /test runall} in a dev client.
  */
 @Mod(Treemendous.MOD_ID)
@@ -179,6 +180,10 @@ public final class TreeGameTests {
                 }
                 for (Direction direction : Direction.values()) {
                     if (!state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction))) {
+                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                            && level.getBlockState(pos.relative(direction)).getBlock() instanceof BranchBlock) {
+                            stats.sideBySide++;
+                        }
                         continue;
                     }
                     BlockPos other = pos.relative(direction);
@@ -257,13 +262,15 @@ public final class TreeGameTests {
         int leaves;
         int twigs;
         int logsOnBranches;
+        int sideBySide;
 
         String summary(final String name) {
             int n = Math.max(1, this.trees);
             return String.format("%-16s trees %d (failed %d) | per tree: logs %.1f, branches %.1f, leafy %.1f, leaves %.1f, twigs %.1f"
-                    + " | twigs per 100 leaves %.1f | full logs on branches %d",
+                    + " | twigs per 100 leaves %.1f | full logs on branches %d | unjoined touching branches %.1f",
                 name, this.trees, this.failedToPlace, this.logs / (float) n, this.branches / (float) n, this.leafyBranches / (float) n,
-                this.leaves / (float) n, this.twigs / (float) n, 100.0F * this.twigs / Math.max(1, this.leaves), this.logsOnBranches);
+                this.leaves / (float) n, this.twigs / (float) n, 100.0F * this.twigs / Math.max(1, this.leaves), this.logsOnBranches,
+                this.sideBySide / (float) n);
         }
     }
 }

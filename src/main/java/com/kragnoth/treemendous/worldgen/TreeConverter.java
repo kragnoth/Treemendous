@@ -108,8 +108,9 @@ public final class TreeConverter {
     }
 
     /**
-     * Every column that rises unbroken from the lowest log layer, plus any 2x2 section, so leaning dark oak trunks
-     * stay whole. Leaning 1x1 tops and side logs are limbs.
+     * Every column that rises unbroken from the lowest log layer, plus any 2x2 section that a 2x2 section above or
+     * below overlaps, so leaning dark oak trunks stay whole. Leaning 1x1 tops and side logs are limbs, and so are two
+     * limbs that happen to lie side by side: a flat 2x2 in the canopy is not a trunk.
      */
     private static Set<BlockPos> findTrunk(final Set<BlockPos> all) {
         int bottom = Integer.MAX_VALUE;
@@ -117,19 +118,35 @@ public final class TreeConverter {
             bottom = Math.min(bottom, pos.getY());
         }
         Set<BlockPos> trunk = new HashSet<>();
+        Set<BlockPos> squares = new HashSet<>(); // north-west corners of 2x2 sections
         for (BlockPos pos : all) {
             if (pos.getY() == bottom) {
                 for (BlockPos at = pos; all.contains(at); at = at.above()) {
                     trunk.add(at);
                 }
             }
-            BlockPos x = pos.east();
-            BlockPos z = pos.south();
-            if (all.contains(x) && all.contains(z) && all.contains(x.south())) {
-                trunk.addAll(List.of(pos, x, z, x.south()));
+            if (all.contains(pos.east()) && all.contains(pos.south()) && all.contains(pos.east().south())) {
+                squares.add(pos);
+            }
+        }
+        for (BlockPos corner : squares) {
+            if (overlapsSquare(squares, corner.above()) || overlapsSquare(squares, corner.below())) {
+                trunk.addAll(List.of(corner, corner.east(), corner.south(), corner.east().south()));
             }
         }
         return trunk;
+    }
+
+    /** True if a 2x2 section with its corner within one block of {@code corner}, on that layer, shares a column. */
+    private static boolean overlapsSquare(final Set<BlockPos> squares, final BlockPos corner) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (squares.contains(corner.offset(dx, 0, dz))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -214,15 +231,51 @@ public final class TreeConverter {
     }
 
     /**
-     * Walks outwards from the trunk through all 26 neighbours, because vanilla limbs often touch only at corners.
-     * Branches need shared faces, so corner steps are bridged. Anything that cannot be bridged stays a full log.
+     * Walks outwards from the trunk. Branches need shared faces, so everything that can be reached through faces is
+     * reached that way first; only logs that touch the rest of the tree at an edge or corner alone (vanilla limbs often
+     * do) are bridged, and anything that cannot be bridged stays a full log. Bridging a log that a face path reaches
+     * anyway would only add a parallel block beside the limb.
      */
     private void thinLimbs(final Set<BlockPos> all, final Set<BlockPos> trunk) {
         Set<BlockPos> seen = new HashSet<>(trunk);
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(sorted(trunk));
-        while (!queue.isEmpty()) {
-            BlockPos from = queue.remove();
-            for (int reach = 1; reach <= 3; reach++) { // faces first, then edges, then corners
+        while (true) {
+            while (!queue.isEmpty()) {
+                BlockPos from = queue.remove();
+                for (Direction direction : DIRECTIONS) {
+                    BlockPos to = from.relative(direction);
+                    if (all.contains(to) && seen.add(to)) {
+                        this.branches.add(to);
+                        this.attach(from, to);
+                        queue.add(to);
+                    }
+                }
+            }
+            BlockPos[] step = this.nextCornerStep(all, seen);
+            if (step == null) {
+                break;
+            }
+            BlockPos from = step[0];
+            BlockPos to = step[1];
+            seen.add(to);
+            if (this.bridge(from, to.getX() - from.getX(), to.getY() - from.getY(), to.getZ() - from.getZ())) {
+                this.branches.add(to);
+            } else {
+                this.logs.add(to);
+            }
+            queue.add(to);
+        }
+        for (BlockPos pos : all) {
+            if (!seen.contains(pos)) {
+                this.logs.add(pos);
+            }
+        }
+    }
+
+    /** The first unreached log touching the reached wood at an edge (preferred) or a corner, with the block it touches. */
+    private static BlockPos @org.jspecify.annotations.Nullable [] nextCornerStep(final Set<BlockPos> all, final Set<BlockPos> seen) {
+        for (int reach = 2; reach <= 3; reach++) {
+            for (BlockPos from : sorted(seen)) {
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         for (int dz = -1; dz <= 1; dz++) {
@@ -230,28 +283,15 @@ public final class TreeConverter {
                                 continue;
                             }
                             BlockPos to = from.offset(dx, dy, dz);
-                            if (!all.contains(to) || !seen.add(to)) {
-                                continue;
-                            }
-                            queue.add(to);
-                            if (reach == 1) {
-                                this.branches.add(to);
-                                this.attach(from, to);
-                            } else if (this.bridge(from, dx, dy, dz)) {
-                                this.branches.add(to);
-                            } else {
-                                this.logs.add(to);
+                            if (all.contains(to) && !seen.contains(to)) {
+                                return new BlockPos[] {from, to};
                             }
                         }
                     }
                 }
             }
         }
-        for (BlockPos pos : all) {
-            if (!seen.contains(pos)) {
-                this.logs.add(pos);
-            }
-        }
+        return null;
     }
 
     private boolean bridge(final BlockPos from, final int dx, final int dy, final int dz) {
