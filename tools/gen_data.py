@@ -110,6 +110,9 @@ tree('yew', (6, 1, 0), blob((2, 3), 4, 2, .25), (4, 5), (3, 3), .45, .7, width=2
 # ---- where they grow. Ours only mix into existing woodland: see ClimateTreesFeature. Under full canopy each of
 # the 4 attempts per chunk succeeds 60% of the time, before the climate match: a forest's ~10 vanilla trees get 1-2 of ours.
 # temperature: vanilla scale (snowy 0, taiga .25, plains .8, savanna/desert 2). wetness: 0-1.
+# Cold end, as in the boreal and subalpine zone: mountain hemlock on snowy slopes (grove), rowan to the Arctic
+# (grove, snowy taiga; lowland too, so its altitude band starts at sea level), grey and green alder by water.
+# Hot end: banyan, and ebony, which in Sri Lanka and south India also grows in dry forest (savanna).
 # wade: how deep a water the tree may stand in, like vanilla's swamp oaks (2). The shared placement below lets anything
 # up to 2 deep through, so every species filters for itself. A wading tree scans down through the water to the bed
 # (not the OCEAN_FLOOR heightmap: leaves block it, so under a canopy it would plant the tree on the leaves).
@@ -123,10 +126,10 @@ def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0):
     if alt: o['altitude'] = [float(x) for x in alt]
     return o
 w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_trees', 'config': {'density': 0.6, 'excluded_biomes': f'#{M}:no_climate_trees', 'species': [
-    sp('hemlock', (-.2, .45), (.4, 1), weight=1.2), sp('cedar', (.2, .6), (.35, .75)), sp('yew', (.2, .7), (.55, 1), weight=.4),
-    sp('rowan', (0, .6), (.35, .9), weight=.7, alt=(80, 220)), sp('alder', (.2, .85), (.5, 1), .85, 1.5, wade=2), sp('willow', (.5, .95), (.5, 1), .95, 2, wade=2),
+    sp('hemlock', (-.6, .45), (.4, 1), weight=1.2), sp('cedar', (.2, .6), (.35, .75)), sp('yew', (.2, .7), (.55, 1), weight=.4),
+    sp('rowan', (-.6, .6), (.35, .9), weight=.7, alt=(60, 220)), sp('alder', (-.5, .85), (.5, 1), .85, 1.5, wade=2), sp('willow', (.5, .95), (.5, 1), .95, 2, wade=2),
     sp('ash', (.4, .85), (.45, .85)), sp('hazel', (.45, .85), (.4, .8), weight=.9), sp('elder', (.5, .9), (.4, .85), weight=.6),
-    sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 1.4), (.55, 1)),
+    sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 2.0), (.3, 1)),
     # Ficus benghalensis: frost-free India, monsoon forest to dry plains, so jungle (.95) to savanna (2.0, wetness 0-.4)
     sp('banyan', (.9, 2.0), (.2, 1), weight=.5)]}})
 w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_trees', 'placement': [{'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'},
