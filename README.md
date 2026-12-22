@@ -40,7 +40,7 @@ biome that suits it and photographs it from a few sides. It also works without a
 | Catkins and cones | `block/PendantBlock`, textures `tools/art/draw_pendants.py` |
 
 **Switching things off.** Every feature has a switch in `treemendous-common.toml`: each tree species, fallen trees, fruit,
-thin limbs, leafy branches, twigs, hanging roots, root knees, catkins and cones, branch recipes, door styles, trapdoor styles, and a list
+thin limbs, leafy branches, twigs, hanging roots, trunk roots, catkins and cones, branch recipes, door styles, trapdoor styles, and a list
 of woods whose trees get no branches (`excludedWoods`). Off means it stops generating, dropping, being craftable and being
 listed in creative. Blocks are never unregistered, so nothing already placed in a world disappears. Recipes and loot read
 the switches through `treemendous:config` conditions (`data/`). A new feature needs a switch too, and a case in
@@ -102,15 +102,14 @@ sloes, banyan figs and olives (3% a leaf, 8% with Fortune III), in `#c:foods` an
 keep them). Banyans drop thin aerial roots from their limbs; they stop short of the ground, because a root standing
 on the ground would hold the crown up once the trunk is cut.
 
-**Root knees.** Roots arch from the foot of willow and alder trunks into the ground, on dry land only (branches do not
-hold water). They are one block high, because Create's saw refuses a tree with taller wood beside the cut, and they
-fall with the trunk.
+**Roots.** Roots slope from the foot of willow and alder trunks into the ground or the bed of the water they stand in
+(`block/RootBlock`). They have no item, drop a log, and fall with the trunk.
 
 **Art.** All textures are drawn for this mod. Homespun (its author asks that the assets not be reused) and Rustic (no
 licence in its repo) were looked at while choosing woods; nothing of theirs is in here.
 
 **Leaves.** Ours keep their species colour but lean toward the biome's foliage colour (`leafBiomeTint` in the client
-config, default 0.65); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).
+config, default 0.65; olive takes under a third of that, to stay silver); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).
 
 Tree feller notes (read from source, not tested in game): FallingTree, Tree Harvester, TreeChop, FTB Ultimine, Vein
 Mining, Veinminer (with its Logs preset) and Falling Trees should fell converted trees. Some charge 1 durability per

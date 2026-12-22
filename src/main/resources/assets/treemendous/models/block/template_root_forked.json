@@ -1,0 +1,132 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "particle": "#bark"
+ },
+ "elements": [
+  {
+   "from": [
+    3.5,
+    4.75,
+    -2
+   ],
+   "to": [
+    8,
+    9.25,
+    13
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     7,
+     0
+    ],
+    "axis": "x",
+    "angle": 45,
+    "rescale": false
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      3.5,
+      0,
+      8,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      0,
+      8,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      5.75,
+      0,
+      10.25,
+      16
+     ],
+     "texture": "#bark",
+     "rotation": 90
+    },
+    "west": {
+     "uv": [
+      5.75,
+      0,
+      10.25,
+      16
+     ],
+     "texture": "#bark",
+     "rotation": 90
+    }
+   }
+  },
+  {
+   "from": [
+    9,
+    2.5,
+    -1
+   ],
+   "to": [
+    12.5,
+    5.5,
+    14
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     4,
+     0
+    ],
+    "axis": "x",
+    "angle": 22.5,
+    "rescale": false
+   },
+   "faces": {
+    "up": {
+     "uv": [
+      9,
+      0,
+      12.5,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "down": {
+     "uv": [
+      9,
+      0,
+      12.5,
+      16
+     ],
+     "texture": "#bark"
+    },
+    "east": {
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      16
+     ],
+     "texture": "#bark",
+     "rotation": 90
+    },
+    "west": {
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      16
+     ],
+     "texture": "#bark",
+     "rotation": 90
+    }
+   }
+  }
+ ]
+}

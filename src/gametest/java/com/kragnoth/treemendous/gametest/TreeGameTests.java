@@ -312,7 +312,7 @@ public final class TreeGameTests {
                         } else if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE && !union(parents, pos, other)) {
                             problems.add("loop through: " + at);
                         }
-                    } else if (!BranchBlock.isFullLog(otherState) && !(direction == Direction.DOWN && otherState.isFaceSturdy(level, other, Direction.UP))) {
+                    } else if (!BranchBlock.isFullLog(otherState)) {
                         problems.add("joined to " + name(otherState) + " " + direction.getSerializedName() + ": " + at);
                     }
                 }

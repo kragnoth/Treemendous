@@ -5,9 +5,19 @@
       "x": 90,
       "y": 90
     },
-    "axis=y": {
-      "model": "treemendous:block/aspen_log"
-    },
+    "axis=y": [
+      {
+        "model": "treemendous:block/aspen_log"
+      },
+      {
+        "model": "treemendous:block/aspen_log_plain",
+        "weight": 3
+      },
+      {
+        "model": "treemendous:block/aspen_log_scarred",
+        "weight": 1
+      }
+    ],
     "axis=z": {
       "model": "treemendous:block/aspen_log_horizontal",
       "x": 90

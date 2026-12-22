@@ -107,15 +107,15 @@ final class SwitchTests {
         check(test, grow(test, "treemendous:hazel").hanging > 0, "hazel has no catkins");
         check(test, without(test, Config.CATKINS_AND_CONES, "treemendous:hazel").hanging == 0, "catkinsAndCones off, but there are some");
         check(test, grow(test, "treemendous:silverbell").hanging > 0, "silverbell has no bells");
-        check(test, knees(test) > 0, "willow has no root knees");
+        check(test, roots(test) > 0, "willow has no roots");
         BlockPos foot = test.absolutePos(new BlockPos(24, 1, 24));
         test.getLevel().setBlock(foot, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        check(test, countKnees(test) == 0, "root knees stay after the trunk's foot is cut");
-        Config.ROOT_KNEES.set(false);
+        check(test, countRoots(test) == 0, "roots stay after the trunk's foot is cut");
+        Config.ROOTS.set(false);
         try {
-            check(test, knees(test) == 0, "rootKnees off, but there are some");
+            check(test, roots(test) == 0, "trunkRoots off, but there are some");
         } finally {
-            Config.ROOT_KNEES.set(true);
+            Config.ROOTS.set(true);
         }
         List<? extends String> before = Config.NO_BRANCHES.get();
         Config.NO_BRANCHES.set(List.of("birch", "treemendous:ash_log"));
@@ -131,16 +131,16 @@ final class SwitchTests {
         test.succeed();
     }
 
-    private static int knees(final GameTestHelper test) {
+    private static int roots(final GameTestHelper test) {
         grow(test, "treemendous:willow");
-        return countKnees(test);
+        return countRoots(test);
     }
 
-    /** Branches next to the trunk's foot. */
-    private static int countKnees(final GameTestHelper test) {
+    /** Roots next to the trunk's foot. */
+    private static int countRoots(final GameTestHelper test) {
         BlockPos foot = test.absolutePos(new BlockPos(24, 1, 24));
         return (int) net.minecraft.core.Direction.Plane.HORIZONTAL.stream()
-            .filter(side -> test.getLevel().getBlockState(foot.relative(side)).getBlock() instanceof BranchBlock).count();
+            .filter(side -> test.getLevel().getBlockState(foot.relative(side)).getBlock() instanceof com.kragnoth.treemendous.block.RootBlock).count();
     }
 
     private static void fallenTrees(final GameTestHelper test) {

@@ -65,7 +65,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue LEAFY_BRANCHES;
     public static final ModConfigSpec.BooleanValue TWIGS;
     public static final ModConfigSpec.BooleanValue HANGING_ROOTS;
-    public static final ModConfigSpec.BooleanValue ROOT_KNEES;
+    public static final ModConfigSpec.BooleanValue ROOTS;
     public static final ModConfigSpec.BooleanValue CATKINS_AND_CONES;
     public static final ModConfigSpec.BooleanValue BRANCH_RECIPES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> NO_BRANCHES;
@@ -76,7 +76,7 @@ public final class Config {
         LEAFY_BRANCHES = BUILDER.comment("Branches inside the crown carry leaves, and leafy offshoots grow. Off: only bare branches.").define("leafyBranches", true);
         TWIGS = BUILDER.comment("Twigs on logs and leaves. For fewer instead of none, see twigDensity.").define("twigs", true);
         HANGING_ROOTS = BUILDER.comment("Thin roots hanging from banyan limbs.").define("hangingRoots", true);
-        ROOT_KNEES = BUILDER.comment("Roots arching into the ground around willow and alder trunks.").define("rootKnees", true);
+        ROOTS = BUILDER.comment("Roots sloping into the ground around willow and alder trunks.").define("trunkRoots", true);
         CATKINS_AND_CONES = BUILDER.comment("Catkins under hazel and alder, cones under hemlock, white bells under silverbell.").define("catkinsAndCones", true);
         BRANCH_RECIPES = named("branchRecipes", BUILDER.comment("Branches and leafy branches can be crafted. Applies after /reload."));
         NO_BRANCHES = BUILDER.comment("Woods whose trees are left alone: a wood of ours or vanilla's, a mod, or a log or leaves of a mod, e.g.",

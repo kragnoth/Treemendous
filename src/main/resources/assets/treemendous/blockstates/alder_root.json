@@ -1,0 +1,57 @@
+{
+ "variants": {
+  "facing=north": [
+   {
+    "model": "treemendous:block/alder_root_steep"
+   },
+   {
+    "model": "treemendous:block/alder_root_low"
+   },
+   {
+    "model": "treemendous:block/alder_root_forked"
+   }
+  ],
+  "facing=east": [
+   {
+    "model": "treemendous:block/alder_root_steep",
+    "y": 90
+   },
+   {
+    "model": "treemendous:block/alder_root_low",
+    "y": 90
+   },
+   {
+    "model": "treemendous:block/alder_root_forked",
+    "y": 90
+   }
+  ],
+  "facing=south": [
+   {
+    "model": "treemendous:block/alder_root_steep",
+    "y": 180
+   },
+   {
+    "model": "treemendous:block/alder_root_low",
+    "y": 180
+   },
+   {
+    "model": "treemendous:block/alder_root_forked",
+    "y": 180
+   }
+  ],
+  "facing=west": [
+   {
+    "model": "treemendous:block/alder_root_steep",
+    "y": 270
+   },
+   {
+    "model": "treemendous:block/alder_root_low",
+    "y": 270
+   },
+   {
+    "model": "treemendous:block/alder_root_forked",
+    "y": 270
+   }
+  ]
+ }
+}

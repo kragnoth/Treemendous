@@ -69,6 +69,9 @@ for kind in ('block', 'item'):
     for wood in WOODS: tag(f'{M}/tags/{kind}/{wood}_logs.json', *[f'{M}:{x}' for x in (f'{wood}_log', f'{wood}_wood', f'stripped_{wood}_log', f'stripped_{wood}_wood')])
 B = [f'{M}:{x}_branch' for x, _ in allw]; L = [f'{M}:{x}_leafy_branch' for x, _ in allw]; T = [f'{M}:{x}_twigs' for x, _ in allw]
 tag(f'{M}/tags/block/branches.json', *B, *L)
+ROOTS = [f'{M}:{x}_root' for x in ('alder', 'willow')]   # with the branches, so tree fellers count them as part of the tree
+for x in ('alder', 'willow'): w(f'{M}/loot_table/blocks/{x}_root.json', pool(f'{M}:{x}_log'))
+tag(f'{M}/tags/block/branches.json', *ROOTS); tag('timber/tags/block/branches.json', *ROOTS)
 tag('minecraft/tags/block/logs_that_burn.json', f'#{M}:branches')   # block tag only: tree fellers see them, recipes do not
 # also in each wood's own _logs block tag: Tree Harvester otherwise pairs branch and log by translated name
 # except pale oak: a creaking heart reads the axis of anything in #pale_oak_logs next to it, and branches have none

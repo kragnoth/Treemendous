@@ -1,6 +1,7 @@
 package com.kragnoth.treemendous.registry;
 
 import com.kragnoth.treemendous.block.PendantBlock;
+import com.kragnoth.treemendous.block.RootBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -53,6 +54,15 @@ public final class ModBlocks {
         PENDANTS.put("alder", withItem("alder_catkins", PendantBlock::new, ModBlocks::twigProperties));
         PENDANTS.put("silverbell", withItem("silverbells", PendantBlock::new, ModBlocks::twigProperties));
         PENDANTS.put("hemlock", withItem("hemlock_cones", PendantBlock::new, ModBlocks::twigProperties));
+    }
+
+    /** Roots at the foot of a trunk, by wood name. Without items: only trees grow them. */
+    public static final Map<String, DeferredBlock<RootBlock>> ROOTS = new LinkedHashMap<>();
+
+    static {
+        for (String wood : new String[] {"alder", "willow"}) {
+            ROOTS.put(wood, ModRegistries.BLOCKS.registerBlock(wood + "_root", RootBlock::new, () -> branchProperties()));
+        }
     }
 
     private ModBlocks() {}

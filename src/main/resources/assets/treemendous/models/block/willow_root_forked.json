@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_root_forked",
+ "textures": {
+  "bark": "treemendous:block/willow_log"
+ }
+}

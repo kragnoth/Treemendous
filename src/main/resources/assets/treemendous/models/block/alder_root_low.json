@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_root_low",
+ "textures": {
+  "bark": "treemendous:block/alder_log"
+ }
+}

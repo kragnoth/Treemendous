@@ -135,18 +135,23 @@ W={
 }
 
 # Newer barks, kept to vanilla's 5-7 colours a texture: the tones are used as given and nothing is blended in.
-def scar(x,y): return [(dash(x-1,y,3),0),([(x,y+1)],0),([(x-2,y-1),(x+2,y-1)],1),(dash(x-1,y-1,3),1),(dash(x-1,y+2,3),1)]   # where a limb dropped off
+def scar(x,y,n=3): return [(dash(x-1,y,n),'75766a'),(dash(x,y+1,n-2),'9a9b89'),([(x-2,y-1),(x+n-1,y-1)],1),(dash(x-1,y-1,n),1)]   # where a limb dropped off, healed over
 FEW={
 # name: fn, 6 bark tones dark->light, seed, (noise amount, cells x, cells y), tone shares, marks, wood ramp, heartwood
 'ash':(ash,R('55534c 656259 757166 858174 959082 a59f8f'),2,(.25,8,4),(12,20,25,22,14,7),[],R('8b7d5d a89a76 bdae8a cbbd99 d8ccab'),0),
 'aspen':(aspen,R('4a4a42 a9ab98 c3c5b0 d3d5c2 e0e2d2 ebece0'),11,(.25,6,3),(0,2,22,34,28,14),
-   scar(4,4)+scar(11,11)+[(dash(9,2,3),1),(dash(1,9,2),1),(dash(14,6,3),1),(dash(5,14,3),1),(dash(0,13,1),1)],R('b3aa97 c6beaa d5cdba e1dac9 ece7d9'),0),
+   scar(10,5)+[(dash(2,2,3),1),(dash(5,9,2),1),(dash(12,12,3),1),(dash(3,14,2),1)],R('b3aa97 c6beaa d5cdba e1dac9 ece7d9'),0),
 'ironwood':(ironwood,R('1d1a1c 282427 332e31 3f393b 4c4546 5b5352'),6,(.55,16,3),(12,22,26,21,13,6),[],R('7c6050 947461 aa8973 bd9d86 cfb39c'),0),
 'olive':(olive,R('43423b 545248 656257 787467 8c8777 a09a88'),4,(.30,8,4),(14,18,24,22,14,8),[],R('76531f 906a29 a87f36 bc9347 cfa95f'),0),
 'silverbell':(silverbell,R('4f4540 625650 766a61 8b7e73 a39788 bcb09f'),14,(.42,16,3),(11,23,26,19,13,8),[],R('6f6265 857679 99898b ac9c9d beafaf'),0),
 'yew':(yew,R('40252a 52302f 643b37 754840 86564a 976656'),12,(.45,8,3),(12,20,24,22,14,8),
    [([(6,2),(6,3),(6,4)],'9c5a42'),([(14,10),(14,11),(13,11)],'9c5a42')],R('744529 8f5a35 a86f42 bc8651 cf9d68'),1),
 }
+
+# Other faces of the same bark, mixed at random up a trunk (gen_woods.py writes the blockstate), so no mark repeats every
+# block. Same grain, so they join without a seam.
+VARIANTS={'aspen':{'plain':[(dash(8,3,3),1),(dash(1,7,2),1),(dash(11,10,2),1),(dash(5,13,3),1)],
+                   'scarred':scar(3,9,4)+[(dash(9,2,2),1),(dash(12,6,3),1),(dash(10,13,3),1)]}}
 
 def quant(field,shares):
     """equal-histogram quantise: guarantees a balanced light/dark mix"""
@@ -173,6 +178,11 @@ def make(name,out):
         n1=noise(sd,cx,cy); n2=noise(sd+7,16,6); seed=sum(map(ord,name))
         f={(x,y):fn(x,y)+amt*(n1(x,y)-.5)+amt*.5*(n2(x,y)-.5) for x in range(N) for y in range(N)}
         L=img(clean(clean(quant(f,shares))),bark)
+        for v,m in VARIANTS.get(name,{}).items():
+            I=L.copy()
+            for p,c in m:
+                for x,y in p: I.putpixel((x%N,y%N),(H(c) if isinstance(c,str) else bark[c])+(255,))
+            I.save(os.path.join(out,name+'_log_'+v+'.png'))
         marks=[(p,H(c) if isinstance(c,str) else c) for p,c in marks]
         return finish(name,out,f,L,bark,marks,wood,heart,seed)
     fn,bark,(amt,cx,cy),shares,acc,marks,wood,heart=W[name]

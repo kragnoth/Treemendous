@@ -351,6 +351,22 @@ for wid in WOODS:
                 json.dump(data, fh, indent=2)
                 fh.write("\n")
 
+# ---------------------------------------------------------------- bark with several faces, picked at random per block
+for wid, faces in {"aspen": {"plain": 3, "scarred": 1}}.items():   # the normal face counts 1
+    for face in faces:
+        save(load(existing["%s_log_%s.png" % (wid, face)]), "textures", "block", "%s_log_%s.png" % (wid, face))
+        with open(os.path.join(OUT, "models/block/%s_log_%s.json" % (wid, face)), "w") as fh:
+            json.dump({"parent": "minecraft:block/cube_column", "textures": {"end": "%s:block/%s_log_top" % (NS, wid),
+                       "side": "%s:block/%s_log_%s" % (NS, wid, face)}}, fh, indent=2)
+            fh.write("\n")
+    p = os.path.join(OUT, "blockstates/%s_log.json" % wid)
+    state = json.load(open(p))
+    base = state["variants"]["axis=y"]
+    state["variants"]["axis=y"] = [base] + [{"model": "%s_%s" % (base["model"], face), "weight": n} for face, n in faces.items()]
+    with open(p, "w") as fh:
+        json.dump(state, fh, indent=2)
+        fh.write("\n")
+
 # ---------------------------------------------------------------- lang
 PARTS = [
     ("planks", "Planks"), ("log", "Log"), ("wood", "Wood"), ("slab", "Slab"), ("stairs", "Stairs"),

@@ -2,6 +2,7 @@ package com.kragnoth.treemendous.worldgen;
 
 import com.kragnoth.treemendous.Config;
 import com.kragnoth.treemendous.block.BranchBlock;
+import com.kragnoth.treemendous.block.RootBlock;
 import com.kragnoth.treemendous.block.TwigsBlock;
 import com.kragnoth.treemendous.registry.BranchSet;
 import com.kragnoth.treemendous.registry.ModBlocks;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -50,7 +52,7 @@ public final class TreeConverter {
     private static final double CONE_CHANCE = 0.03;
     private static final double AERIAL_ROOT_CHANCE = 0.25;
     private static final int MAX_AERIAL_ROOTS = 6;
-    private static final double ROOT_KNEE_CHANCE = 0.65;
+    private static final double ROOT_CHANCE = 0.65;
 
     private final WorldGenLevel level;
     private final RandomSource random;
@@ -217,8 +219,8 @@ public final class TreeConverter {
         for (BlockPos pos : this.branches) {
             this.setter.accept(pos, this.branchState(pos));
         }
-        if (Config.ROOT_KNEES.get() && thin && (this.isOurs("willow") || this.isOurs("alder"))) {
-            this.addRootKnees(trunk);
+        if (Config.ROOTS.get()) {
+            this.addRoots(trunk);
         }
         this.clearStranded();
         if (!this.foliage.isEmpty()) {
@@ -761,31 +763,30 @@ public final class TreeConverter {
         }
     }
 
-    /**
-     * Willow and alder: roots that leave the trunk's foot and bend into the ground. One block high only: Create's saw
-     * refuses to fell a tree when wood beside the cut has more wood below it. Kept out of this.branches, so nothing
-     * grows from them. They fall with the trunk (BranchBlock.updateShape).
-     */
-    private void addRootKnees(final Set<BlockPos> trunk) {
+    /** Willow and alder: roots sloping from the trunk's foot into the ground or the bed of the pool the tree stands in. */
+    private void addRoots(final Set<BlockPos> trunk) {
+        var root = this.set.origin == BranchSet.Origin.OURS ? ModBlocks.ROOTS.get(this.set.name) : null;
+        if (root == null) {
+            return;
+        }
         int bottom = Integer.MAX_VALUE;
         for (BlockPos pos : trunk) {
             bottom = Math.min(bottom, pos.getY());
         }
         for (BlockPos foot : sorted(trunk)) {
-            if (foot.getY() != bottom) {
+            if (foot.getY() != bottom || !BranchBlock.isFullLog(this.level.getBlockState(foot))) {
                 continue;
             }
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockPos pos = foot.relative(side);
-                if (this.random.nextDouble() >= ROOT_KNEE_CHANCE || this.isWood(pos) || !this.level.ensureCanWrite(pos)) {
+                if (this.random.nextDouble() >= ROOT_CHANCE || this.isWood(pos) || !this.level.ensureCanWrite(pos)) {
                     continue;
                 }
                 BlockState there = this.level.getBlockState(pos);
-                BlockPos below = pos.below();
-                if ((there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty())
-                    && this.level.getBlockState(below).isFaceSturdy(this.level, below, Direction.UP) && this.level.isEmptyBlock(pos.above())) {
-                    this.setter.accept(pos, this.set.branch.get().defaultBlockState()
-                        .setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side.getOpposite()), true).setValue(PipeBlock.DOWN, true));
+                boolean water = there.getFluidState().isSourceOfType(Fluids.WATER);
+                BlockState state = root.get().defaultBlockState().setValue(RootBlock.FACING, side.getOpposite()).setValue(RootBlock.WATERLOGGED, water);
+                if ((there.isAir() || there.canBeReplaced() && (water || there.getFluidState().isEmpty())) && state.canSurvive(this.level, pos)) {
+                    this.setter.accept(pos, state);
                 }
             }
         }

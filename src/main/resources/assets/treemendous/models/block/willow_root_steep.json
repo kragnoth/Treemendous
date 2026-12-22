@@ -1,0 +1,6 @@
+{
+ "parent": "treemendous:block/template_root_steep",
+ "textures": {
+  "bark": "treemendous:block/willow_log"
+ }
+}

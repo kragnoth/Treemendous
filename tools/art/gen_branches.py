@@ -39,6 +39,20 @@ def cube(tex,tint):
     return {'from':[0,0,0],'to':[16,16,16],'faces':{d:dict(uv=[0,0,16,16],texture=tex,cullface=d,**({'tintindex':0} if tint else {})) for d in DIRS}}
 w(A,'models/block/template_leaves_overlay.json',dict(parent='minecraft:block/block',textures={'particle':'#all'},elements=[cube('#all',1),cube('#overlay',0)]))
 
+# ---- roots at the foot of a trunk (block/RootBlock). The trunk is to the north. Sloping beams whose ends lie inside the
+# trunk and the ground, so only the sides show; thinner towards the tip.
+def beam(x0,x1,h,thick,angle,z0,z1):
+    s=dict(uv=[x0,0,x1,16],texture='#bark'); side=dict(uv=[8-thick/2,0,8+thick/2,16],texture='#bark',rotation=90)
+    return {'from':[x0,h-thick/2,z0],'to':[x1,h+thick/2,z1],'rotation':{'origin':[8,h,0],'axis':'x','angle':angle,'rescale':False},
+            'faces':{'up':s,'down':s,'east':side,'west':side}}
+ROOTS={'steep':[beam(5.5,10.5,8,5,45,-2,14),beam(6.5,9.5,3.5,3,22.5,0,14)],
+       'low':[beam(5,11,5,4,22.5,-1,16)],
+       'forked':[beam(3.5,8,7,4.5,45,-2,13),beam(9,12.5,4,3,22.5,-1,14)]}
+for n,e in ROOTS.items(): w(A,'models/block/template_root_%s.json'%n,dict(parent='minecraft:block/block',textures={'particle':'#bark'},elements=e))
+for wood in('alder','willow'):
+    for n in ROOTS: w(A,'models/block/%s_root_%s.json'%(wood,n),dict(parent='%s:block/template_root_%s'%(NS,n),textures=dict(bark='%s:block/%s_log'%(NS,wood))))
+    w(A,'blockstates/%s_root.json'%wood,{'variants':{'facing='+d:[dict(model='%s:block/%s_root_%s'%(NS,wood,n),**({'y':y} if y else {})) for n in ROOTS] for d,y in(('north',0),('east',90),('south',180),('west',270))}})
+
 AX=[('north','south'),('east','west'),('up','down')]
 def straight(ax): return {d:('true' if d in ax else 'false') for d in DIRS}
 def not_straight(ax): return {'OR':[{d:('false' if d in ax else 'true')} for d in DIRS]}
@@ -74,7 +88,7 @@ def twig(wood,log,leaf):
                     if p[3]>127: F.putpixel((x,y),p[:3]+(255,)); T.putpixel((x,y),(0,0,0,0))   # masks never overlap: no z-fighting
     return T,F
 def load(p): return Image.open(p).convert('RGBA').crop((0,0,16,16))
-tx=os.path.join(A,'textures/block'); lang={}; branches=[]; leafy=[]; twigs=[]
+tx=os.path.join(A,'textures/block'); lang={'block.%s.%s_root'%(NS,x):x.title()+' Root' for x in('alder','willow')}; branches=[]; leafy=[]; twigs=[]
 for wood in MOD+VAN:
     van=wood in VAN; src=VT if van else tx; ns='minecraft' if van else NS; bark='%s:block/%s_log'%(ns,wood); leaves='%s:block/%s_leaves'%(ns,wood)
     T,F=twig(wood,load(os.path.join(src,wood+'_log.png')),load(os.path.join(src,wood+'_leaves.png'))); tint=TINT.get(wood)

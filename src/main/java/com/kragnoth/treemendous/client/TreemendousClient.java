@@ -69,11 +69,11 @@ public final class TreemendousClient {
      */
     private static void tints(final RegisterColorHandlersEvent.BlockTintSources event) {
         for (WoodSet wood : WoodSet.ALL) {
-            event.register(List.of(BiomeLeafTint.INSTANCE), wood.leaves.get());
+            event.register(List.of(BiomeLeafTint.of(wood.name)), wood.leaves.get());
         }
         for (BranchSet set : BranchSet.ALL) {
             if (set.origin == BranchSet.Origin.OURS) {
-                event.register(List.of(BiomeLeafTint.INSTANCE), set.leafyBranch.get(), set.twigs.get());
+                event.register(List.of(BiomeLeafTint.of(set.name)), set.leafyBranch.get(), set.twigs.get());
                 continue;
             }
             BlockTintSource tint = switch (set.name) {

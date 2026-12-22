@@ -15,9 +15,19 @@ import net.minecraft.world.level.block.state.BlockState;
  * Flowers and berries sit on an untinted overlay. In hand and in inventories the leaves show their own colour.
  */
 final class BiomeLeafTint implements BlockTintSource {
-    static final BiomeLeafTint INSTANCE = new BiomeLeafTint();
+    private static final BiomeLeafTint NORMAL = new BiomeLeafTint(1.0F);
+    /** Olive is silver-green because of its leaves, not its climate, and savanna's yellow would turn it brown. */
+    private static final BiomeLeafTint FAINT = new BiomeLeafTint(0.3F);
 
-    private BiomeLeafTint() {}
+    private final float share;
+
+    private BiomeLeafTint(final float share) {
+        this.share = share;
+    }
+
+    static BiomeLeafTint of(final String wood) {
+        return wood.equals("olive") ? FAINT : NORMAL;
+    }
 
     @Override
     public int color(final BlockState state) {
@@ -26,7 +36,7 @@ final class BiomeLeafTint implements BlockTintSource {
 
     @Override
     public int colorInWorld(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
-        float strength = (float) ClientConfig.LEAF_BIOME_TINT.getAsDouble();
+        float strength = this.share * (float) ClientConfig.LEAF_BIOME_TINT.getAsDouble();
         int foliage = BiomeColors.getAverageFoliageColor(level, pos);
         return ARGB.color(255, blend(ARGB.red(foliage), strength), blend(ARGB.green(foliage), strength), blend(ARGB.blue(foliage), strength));
     }
