@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
@@ -418,12 +419,15 @@ public final class TreeConverter {
     private void thinLimbs(final Set<BlockPos> all, final Set<BlockPos> trunk) {
         Set<BlockPos> seen = new HashSet<>(trunk);
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(sorted(trunk));
+        List<BlockPos> reached = new ArrayList<>(); // since corners were last looked at
+        PriorityQueue<CornerStep> corners = new PriorityQueue<>();
         while (true) {
             while (!queue.isEmpty()) {
                 BlockPos from = queue.remove();
                 if (this.hearts.contains(from)) {
                     continue; // not wood: limbs grow from the logs around it
                 }
+                reached.add(from);
                 for (Direction direction : DIRECTIONS) {
                     BlockPos to = from.relative(direction);
                     if (all.contains(to) && seen.add(to)) {
@@ -438,12 +442,22 @@ public final class TreeConverter {
                     }
                 }
             }
-            BlockPos[] step = this.nextCornerStep(all, seen);
+            if (seen.size() == all.size()) {
+                break; // most trees end here
+            }
+            for (BlockPos from : reached) {
+                addCornerSteps(from, all, seen, corners);
+            }
+            reached.clear();
+            CornerStep step = corners.poll();
+            while (step != null && seen.contains(step.to)) {
+                step = corners.poll();
+            }
             if (step == null) {
                 break;
             }
-            BlockPos from = step[0];
-            BlockPos to = step[1];
+            BlockPos from = step.from;
+            BlockPos to = step.to;
             seen.add(to);
             if (!this.special.contains(to) && this.bridge(from, to.getX() - from.getX(), to.getY() - from.getY(), to.getZ() - from.getZ())) {
                 this.branches.add(to);
@@ -459,29 +473,32 @@ public final class TreeConverter {
         }
     }
 
-    /** The first unreached log touching the reached wood at an edge (preferred) or a corner, with the block it touches. */
-    private BlockPos @Nullable [] nextCornerStep(final Set<BlockPos> all, final Set<BlockPos> seen) {
-        for (int reach = 2; reach <= 3; reach++) {
-            for (BlockPos from : sorted(seen)) {
-                if (this.hearts.contains(from)) {
-                    continue;
-                }
-                for (int dx = -1; dx <= 1; dx++) {
-                    for (int dy = -1; dy <= 1; dy++) {
-                        for (int dz = -1; dz <= 1; dz++) {
-                            if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) != reach) {
-                                continue;
-                            }
-                            BlockPos to = from.offset(dx, dy, dz);
-                            if (all.contains(to) && !seen.contains(to)) {
-                                return new BlockPos[] {from, to};
-                            }
-                        }
-                    }
+    /**
+     * An unreached log that touches reached wood at an edge (reach 2) or a corner (reach 3) only. Edges go first; the
+     * rest of the order only has to be the same every time.
+     */
+    private record CornerStep(int reach, BlockPos from, int offset, BlockPos to) implements Comparable<CornerStep> {
+        @Override
+        public int compareTo(final CornerStep other) {
+            int order = Integer.compare(this.reach, other.reach);
+            order = order != 0 ? order : this.from.compareTo(other.from);
+            return order != 0 ? order : Integer.compare(this.offset, other.offset);
+        }
+    }
+
+    private static void addCornerSteps(final BlockPos from, final Set<BlockPos> all, final Set<BlockPos> seen, final PriorityQueue<CornerStep> steps) {
+        for (int i = 0; i < 27; i++) {
+            int dx = i / 9 - 1;
+            int dy = i / 3 % 3 - 1;
+            int dz = i % 3 - 1;
+            int reach = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+            if (reach >= 2) {
+                BlockPos to = from.offset(dx, dy, dz);
+                if (all.contains(to) && !seen.contains(to)) {
+                    steps.add(new CornerStep(reach, from, i, to));
                 }
             }
         }
-        return null;
     }
 
     private boolean bridge(final BlockPos from, final int dx, final int dy, final int dz) {
