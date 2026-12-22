@@ -413,6 +413,39 @@
         ],
         "near_water": 0,
         "weight": 1
+      },
+      {
+        "feature": {
+          "feature": "treemendous:banyan",
+          "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:banyan_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.9,
+          2.0
+        ],
+        "wetness": [
+          0.2,
+          1.0
+        ],
+        "near_water": 0,
+        "weight": 0.5
       }
     ]
   }

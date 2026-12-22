@@ -31,7 +31,7 @@ forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 there: each try succeeds in proportion to the leaf cover around the spot, so open plains and deserts stay open and a
 forest gets roughly one of ours for every ten of its own. At each spot it reads temperature (biome value,
 cooled with altitude) and wetness (60% biome downfall, 40% world humidity noise), scores each species, and picks one.
-Willow and alder also want water nearby, and like vanilla's swamp oaks they may stand in water up to two blocks deep
+Banyan grows from jungle to savanna, as in India. Willow and alder also want water nearby, and like vanilla's swamp oaks they may stand in water up to two blocks deep
 (planted on the bed); every other species needs dry ground. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 

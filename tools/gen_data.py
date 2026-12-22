@@ -68,7 +68,8 @@ tag('minecraft/tags/block/mineable/hoe.json', *T)
 tag('minecraft/tags/block/sword_efficient.json', *T)
 tag('minecraft/tags/block/replaceable_by_trees.json', *T)   # like leaves: twigs must not stop saplings or worldgen trees growing
 for p, v in tags.items(): w(p, {'values': v})
-w(f'{M}/tags/worldgen/biome/no_climate_trees.json', {'values': ['minecraft:mushroom_fields', 'minecraft:meadow', 'minecraft:deep_dark', 'minecraft:pale_garden', '#minecraft:is_ocean', '#minecraft:is_beach']})
+w(f'{M}/tags/worldgen/biome/no_climate_trees.json', {'values': ['minecraft:mushroom_fields', 'minecraft:meadow', 'minecraft:deep_dark', 'minecraft:pale_garden', '#minecraft:is_ocean', '#minecraft:is_beach',
+    '#minecraft:is_badlands']})  # badlands share savanna's climate numbers, but a banyan among badlands oaks is not real
 
 # ---- NeoForge data maps
 strip, comp = {}, {}
@@ -125,7 +126,9 @@ w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_
     sp('hemlock', (-.2, .45), (.4, 1), weight=1.2), sp('cedar', (.2, .6), (.35, .75)), sp('yew', (.2, .7), (.55, 1), weight=.4),
     sp('rowan', (0, .6), (.35, .9), weight=.7, alt=(80, 220)), sp('alder', (.2, .85), (.5, 1), .85, 1.5, wade=2), sp('willow', (.5, .95), (.5, 1), .95, 2, wade=2),
     sp('ash', (.4, .85), (.45, .85)), sp('hazel', (.45, .85), (.4, .8), weight=.9), sp('elder', (.5, .9), (.4, .85), weight=.6),
-    sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 1.4), (.55, 1))]}})
+    sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 1.4), (.55, 1)),
+    # Ficus benghalensis: frost-free India, monsoon forest to dry plains, so jungle (.95) to savanna (2.0, wetness 0-.4)
+    sp('banyan', (.9, 2.0), (.2, 1), weight=.5)]}})
 w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_trees', 'placement': [{'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'},
     {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 2}, {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING_NO_LEAVES'}]})
 # Dynamic Trees strips tree features from vanilla biomes; this keeps ours
