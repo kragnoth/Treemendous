@@ -4,7 +4,7 @@ ap=argparse.ArgumentParser(description='Preview sheet of every door and trapdoor
 ap.add_argument('--vanilla',required=True);ap.add_argument('--out',default='recolor_preview.png');args=ap.parse_args()
 V=args.vanilla+'/assets/minecraft/textures/';O=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../src/main/resources/assets/treemendous/textures/')
 VW='oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak bamboo crimson warped'.split()
-OW='alder ash banyan blackthorn cedar ebony elder hazel hemlock poplar rowan willow yew'.split()
+OW='alder ash aspen banyan blackthorn cedar ebony elder hazel hemlock ironwood olive poplar rowan silverbell willow yew'.split()
 def L(p):return Image.open(p).convert('RGBA')
 def px(im):return list(im.get_flattened_data())
 lum=lambda c:.299*c[0]+.587*c[1]+.114*c[2]

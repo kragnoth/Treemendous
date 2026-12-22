@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_fence_gate",
     "treemendous:ash_fence_gate",
+    "treemendous:aspen_fence_gate",
     "treemendous:banyan_fence_gate",
     "treemendous:blackthorn_fence_gate",
     "treemendous:cedar_fence_gate",
@@ -9,8 +10,11 @@
     "treemendous:elder_fence_gate",
     "treemendous:hazel_fence_gate",
     "treemendous:hemlock_fence_gate",
+    "treemendous:ironwood_fence_gate",
+    "treemendous:olive_fence_gate",
     "treemendous:poplar_fence_gate",
     "treemendous:rowan_fence_gate",
+    "treemendous:silverbell_fence_gate",
     "treemendous:willow_fence_gate",
     "treemendous:yew_fence_gate"
   ]

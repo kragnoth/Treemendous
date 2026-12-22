@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:ironwood_branch",
+    "treemendous:ironwood_leaves"
+  ],
+  "result": {
+    "id": "treemendous:ironwood_leafy_branch",
+    "count": 1
+  }
+}

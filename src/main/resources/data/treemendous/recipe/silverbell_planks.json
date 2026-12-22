@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#treemendous:silverbell_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "treemendous:silverbell_planks"
+  }
+}

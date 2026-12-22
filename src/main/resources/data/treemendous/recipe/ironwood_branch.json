@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:ironwood_log",
+  "result": {
+    "id": "treemendous:ironwood_branch",
+    "count": 1
+  }
+}

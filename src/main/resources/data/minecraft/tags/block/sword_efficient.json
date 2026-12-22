@@ -3,6 +3,7 @@
     "#treemendous:leafy_branches",
     "treemendous:alder_twigs",
     "treemendous:ash_twigs",
+    "treemendous:aspen_twigs",
     "treemendous:banyan_twigs",
     "treemendous:blackthorn_twigs",
     "treemendous:cedar_twigs",
@@ -10,8 +11,11 @@
     "treemendous:elder_twigs",
     "treemendous:hazel_twigs",
     "treemendous:hemlock_twigs",
+    "treemendous:ironwood_twigs",
+    "treemendous:olive_twigs",
     "treemendous:poplar_twigs",
     "treemendous:rowan_twigs",
+    "treemendous:silverbell_twigs",
     "treemendous:willow_twigs",
     "treemendous:yew_twigs",
     "treemendous:oak_twigs",
@@ -25,6 +29,7 @@
     "treemendous:pale_oak_twigs",
     "treemendous:hazel_catkins",
     "treemendous:alder_catkins",
-    "treemendous:hemlock_cones"
+    "treemendous:hemlock_cones",
+    "treemendous:silverbells"
   ]
 }

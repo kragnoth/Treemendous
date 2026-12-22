@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "treemendous:block/silverbell_door_bottom",
+    "top": "treemendous:block/silverbell_door_top"
+  }
+}

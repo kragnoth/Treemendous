@@ -16,13 +16,14 @@ public final class ModFoods {
     public static final DeferredItem<Item> ROWAN_BERRIES = food("rowan_berries", 1, 0.1F);
     public static final DeferredItem<Item> SLOES = food("sloes", 1, 0.1F);
     public static final DeferredItem<Item> BANYAN_FIG = food("banyan_fig", 3, 0.3F);
+    public static final DeferredItem<Item> OLIVES = food("olives", 2, 0.2F);
 
     private ModFoods() {}
 
     static void init() {}
 
     static boolean isFood(final Item item) {
-        return List.of(HAZELNUT, ELDERBERRIES, ROWAN_BERRIES, SLOES, BANYAN_FIG).stream().anyMatch(food -> food.get() == item);
+        return List.of(HAZELNUT, ELDERBERRIES, ROWAN_BERRIES, SLOES, BANYAN_FIG, OLIVES).stream().anyMatch(food -> food.get() == item);
     }
 
     private static DeferredItem<Item> food(final String name, final int nutrition, final float saturation) {

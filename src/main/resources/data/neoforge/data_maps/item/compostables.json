@@ -12,6 +12,12 @@
     "treemendous:ash_sapling": {
       "chance": 0.3
     },
+    "treemendous:aspen_leaves": {
+      "chance": 0.3
+    },
+    "treemendous:aspen_sapling": {
+      "chance": 0.3
+    },
     "treemendous:banyan_leaves": {
       "chance": 0.3
     },
@@ -54,6 +60,18 @@
     "treemendous:hemlock_sapling": {
       "chance": 0.3
     },
+    "treemendous:ironwood_leaves": {
+      "chance": 0.3
+    },
+    "treemendous:ironwood_sapling": {
+      "chance": 0.3
+    },
+    "treemendous:olive_leaves": {
+      "chance": 0.3
+    },
+    "treemendous:olive_sapling": {
+      "chance": 0.3
+    },
     "treemendous:poplar_leaves": {
       "chance": 0.3
     },
@@ -64,6 +82,12 @@
       "chance": 0.3
     },
     "treemendous:rowan_sapling": {
+      "chance": 0.3
+    },
+    "treemendous:silverbell_leaves": {
+      "chance": 0.3
+    },
+    "treemendous:silverbell_sapling": {
       "chance": 0.3
     },
     "treemendous:willow_leaves": {
@@ -82,6 +106,9 @@
       "chance": 0.3
     },
     "treemendous:ash_twigs": {
+      "chance": 0.3
+    },
+    "treemendous:aspen_twigs": {
       "chance": 0.3
     },
     "treemendous:banyan_twigs": {
@@ -105,10 +132,19 @@
     "treemendous:hemlock_twigs": {
       "chance": 0.3
     },
+    "treemendous:ironwood_twigs": {
+      "chance": 0.3
+    },
+    "treemendous:olive_twigs": {
+      "chance": 0.3
+    },
     "treemendous:poplar_twigs": {
       "chance": 0.3
     },
     "treemendous:rowan_twigs": {
+      "chance": 0.3
+    },
+    "treemendous:silverbell_twigs": {
       "chance": 0.3
     },
     "treemendous:willow_twigs": {

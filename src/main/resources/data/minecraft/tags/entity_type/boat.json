@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_boat",
     "treemendous:ash_boat",
+    "treemendous:aspen_boat",
     "treemendous:banyan_boat",
     "treemendous:blackthorn_boat",
     "treemendous:cedar_boat",
@@ -9,8 +10,11 @@
     "treemendous:elder_boat",
     "treemendous:hazel_boat",
     "treemendous:hemlock_boat",
+    "treemendous:ironwood_boat",
+    "treemendous:olive_boat",
     "treemendous:poplar_boat",
     "treemendous:rowan_boat",
+    "treemendous:silverbell_boat",
     "treemendous:willow_boat",
     "treemendous:yew_boat"
   ]

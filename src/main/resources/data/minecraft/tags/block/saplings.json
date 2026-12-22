@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_sapling",
     "treemendous:ash_sapling",
+    "treemendous:aspen_sapling",
     "treemendous:banyan_sapling",
     "treemendous:blackthorn_sapling",
     "treemendous:cedar_sapling",
@@ -9,8 +10,11 @@
     "treemendous:elder_sapling",
     "treemendous:hazel_sapling",
     "treemendous:hemlock_sapling",
+    "treemendous:ironwood_sapling",
+    "treemendous:olive_sapling",
     "treemendous:poplar_sapling",
     "treemendous:rowan_sapling",
+    "treemendous:silverbell_sapling",
     "treemendous:willow_sapling",
     "treemendous:yew_sapling"
   ]

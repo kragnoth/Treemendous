@@ -7,7 +7,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('--vanilla', required=True); a =
 M = 'treemendous'; R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src/main/resources')
 A = f'{R}/assets/{M}'; D = f'{R}/data'; VA = f'{a.vanilla}/assets/minecraft'; VD = f'{a.vanilla}/data/minecraft'
 DESIGNS = 'oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak bamboo crimson warped'.split()
-OURS = 'alder ash banyan blackthorn cedar ebony elder hazel hemlock poplar rowan willow yew'.split()
+OURS = 'alder ash aspen banyan blackthorn cedar ebony elder hazel hemlock ironwood olive poplar rowan silverbell willow yew'.split()
 FIREPROOF = ('crimson', 'warped'); KINDS = ('door', 'trapdoor')
 def w(p, o):
     os.makedirs(os.path.dirname(p), exist_ok=True)

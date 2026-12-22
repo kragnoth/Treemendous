@@ -1,6 +1,6 @@
 # Treemendous (WIP title)
 
-NeoForge mod for Minecraft 26.1.2 by Kragnoth. 13 new woods, trees placed by climate instead of by biome list, and
+NeoForge mod for Minecraft 26.1.2 by Kragnoth. 17 new woods, trees placed by climate instead of by biome list, and
 thin branches, leafy branches and twigs for every tree: ours, vanilla's and other mods'.
 
 Build: JDK 25, `./gradlew build` (or `./gradlew runClient`). Dev runs also load JEI, JourneyMap and Profet's Timber
@@ -37,7 +37,7 @@ forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 | Catkins and cones | `block/PendantBlock`, textures `tools/art/draw_pendants.py` |
 
 **Switching things off.** Every feature has a switch in `treemendous-common.toml`: each tree species, fallen trees, fruit,
-thin limbs, leafy branches, twigs, hanging roots, catkins and cones, branch recipes, door styles, trapdoor styles, and a list
+thin limbs, leafy branches, twigs, hanging roots, root knees, catkins and cones, branch recipes, door styles, trapdoor styles, and a list
 of woods whose trees get no branches (`excludedWoods`). Off means it stops generating, dropping, being craftable and being
 listed in creative. Blocks are never unregistered, so nothing already placed in a world disappears. Recipes and loot read
 the switches through `treemendous:config` conditions (`data/`). A new feature needs a switch too, and a case in
@@ -47,7 +47,7 @@ the switches through `treemendous:config` conditions (`data/`). A new feature ne
 there: each try succeeds in proportion to the leaf cover around the spot, so open plains and deserts stay open and a
 forest gets roughly one of ours for every ten of its own. At each spot it reads temperature (biome value,
 cooled with altitude) and wetness (60% biome downfall, 40% world humidity noise), scores each species, and picks one.
-Banyan and ebony grow from jungle to savanna; hemlock, rowan and alder reach the snowy taiga and grove. Willow and alder also want water nearby, and like vanilla's swamp oaks they may stand in water up to two blocks deep
+Banyan and ebony grow from jungle to savanna, olive in savanna and warm dry woods, ironwood in warm damp ones, aspen in cool ones, silverbell in damp temperate ones; hemlock, rowan and alder reach the snowy taiga and grove. Willow and alder also want water nearby, and like vanilla's swamp oaks they may stand in water up to two blocks deep
 (planted on the bed); every other species needs dry ground. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 
@@ -92,12 +92,19 @@ that tag next to it and crashes on a branch. The heart and the logs along its ax
 **Fallen trees.** 8% of our trees (not the shrubs hazel, elder and blackthorn) grow as a stump with a log lying
 beside it, like vanilla's fallen trees, with mushrooms on the log and vines on damp or tropical stumps.
 
-**Fruit and nuts.** Hazel, elder, rowan, blackthorn and banyan leaves drop hazelnuts, elderberries, rowan berries,
-sloes and banyan figs (3% a leaf, 8% with Fortune III), in `#c:foods` and its berry and fruit tags.
+**Fruit and nuts.** Hazel, elder, rowan, blackthorn, banyan and olive leaves drop hazelnuts, elderberries, rowan berries,
+sloes, banyan figs and olives (3% a leaf, 8% with Fortune III), in `#c:foods` and its berry and fruit tags.
 
-**What hangs.** Catkins under hazel and alder, cones under hemlock (5% of leaves with two clear blocks below; shears
+**What hangs.** Catkins under hazel and alder, cones under hemlock, white bells under silverbell (5% of leaves with two clear blocks below; shears
 keep them). Banyans drop thin aerial roots from their limbs; they stop short of the ground, because a root standing
 on the ground would hold the crown up once the trunk is cut.
+
+**Root knees.** Roots arch from the foot of willow and alder trunks into the ground, on dry land only (branches do not
+hold water). They are one block high, because Create's saw refuses a tree with taller wood beside the cut, and they
+fall with the trunk.
+
+**Art.** All textures are drawn for this mod. Homespun (its author asks that the assets not be reused) and Rustic (no
+licence in its repo) were looked at while choosing woods; nothing of theirs is in here.
 
 **Leaves.** Ours keep their species colour but lean toward the biome's foliage colour (`leafBiomeTint` in the client
 config, default 0.65); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).

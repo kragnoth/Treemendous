@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_sign",
     "treemendous:ash_sign",
+    "treemendous:aspen_sign",
     "treemendous:banyan_sign",
     "treemendous:blackthorn_sign",
     "treemendous:cedar_sign",
@@ -9,8 +10,11 @@
     "treemendous:elder_sign",
     "treemendous:hazel_sign",
     "treemendous:hemlock_sign",
+    "treemendous:ironwood_sign",
+    "treemendous:olive_sign",
     "treemendous:poplar_sign",
     "treemendous:rowan_sign",
+    "treemendous:silverbell_sign",
     "treemendous:willow_sign",
     "treemendous:yew_sign"
   ]

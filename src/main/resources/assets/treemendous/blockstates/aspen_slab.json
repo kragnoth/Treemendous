@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/aspen_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/aspen_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/aspen_slab_top"
+    }
+  }
+}

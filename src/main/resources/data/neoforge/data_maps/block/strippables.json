@@ -12,6 +12,12 @@
     "treemendous:ash_wood": {
       "stripped_block": "treemendous:stripped_ash_wood"
     },
+    "treemendous:aspen_log": {
+      "stripped_block": "treemendous:stripped_aspen_log"
+    },
+    "treemendous:aspen_wood": {
+      "stripped_block": "treemendous:stripped_aspen_wood"
+    },
     "treemendous:banyan_log": {
       "stripped_block": "treemendous:stripped_banyan_log"
     },
@@ -54,6 +60,18 @@
     "treemendous:hemlock_wood": {
       "stripped_block": "treemendous:stripped_hemlock_wood"
     },
+    "treemendous:ironwood_log": {
+      "stripped_block": "treemendous:stripped_ironwood_log"
+    },
+    "treemendous:ironwood_wood": {
+      "stripped_block": "treemendous:stripped_ironwood_wood"
+    },
+    "treemendous:olive_log": {
+      "stripped_block": "treemendous:stripped_olive_log"
+    },
+    "treemendous:olive_wood": {
+      "stripped_block": "treemendous:stripped_olive_wood"
+    },
     "treemendous:poplar_log": {
       "stripped_block": "treemendous:stripped_poplar_log"
     },
@@ -65,6 +83,12 @@
     },
     "treemendous:rowan_wood": {
       "stripped_block": "treemendous:stripped_rowan_wood"
+    },
+    "treemendous:silverbell_log": {
+      "stripped_block": "treemendous:stripped_silverbell_log"
+    },
+    "treemendous:silverbell_wood": {
+      "stripped_block": "treemendous:stripped_silverbell_wood"
     },
     "treemendous:willow_log": {
       "stripped_block": "treemendous:stripped_willow_log"

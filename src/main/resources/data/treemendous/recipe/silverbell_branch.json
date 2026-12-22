@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "treemendous:silverbell_log",
+  "result": {
+    "id": "treemendous:silverbell_branch",
+    "count": 1
+  }
+}

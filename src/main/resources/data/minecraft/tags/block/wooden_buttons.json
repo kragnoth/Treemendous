@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_button",
     "treemendous:ash_button",
+    "treemendous:aspen_button",
     "treemendous:banyan_button",
     "treemendous:blackthorn_button",
     "treemendous:cedar_button",
@@ -9,8 +10,11 @@
     "treemendous:elder_button",
     "treemendous:hazel_button",
     "treemendous:hemlock_button",
+    "treemendous:ironwood_button",
+    "treemendous:olive_button",
     "treemendous:poplar_button",
     "treemendous:rowan_button",
+    "treemendous:silverbell_button",
     "treemendous:willow_button",
     "treemendous:yew_button"
   ]

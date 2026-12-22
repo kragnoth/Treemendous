@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:aspen_branch",
+    "treemendous:aspen_leaves"
+  ],
+  "result": {
+    "id": "treemendous:aspen_leafy_branch",
+    "count": 1
+  }
+}

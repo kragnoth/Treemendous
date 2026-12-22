@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right_open",
+  "textures": {
+    "bottom": "treemendous:block/ironwood_door_bottom",
+    "top": "treemendous:block/ironwood_door_top"
+  }
+}

@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_log",
     "treemendous:ash_log",
+    "treemendous:aspen_log",
     "treemendous:banyan_log",
     "treemendous:blackthorn_log",
     "treemendous:cedar_log",
@@ -9,8 +10,11 @@
     "treemendous:elder_log",
     "treemendous:hazel_log",
     "treemendous:hemlock_log",
+    "treemendous:ironwood_log",
+    "treemendous:olive_log",
     "treemendous:poplar_log",
     "treemendous:rowan_log",
+    "treemendous:silverbell_log",
     "treemendous:willow_log",
     "treemendous:yew_log"
   ]

@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:olive_branch",
+    "treemendous:olive_leaves"
+  ],
+  "result": {
+    "id": "treemendous:olive_leafy_branch",
+    "count": 1
+  }
+}

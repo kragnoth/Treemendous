@@ -50,6 +50,7 @@ public final class TreeConverter {
     private static final double CONE_CHANCE = 0.03;
     private static final double AERIAL_ROOT_CHANCE = 0.25;
     private static final int MAX_AERIAL_ROOTS = 6;
+    private static final double ROOT_KNEE_CHANCE = 0.65;
 
     private final WorldGenLevel level;
     private final RandomSource random;
@@ -215,6 +216,9 @@ public final class TreeConverter {
         }
         for (BlockPos pos : this.branches) {
             this.setter.accept(pos, this.branchState(pos));
+        }
+        if (Config.ROOT_KNEES.get() && thin && (this.isOurs("willow") || this.isOurs("alder"))) {
+            this.addRootKnees(trunk);
         }
         this.clearStranded();
         if (!this.foliage.isEmpty()) {
@@ -754,6 +758,36 @@ public final class TreeConverter {
                 parent = root;
             }
             roots.add(limb);
+        }
+    }
+
+    /**
+     * Willow and alder: roots that leave the trunk's foot and bend into the ground. One block high only: Create's saw
+     * refuses to fell a tree when wood beside the cut has more wood below it. Kept out of this.branches, so nothing
+     * grows from them. They fall with the trunk (BranchBlock.updateShape).
+     */
+    private void addRootKnees(final Set<BlockPos> trunk) {
+        int bottom = Integer.MAX_VALUE;
+        for (BlockPos pos : trunk) {
+            bottom = Math.min(bottom, pos.getY());
+        }
+        for (BlockPos foot : sorted(trunk)) {
+            if (foot.getY() != bottom) {
+                continue;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos pos = foot.relative(side);
+                if (this.random.nextDouble() >= ROOT_KNEE_CHANCE || this.isWood(pos) || !this.level.ensureCanWrite(pos)) {
+                    continue;
+                }
+                BlockState there = this.level.getBlockState(pos);
+                BlockPos below = pos.below();
+                if ((there.isAir() || there.canBeReplaced() && there.getFluidState().isEmpty())
+                    && this.level.getBlockState(below).isFaceSturdy(this.level, below, Direction.UP) && this.level.isEmptyBlock(pos.above())) {
+                    this.setter.accept(pos, this.set.branch.get().defaultBlockState()
+                        .setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side.getOpposite()), true).setValue(PipeBlock.DOWN, true));
+                }
+            }
         }
     }
 

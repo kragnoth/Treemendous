@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_stairs",
     "treemendous:ash_stairs",
+    "treemendous:aspen_stairs",
     "treemendous:banyan_stairs",
     "treemendous:blackthorn_stairs",
     "treemendous:cedar_stairs",
@@ -9,8 +10,11 @@
     "treemendous:elder_stairs",
     "treemendous:hazel_stairs",
     "treemendous:hemlock_stairs",
+    "treemendous:ironwood_stairs",
+    "treemendous:olive_stairs",
     "treemendous:poplar_stairs",
     "treemendous:rowan_stairs",
+    "treemendous:silverbell_stairs",
     "treemendous:willow_stairs",
     "treemendous:yew_stairs"
   ]

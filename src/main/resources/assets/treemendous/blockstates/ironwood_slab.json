@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/ironwood_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/ironwood_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/ironwood_slab_top"
+    }
+  }
+}

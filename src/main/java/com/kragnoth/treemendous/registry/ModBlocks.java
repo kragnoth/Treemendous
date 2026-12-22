@@ -17,6 +17,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class ModBlocks {
     public static final WoodSet ALDER = wood("alder", MapColor.TERRACOTTA_ORANGE, MapColor.PODZOL);
     public static final WoodSet ASH = wood("ash", MapColor.SAND, MapColor.STONE);
+    public static final WoodSet ASPEN = wood("aspen", MapColor.QUARTZ, MapColor.SAND);
     public static final WoodSet BANYAN = wood("banyan", MapColor.TERRACOTTA_YELLOW, MapColor.STONE);
     public static final WoodSet BLACKTHORN = shrub("blackthorn", MapColor.TERRACOTTA_PURPLE, MapColor.COLOR_BLACK);
     public static final WoodSet CEDAR = wood("cedar", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
@@ -24,8 +25,11 @@ public final class ModBlocks {
     public static final WoodSet ELDER = wood("elder", MapColor.SAND, MapColor.PODZOL);
     public static final WoodSet HAZEL = shrub("hazel", MapColor.COLOR_ORANGE, MapColor.PODZOL);
     public static final WoodSet HEMLOCK = wood("hemlock", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_BROWN);
+    public static final WoodSet IRONWOOD = wood("ironwood", MapColor.TERRACOTTA_WHITE, MapColor.COLOR_BLACK);
+    public static final WoodSet OLIVE = wood("olive", MapColor.GOLD, MapColor.STONE);
     public static final WoodSet POPLAR = wood("poplar", MapColor.SAND, MapColor.QUARTZ);
     public static final WoodSet ROWAN = wood("rowan", MapColor.TERRACOTTA_RED, MapColor.STONE);
+    public static final WoodSet SILVERBELL = wood("silverbell", MapColor.TERRACOTTA_LIGHT_GRAY, MapColor.TERRACOTTA_BROWN);
     public static final WoodSet WILLOW = wood("willow", MapColor.TERRACOTTA_LIGHT_GREEN, MapColor.TERRACOTTA_GREEN);
     public static final WoodSet YEW = wood("yew", MapColor.COLOR_ORANGE, MapColor.TERRACOTTA_RED);
 
@@ -47,6 +51,7 @@ public final class ModBlocks {
     static {
         PENDANTS.put("hazel", withItem("hazel_catkins", PendantBlock::new, ModBlocks::twigProperties));
         PENDANTS.put("alder", withItem("alder_catkins", PendantBlock::new, ModBlocks::twigProperties));
+        PENDANTS.put("silverbell", withItem("silverbells", PendantBlock::new, ModBlocks::twigProperties));
         PENDANTS.put("hemlock", withItem("hemlock_cones", PendantBlock::new, ModBlocks::twigProperties));
     }
 

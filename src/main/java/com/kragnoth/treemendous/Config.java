@@ -15,8 +15,8 @@ public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     /** Switches that data files may name. */
     private static final Map<String, ModConfigSpec.BooleanValue> SWITCHES = new HashMap<>();
-    private static final List<String> SPECIES = List.of("alder", "ash", "banyan", "blackthorn", "cedar", "ebony", "elder", "hazel", "hemlock",
-        "poplar", "rowan", "willow", "yew");
+    private static final List<String> SPECIES = List.of("alder", "ash", "aspen", "banyan", "blackthorn", "cedar", "ebony", "elder", "hazel", "hemlock",
+        "ironwood", "olive", "poplar", "rowan", "silverbell", "willow", "yew");
 
     // ---- these came first and stay outside any section, so existing config files keep their values
 
@@ -51,7 +51,7 @@ public final class Config {
         BUILDER.comment("Our trees. Only newly generated chunks change. Saplings you already have still grow.").push("trees");
         TREES = BUILDER.comment("Generate our trees at all.").define("generate", true);
         FALLEN_TREES = BUILDER.comment("Some of our trees generate as a stump with a log beside it. Off: they stand.").define("fallenTrees", true);
-        FRUIT = named("fruit", BUILDER.comment("Hazel, elder, rowan, blackthorn and banyan leaves drop nuts, berries and figs."));
+        FRUIT = named("fruit", BUILDER.comment("Hazel, elder, rowan, blackthorn, banyan and olive leaves drop nuts, berries, figs and olives."));
         BUILDER.comment("Off: that tree does not generate and its wood is not listed in creative.").push("species");
         for (String wood : SPECIES) {
             TREE_SPECIES.put(wood, BUILDER.define(wood, true));
@@ -65,6 +65,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue LEAFY_BRANCHES;
     public static final ModConfigSpec.BooleanValue TWIGS;
     public static final ModConfigSpec.BooleanValue HANGING_ROOTS;
+    public static final ModConfigSpec.BooleanValue ROOT_KNEES;
     public static final ModConfigSpec.BooleanValue CATKINS_AND_CONES;
     public static final ModConfigSpec.BooleanValue BRANCH_RECIPES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> NO_BRANCHES;
@@ -75,7 +76,8 @@ public final class Config {
         LEAFY_BRANCHES = BUILDER.comment("Branches inside the crown carry leaves, and leafy offshoots grow. Off: only bare branches.").define("leafyBranches", true);
         TWIGS = BUILDER.comment("Twigs on logs and leaves. For fewer instead of none, see twigDensity.").define("twigs", true);
         HANGING_ROOTS = BUILDER.comment("Thin roots hanging from banyan limbs.").define("hangingRoots", true);
-        CATKINS_AND_CONES = BUILDER.comment("Catkins under hazel and alder, cones under hemlock.").define("catkinsAndCones", true);
+        ROOT_KNEES = BUILDER.comment("Roots arching into the ground around willow and alder trunks.").define("rootKnees", true);
+        CATKINS_AND_CONES = BUILDER.comment("Catkins under hazel and alder, cones under hemlock, white bells under silverbell.").define("catkinsAndCones", true);
         BRANCH_RECIPES = named("branchRecipes", BUILDER.comment("Branches and leafy branches can be crafted. Applies after /reload."));
         NO_BRANCHES = BUILDER.comment("Woods whose trees are left alone: a wood of ours or vanilla's, a mod, or a log or leaves of a mod, e.g.",
                 "[\"birch\", \"willow\", \"somemod\", \"othermod:maple_log\"]")

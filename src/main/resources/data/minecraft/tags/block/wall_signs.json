@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_wall_sign",
     "treemendous:ash_wall_sign",
+    "treemendous:aspen_wall_sign",
     "treemendous:banyan_wall_sign",
     "treemendous:blackthorn_wall_sign",
     "treemendous:cedar_wall_sign",
@@ -9,8 +10,11 @@
     "treemendous:elder_wall_sign",
     "treemendous:hazel_wall_sign",
     "treemendous:hemlock_wall_sign",
+    "treemendous:ironwood_wall_sign",
+    "treemendous:olive_wall_sign",
     "treemendous:poplar_wall_sign",
     "treemendous:rowan_wall_sign",
+    "treemendous:silverbell_wall_sign",
     "treemendous:willow_wall_sign",
     "treemendous:yew_wall_sign"
   ]

@@ -548,6 +548,163 @@
         "weight": 1
       },
       {
+        "name": "aspen",
+        "feature": {
+          "feature": {
+            "type": "treemendous:fallen_or_standing",
+            "config": {
+              "standing": "treemendous:aspen",
+              "fallen": "treemendous:fallen_aspen",
+              "fallen_chance": 0.08
+            }
+          },
+          "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:aspen_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.0,
+          0.6
+        ],
+        "wetness": [
+          0.3,
+          0.75
+        ],
+        "near_water": 0,
+        "weight": 1
+      },
+      {
+        "name": "ironwood",
+        "feature": {
+          "feature": {
+            "type": "treemendous:fallen_or_standing",
+            "config": {
+              "standing": "treemendous:ironwood",
+              "fallen": "treemendous:fallen_ironwood",
+              "fallen_chance": 0.08
+            }
+          },
+          "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:ironwood_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.65,
+          0.95
+        ],
+        "wetness": [
+          0.5,
+          1.0
+        ],
+        "near_water": 0,
+        "weight": 0.7
+      },
+      {
+        "name": "olive",
+        "feature": {
+          "feature": "treemendous:olive",
+          "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:olive_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.85,
+          2.0
+        ],
+        "wetness": [
+          0.05,
+          0.4
+        ],
+        "near_water": 0,
+        "weight": 0.8
+      },
+      {
+        "name": "silverbell",
+        "feature": {
+          "feature": {
+            "type": "treemendous:fallen_or_standing",
+            "config": {
+              "standing": "treemendous:silverbell",
+              "fallen": "treemendous:fallen_silverbell",
+              "fallen_chance": 0.08
+            }
+          },
+          "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
+              "type": "minecraft:block_predicate_filter",
+              "predicate": {
+                "type": "minecraft:would_survive",
+                "state": {
+                  "Name": "treemendous:silverbell_sapling",
+                  "Properties": {
+                    "stage": "0"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "temperature": [
+          0.5,
+          0.85
+        ],
+        "wetness": [
+          0.55,
+          0.95
+        ],
+        "near_water": 0,
+        "weight": 0.6
+      },
+      {
         "name": "banyan",
         "feature": {
           "feature": {

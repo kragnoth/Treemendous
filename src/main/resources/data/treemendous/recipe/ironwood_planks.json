@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "#treemendous:ironwood_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "treemendous:ironwood_planks"
+  }
+}

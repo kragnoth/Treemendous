@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "treemendous:silverbell_branch",
+    "treemendous:silverbell_leaves"
+  ],
+  "result": {
+    "id": "treemendous:silverbell_leafy_branch",
+    "count": 1
+  }
+}

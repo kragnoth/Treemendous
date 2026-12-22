@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"bonus_rolls":0.0,"conditions":[{"condition":"minecraft:survives_explosion"}],"entries":[{"type":"minecraft:item","name":"treemendous:ironwood_pale_oak_style_trapdoor"}],"rolls":1.0}],"random_sequence":"treemendous:blocks/ironwood_pale_oak_style_trapdoor"}

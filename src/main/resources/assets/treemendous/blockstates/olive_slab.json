@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/olive_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/olive_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/olive_slab_top"
+    }
+  }
+}

@@ -19,6 +19,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -84,8 +85,14 @@ public class BranchBlock extends PipeBlock {
         return this.defaultBlockState().setValue(PROPERTY_BY_DIRECTION.get(against), connects(neighbour));
     }
 
+    /** A root: joined to wood on one side and running down into the ground (TreeConverter.addRootKnees). */
+    private static boolean isRoot(final BlockState state) {
+        return state.getValue(DOWN) && !state.getValue(UP);
+    }
+
     /**
-     * Keeps the joins it has while their wood is still there. The only new join it takes is from a branch that
+     * Keeps the joins it has while their wood is still there. A root stays joined to the ground, and goes with the trunk
+     * it grew from: standing on the ground would otherwise hold it up after felling. The only new join it takes is from a branch that
      * points at it, so placing a branch against another joins both ends.
      */
     @Override
@@ -97,7 +104,10 @@ public class BranchBlock extends PipeBlock {
         if (neighbourState.getBlock() instanceof BranchBlock) {
             joined = neighbourState.getValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour.getOpposite()));
         } else {
-            joined = wood && state.getValue(property);
+            joined = (wood || directionToNeighbour == Direction.DOWN && neighbourState.isFaceSturdy(level, neighbourPos, Direction.UP)) && state.getValue(property);
+        }
+        if (directionToNeighbour.getAxis().isHorizontal() && state.getValue(property) && !wood && isRoot(state) && !connects(level.getBlockState(pos.below()))) {
+            return Blocks.AIR.defaultBlockState();
         }
         if (state.getValue(property) && !wood || directionToNeighbour == Direction.DOWN && !wood) {
             ticks.scheduleTick(pos, this, 1);

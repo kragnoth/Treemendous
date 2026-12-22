@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_chest_boat",
     "treemendous:ash_chest_boat",
+    "treemendous:aspen_chest_boat",
     "treemendous:banyan_chest_boat",
     "treemendous:blackthorn_chest_boat",
     "treemendous:cedar_chest_boat",
@@ -9,8 +10,11 @@
     "treemendous:elder_chest_boat",
     "treemendous:hazel_chest_boat",
     "treemendous:hemlock_chest_boat",
+    "treemendous:ironwood_chest_boat",
+    "treemendous:olive_chest_boat",
     "treemendous:poplar_chest_boat",
     "treemendous:rowan_chest_boat",
+    "treemendous:silverbell_chest_boat",
     "treemendous:willow_chest_boat",
     "treemendous:yew_chest_boat"
   ]

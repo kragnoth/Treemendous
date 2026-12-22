@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_unpowered",
+  "textures": {
+    "all": "treemendous:block/aspen_shelf",
+    "particle": "treemendous:block/stripped_aspen_log"
+  }
+}

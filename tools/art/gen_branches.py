@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generates <wood>_branch, <wood>_leafy_branch and <wood>_twigs for the 13 mod woods and 9 vanilla woods.
+"""Generates <wood>_branch, <wood>_leafy_branch and <wood>_twigs for the mod woods and 9 vanilla woods.
 Usage: python3 gen_branches.py --vanilla <dir with assets/minecraft> --pack <dir with assets/<modid>> --modid treemendous
 Reads log/leaf textures from the pack, writes models/blockstates/items/textures/lang/data back into it. Run last."""
 import argparse,json,os,random
 from PIL import Image
 ap=argparse.ArgumentParser();ap.add_argument('--vanilla',required=True);ap.add_argument('--pack',required=True);ap.add_argument('--modid',default='treemendous')
 a=ap.parse_args();NS=a.modid;A=os.path.join(a.pack,'assets',NS);D=os.path.join(a.pack,'data');VT=os.path.join(a.vanilla,'assets/minecraft/textures/block')
-MOD='alder ash banyan blackthorn cedar ebony elder hazel hemlock poplar rowan willow yew'.split()
+MOD='alder ash aspen banyan blackthorn cedar ebony elder hazel hemlock ironwood olive poplar rowan silverbell willow yew'.split()
 # vanilla leaves that are greyscale + tinted; item tint constants match vanilla's own item definitions
 TINT={'oak':-12012264,'jungle':-12012264,'acacia':-12012264,'dark_oak':-12012264,'spruce':-10380959,'birch':-8345771,'mangrove':-7158200}
 VAN=['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry','pale_oak']

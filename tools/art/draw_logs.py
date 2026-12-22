@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws original 16x16 log art (log, log_top, stripped_log, stripped_log_top) for 13 woods.
+"""Draws original 16x16 log art (log, log_top, stripped_log, stripped_log_top) for every wood.
 Usage: python3 draw_logs.py --out <dir>     -> <dir>/textures/block/*.png
 Feed <dir> to gen_woods.py with --existing to keep these on a re-run."""
 import argparse, math, os, random
@@ -39,12 +39,28 @@ def alder(x,y):
     return plates([(1.5,3,2.2,3.4),(5.8,6.5,2.3,3.9),(10,2.5,2.2,3.2),(14,6.8,2.1,3.6),
                    (2,10.8,2.3,3.9),(6,14.2,2.3,3.4),(10.2,9.8,2.4,3.8),(14.2,14.3,2.2,3.5)],x,y)
 def ash(x,y):
-    # two crossing families of leaning ridges -> tall interlaced diamonds
+    # two crossing families of winding ridges: narrow interlaced furrows, no big dark diamond to repeat up the trunk
     v=-.3
-    for k in(0,8):
-        for s in(1,-1):
-            dx=wrap(x-k-s*(y/2+.6*math.sin(TAU*y/N*2+k)))/2.0
-            if abs(dx)<1: v=max(v,.9-.45*abs(dx)-.2*dx+(.10 if s>0 else 0))
+    for s in(1,-1):
+        for k in(0,5.33,10.67):
+            dx=wrap(x-k-s*1.5*math.sin(TAU*y/N+k))/1.6
+            if abs(dx)<1: v=max(v,.9-.4*abs(dx)-.2*dx+(.08 if s>0 else 0))
+    return v
+def aspen(x,y): return .55+.12*math.cos(TAU*(x-5)/N+.5*math.sin(TAU*y/N))   # smooth: one broad vertical sheen
+def ironwood(x,y):
+    # muscle-like flutes under a tight upright grain
+    return .5+.16*math.sin(TAU*(2*x+1.2*math.sin(TAU*y/N))/N)+.10*math.cos(TAU*(5*x)/N+1.3*math.sin(TAU*y/N))
+def olive(x,y):
+    # gnarled: thick strands that swell and pinch as they wind up the trunk
+    v=-.3
+    for x0,p in((1,0),(5,2.6),(9,.9),(13,3.9)):
+        w=1.6+.6*math.sin(TAU*y/N*2+p*2); dx=wrap(x-x0-1.1*math.sin(TAU*y/N+p))/w
+        if abs(dx)<1: v=max(v,.95-.4*abs(dx)-.25*dx)
+    return v
+def silverbell(x,y):
+    v=0
+    for i in range(5):   # pale stripes wandering up a grey-brown trunk
+        dx=wrap(x-N*i/5-.7*math.sin(TAU*y/N+i*2.1)); v=max(v,1-abs(dx)/1.5)
     return v
 def banyan(x,y):
     return ridges([(1,1.0,1,0,2.3),(9,1.2,1,2,2.2),(13,1.0,1,4,2.4),(5,1.7,1,1,2.6),(11,2.2,1,5.2,1.6)],x,y)
@@ -88,7 +104,7 @@ def willow(x,y):
         if abs(dx)<1: v=max(v,.95-.5*abs(dx+.2)-.2*dx)
     return v
 def yew(x,y):
-    return ridges([(2,1.3,1,.3,2.5),(7.2,1.2,1,1.0,2.4),(12.4,1.4,1,.2,2.6)],x,y)
+    return ridges([(1,.9,1,.3,2.0),(5.3,.8,1,.8,1.9),(9.5,.9,1,.2,2.0),(13.4,.8,1,.6,2.0)],x,y)
 
 # marks: list of (pixels, tone or 'a'/'b' accent)
 dash=lambda x,y,n:[(x+i,y) for i in range(n)]
@@ -97,7 +113,6 @@ W={
 # name: fn, 7 bark tones dark->light, (noise amount, cells x, cells y), tone shares, accents, marks, wood ramp, heartwood
 'alder':(alder,R('2b2426 3d3331 51453f 67594e 7d6e5f 938472 a99a86'),(.35,8,4),(13,15,19,22,18,9,4),R('86563c'),
    [(dash(1,2,2),'a'),(dash(9,9,2),'a'),(dash(13,14,1),'a')],R('7a4a2c 96603a b0774a c48a58 d49d6a'),0),
-'ash':(ash,R('37363a 4a4846 5e5b55 757067 8b857a a19b8e b7b1a2'),(.30,8,4),(15,15,18,20,18,10,4),[],[],R('8b7d5d a89a76 bdae8a cbbd99 d8ccab'),0),
 'banyan':(banyan,R('2b2a2a 413f3e 595653 726e68 8a857c a29c91 b9b3a6'),(.22,8,3),(10,13,18,22,20,12,5),R('5c6b3a'),
    [([(3,12),(3,13)],'a'),([(8,4),(8,5)],'a')],R('6b5a33 85703f 9c8650 b39c62 c6b075'),0),
 'blackthorn':(blackthorn,R('16131c 211c28 2e2735 3c3342 4b4150 5d5160 74667a'),(.30,8,4),(16,18,20,20,15,8,3),R('7d8a76 5f6e60'),
@@ -117,8 +132,20 @@ W={
    [(dash(3,2,3),1),(dash(3,1,2),5),(dash(10,5,2),1),(dash(6,9,2),1),(dash(12,11,3),1),(dash(12,10,2),5),(dash(1,13,2),1),([(8,14)],1)],R('6e3a30 85483b 9c574a b0685a c27b6b'),1),
 'willow':(willow,R('2c2a22 403d2d 57533b 706b4b 89835c a09a70 b6b087'),(.32,8,5),(15,15,18,20,17,11,4),R('66733a 7f8c4a'),
    [([(2,6),(2,7),(3,8)],'a'),([(10,1),(10,2)],'a'),([(6,12),(6,13)],'b')],R('8f9460 a3a971 b6bc84 c8cd98 d8dcaa'),0),
-'yew':(yew,R('2a181c 40242a 583336 704443 885650 a06b5f b78373'),(.38,8,4),(13,16,20,22,16,9,4),R('9d4a2e b8623b cf7f50'),
-   [([(1,4),(2,4),(1,5),(2,5),(3,5),(2,6)],'b'),([(2,3),(1,3)],'c'),([(8,10),(9,10),(8,11),(8,12),(9,11)],'b'),([(8,9)],'c'),([(12,14),(13,14),(12,15),(13,15)],'a')],R('744529 8f5a35 a86f42 bc8651 cf9d68'),1),
+}
+
+# Newer barks, kept to vanilla's 5-7 colours a texture: the tones are used as given and nothing is blended in.
+def scar(x,y): return [(dash(x-1,y,3),0),([(x,y+1)],0),([(x-2,y-1),(x+2,y-1)],1),(dash(x-1,y-1,3),1),(dash(x-1,y+2,3),1)]   # where a limb dropped off
+FEW={
+# name: fn, 6 bark tones dark->light, seed, (noise amount, cells x, cells y), tone shares, marks, wood ramp, heartwood
+'ash':(ash,R('55534c 656259 757166 858174 959082 a59f8f'),2,(.25,8,4),(12,20,25,22,14,7),[],R('8b7d5d a89a76 bdae8a cbbd99 d8ccab'),0),
+'aspen':(aspen,R('4a4a42 a9ab98 c3c5b0 d3d5c2 e0e2d2 ebece0'),11,(.25,6,3),(0,2,22,34,28,14),
+   scar(4,4)+scar(11,11)+[(dash(9,2,3),1),(dash(1,9,2),1),(dash(14,6,3),1),(dash(5,14,3),1),(dash(0,13,1),1)],R('b3aa97 c6beaa d5cdba e1dac9 ece7d9'),0),
+'ironwood':(ironwood,R('1d1a1c 282427 332e31 3f393b 4c4546 5b5352'),6,(.55,16,3),(12,22,26,21,13,6),[],R('7c6050 947461 aa8973 bd9d86 cfb39c'),0),
+'olive':(olive,R('43423b 545248 656257 787467 8c8777 a09a88'),4,(.30,8,4),(14,18,24,22,14,8),[],R('76531f 906a29 a87f36 bc9347 cfa95f'),0),
+'silverbell':(silverbell,R('4f4540 625650 766a61 8b7e73 a39788 bcb09f'),14,(.42,16,3),(11,23,26,19,13,8),[],R('6f6265 857679 99898b ac9c9d beafaf'),0),
+'yew':(yew,R('40252a 52302f 643b37 754840 86564a 976656'),12,(.45,8,3),(12,20,24,22,14,8),
+   [([(6,2),(6,3),(6,4)],'9c5a42'),([(14,10),(14,11),(13,11)],'9c5a42')],R('744529 8f5a35 a86f42 bc8651 cf9d68'),1),
 }
 
 def quant(field,shares):
@@ -141,13 +168,25 @@ def img(t,pal):
     im=Image.new('RGBA',(N,N)); [im.putpixel(k,pal[v]+(255,)) for k,v in t.items()]; return im
 
 def make(name,out):
+    if name in FEW:
+        fn,bark,sd,(amt,cx,cy),shares,marks,wood,heart=FEW[name]; acc=[]
+        n1=noise(sd,cx,cy); n2=noise(sd+7,16,6); seed=sum(map(ord,name))
+        f={(x,y):fn(x,y)+amt*(n1(x,y)-.5)+amt*.5*(n2(x,y)-.5) for x in range(N) for y in range(N)}
+        L=img(clean(clean(quant(f,shares))),bark)
+        marks=[(p,H(c) if isinstance(c,str) else c) for p,c in marks]
+        return finish(name,out,f,L,bark,marks,wood,heart,seed)
     fn,bark,(amt,cx,cy),shares,acc,marks,wood,heart=W[name]
     m=mix(bark[3],bark[4],.5); bark=[mix(c,m,k) for c,k in zip(bark,(.26,.18,.08,0,0,.10,.20) if name in('ebony','blackthorn') else (.50,.40,.24,.06,.06,.26,.40) if name in('rowan','hazel','poplar') else (.42,.32,.18,.05,.05,.22,.34))]   # keep contrast in the range good mods use
     seed=sum(map(ord,name)); n1=noise(seed,cx,cy); n2=noise(seed+7,16,6)
     f={(x,y):fn(x,y)+amt*(n1(x,y)-.5)+amt*.55*(n2(x,y)-.5) for x in range(N) for y in range(N)}
     t=clean(quant(f,shares)); L=img(t,bark)
+    marks=[(p,acc['abc'.index(c)] if isinstance(c,str) else c) for p,c in marks]
+    finish(name,out,f,L,bark,marks,wood,heart,seed)
+
+def finish(name,out,f,L,bark,marks,wood,heart,seed):
+    """marks on the bark, then the stripped log and both end grains"""
     for pts,c in marks:
-        col=acc['abc'.index(c)] if isinstance(c,str) else bark[c]
+        col=c if isinstance(c,tuple) else bark[c]
         for x,y in pts: L.putpixel((x%N,y%N),col+(255,))
     # stripped: soft vertical grain that faintly echoes the bark relief
     g1=noise(seed+1,16,2); g2=noise(seed+2,8,3)
@@ -181,4 +220,4 @@ def make(name,out):
 if __name__=='__main__':
     a=argparse.ArgumentParser(); a.add_argument('--out',default='logs'); o=os.path.join(a.parse_args().out,'textures','block')
     os.makedirs(o,exist_ok=True)
-    for w in W: make(w,o)
+    for w in (*W,*FEW): make(w,o)

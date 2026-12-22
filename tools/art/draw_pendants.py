@@ -60,6 +60,27 @@ TEXTURES = {
         '..o.............',
         '................',
     ]),
+    # silverbell: white bells on thin green stalks, flared at the mouth, faint pink in the shade
+    'silverbells': ({
+        's': '#6f8a4e', 'c': '#8fa868', 'w': '#fbf8f6', 'W': '#efe3e5', 'p': '#d9bfc7', 'y': '#e2b84e',
+    }, [
+        '...s......s.....',
+        '...s......s..s..',
+        '..ccc.....s..s..',
+        '..wwW....ccc.s..',
+        '..wwW....wwW.s..',
+        '.wwwWp...wwWccc.',
+        '.w.y.p..wwwWpwW.',
+        '........w.y.pwW.',
+        '............wwWp',
+        '............w.yp',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+    ]),
     # hemlock: small, slim, dull brown cones at the twig tips (bright round ones read as baubles on the tiers)
     'hemlock_cones': ({
         's': '#3e2a1a', 'o': '#2a1a0e', 'b': '#4e3520', 'B': '#634429', 'L': '#7a5838',
@@ -83,7 +104,7 @@ TEXTURES = {
     ]),
 }
 
-NAMES = {'hazel_catkins': 'Hazel Catkins', 'alder_catkins': 'Alder Catkins', 'hemlock_cones': 'Hemlock Cones'}
+NAMES = {'hazel_catkins': 'Hazel Catkins', 'alder_catkins': 'Alder Catkins', 'hemlock_cones': 'Hemlock Cones', 'silverbells': 'Silverbells'}
 
 
 def draw(name):

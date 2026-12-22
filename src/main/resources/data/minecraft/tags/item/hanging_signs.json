@@ -2,6 +2,7 @@
   "values": [
     "treemendous:alder_hanging_sign",
     "treemendous:ash_hanging_sign",
+    "treemendous:aspen_hanging_sign",
     "treemendous:banyan_hanging_sign",
     "treemendous:blackthorn_hanging_sign",
     "treemendous:cedar_hanging_sign",
@@ -9,8 +10,11 @@
     "treemendous:elder_hanging_sign",
     "treemendous:hazel_hanging_sign",
     "treemendous:hemlock_hanging_sign",
+    "treemendous:ironwood_hanging_sign",
+    "treemendous:olive_hanging_sign",
     "treemendous:poplar_hanging_sign",
     "treemendous:rowan_hanging_sign",
+    "treemendous:silverbell_hanging_sign",
     "treemendous:willow_hanging_sign",
     "treemendous:yew_hanging_sign"
   ]

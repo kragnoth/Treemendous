@@ -106,6 +106,17 @@ final class SwitchTests {
         check(test, rootless.roots < all.roots && rootless.bare > 0, "hangingRoots off: " + rootless + " instead of " + all);
         check(test, grow(test, "treemendous:hazel").hanging > 0, "hazel has no catkins");
         check(test, without(test, Config.CATKINS_AND_CONES, "treemendous:hazel").hanging == 0, "catkinsAndCones off, but there are some");
+        check(test, grow(test, "treemendous:silverbell").hanging > 0, "silverbell has no bells");
+        check(test, knees(test) > 0, "willow has no root knees");
+        BlockPos foot = test.absolutePos(new BlockPos(24, 1, 24));
+        test.getLevel().setBlock(foot, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        check(test, countKnees(test) == 0, "root knees stay after the trunk's foot is cut");
+        Config.ROOT_KNEES.set(false);
+        try {
+            check(test, knees(test) == 0, "rootKnees off, but there are some");
+        } finally {
+            Config.ROOT_KNEES.set(true);
+        }
         List<? extends String> before = Config.NO_BRANCHES.get();
         Config.NO_BRANCHES.set(List.of("birch", "treemendous:ash_log"));
         try {
@@ -118,6 +129,18 @@ final class SwitchTests {
             Config.NO_BRANCHES.set(before);
         }
         test.succeed();
+    }
+
+    private static int knees(final GameTestHelper test) {
+        grow(test, "treemendous:willow");
+        return countKnees(test);
+    }
+
+    /** Branches next to the trunk's foot. */
+    private static int countKnees(final GameTestHelper test) {
+        BlockPos foot = test.absolutePos(new BlockPos(24, 1, 24));
+        return (int) net.minecraft.core.Direction.Plane.HORIZONTAL.stream()
+            .filter(side -> test.getLevel().getBlockState(foot.relative(side)).getBlock() instanceof BranchBlock).count();
     }
 
     private static void fallenTrees(final GameTestHelper test) {
@@ -152,7 +175,7 @@ final class SwitchTests {
         }
         check(test, hasRecipe(level, "restyle/oak_door_to_spruce") == Config.DOOR_STYLES.get(), "door recipes do not follow the config");
         check(test, hasRecipe(level, "restyle/oak_trapdoor_to_spruce") == Config.TRAPDOOR_STYLES.get(), "trapdoor recipes do not follow the config");
-        check(test, hasRecipe(level, "alder_door"), "the normal alder door lost its recipe");
+        check(test, hasRecipe(level, "alder_door") && hasRecipe(level, "olive_door"), "the normal alder door lost its recipe");
         TagKey<net.minecraft.world.item.Item> hidden = TagKey.create(Registries.ITEM, Identifier.parse("c:hidden_from_recipe_viewers"));
         check(test, new ItemStack(ModBlocks.ALDER.door.get()).is(hidden) == Config.DOOR_STYLES.get(), "alder door hidden from JEI does not follow the config");
         check(test, new ItemStack(ModBlocks.ALDER.trapdoor.get()).is(hidden) == Config.TRAPDOOR_STYLES.get(), "alder trapdoor hidden from JEI does not follow the config");

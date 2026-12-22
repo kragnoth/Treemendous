@@ -38,6 +38,29 @@ ICONS = {
         '.....ooDoo......',
         '.......o........',
     ]),
+    # two olives, one still green, under a pair of narrow leaves
+    'olives': ({
+        't': '#5a4a36', 'k': '#3f5138', 'l': '#6f855f', 'L': '#a3b48f',
+        'o': '#2a2030', 'd': '#43364c', 'm': '#5d4c68', 'W': '#a08fae',
+        'O': '#3d4a1c', 'g': '#65782e', 'G': '#879c42', 'Y': '#c0cf7c',
+    }, [
+        '................',
+        '.........t......',
+        '..kkk...tt.kkk..',
+        '.kLLlkk.t.klLLk.',
+        '..kllLlktkllLk..',
+        '...kkklltllkk...',
+        '......tktk......',
+        '.....t...tt.....',
+        '...OOO....oo....',
+        '..OYGGO..oWmo...',
+        '.OYGGggOoWmmdo..',
+        '.OGGGggOommmdo..',
+        '.OGGgggOommddo..',
+        '..OgggO.omddo...',
+        '...OOO...ooo....',
+        '................',
+    ]),
     # two sloes with their blue bloom, on a thorny twig
     'sloes': ({
         't': '#3d2a1c', 'T': '#5e4430',
@@ -155,7 +178,7 @@ def draw(name):
     return image
 
 
-NAMES = {'hazelnut': 'Hazelnut', 'sloes': 'Sloes', 'elderberries': 'Elderberries', 'rowan_berries': 'Rowan Berries',
+NAMES = {'hazelnut': 'Hazelnut', 'sloes': 'Sloes', 'olives': 'Olives', 'elderberries': 'Elderberries', 'rowan_berries': 'Rowan Berries',
          'banyan_fig': 'Banyan Fig'}
 
 

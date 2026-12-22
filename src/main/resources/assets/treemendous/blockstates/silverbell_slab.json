@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "treemendous:block/silverbell_slab"
+    },
+    "type=double": {
+      "model": "treemendous:block/silverbell_planks"
+    },
+    "type=top": {
+      "model": "treemendous:block/silverbell_slab_top"
+    }
+  }
+}

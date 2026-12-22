@@ -2,6 +2,7 @@
   "values": [
     "treemendous:potted_alder_sapling",
     "treemendous:potted_ash_sapling",
+    "treemendous:potted_aspen_sapling",
     "treemendous:potted_banyan_sapling",
     "treemendous:potted_blackthorn_sapling",
     "treemendous:potted_cedar_sapling",
@@ -9,8 +10,11 @@
     "treemendous:potted_elder_sapling",
     "treemendous:potted_hazel_sapling",
     "treemendous:potted_hemlock_sapling",
+    "treemendous:potted_ironwood_sapling",
+    "treemendous:potted_olive_sapling",
     "treemendous:potted_poplar_sapling",
     "treemendous:potted_rowan_sapling",
+    "treemendous:potted_silverbell_sapling",
     "treemendous:potted_willow_sapling",
     "treemendous:potted_yew_sapling"
   ]
