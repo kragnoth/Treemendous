@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/banyan_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/banyan_leaves"
+   },
+   {
+    "model": "treemendous:block/banyan_leaves_b"
+   },
+   {
+    "model": "treemendous:block/banyan_leaves_c"
+   }
+  ]
+ }
 }

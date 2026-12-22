@@ -148,10 +148,11 @@ FEW={
    [([(6,2),(6,3),(6,4)],'9c5a42'),([(14,10),(14,11),(13,11)],'9c5a42')],R('744529 8f5a35 a86f42 bc8651 cf9d68'),1),
 }
 
-# Other faces of the same bark, mixed at random up a trunk (gen_woods.py writes the blockstate), so no mark repeats every
-# block. Same grain, so they join without a seam.
+# ---- more faces of the same bark, picked at random per block (gen_woods.py writes the blockstates)
+# Aspen's scars are placed by hand. The others get FACES: the pattern bends differently inside the tile and the marks move.
 VARIANTS={'aspen':{'plain':[(dash(8,3,3),1),(dash(1,7,2),1),(dash(11,10,2),1),(dash(5,13,3),1)],
                    'scarred':scar(3,9,4)+[(dash(9,2,2),1),(dash(12,6,3),1),(dash(10,13,3),1)]}}
+FACES=('b','c')
 
 def quant(field,shares):
     """equal-histogram quantise: guarantees a balanced light/dark mix"""
@@ -169,6 +170,27 @@ def clean(t):
         if min(abs(v-q) for q in nb)>=2: n[x,y]=sorted(nb)[1 if v<nb[0] else 2]
     return n
 def mix(a,b,f): return tuple(round(p+(q-p)*f) for p,q in zip(a,b))
+def edge(k): return min(k[0],k[1],N-1-k[0],N-1-k[1])
+def faces(name,out,full,amt,f,t,pal,marks):
+    """The outer ring of pixels stays as it is, so any face joins any other, above or beside."""
+    order=sorted(f,key=lambda k:f[k]); levels=sorted(t.values()); cuts=[f[k] for k in order]
+    def level(v):
+        import bisect
+        return levels[min(255,bisect.bisect_left(cuts,v))]
+    for face in FACES:
+        r=random.Random(name+face); bx=noise(r.randrange(9999),2,3); by=noise(r.randrange(9999),2,2); g=noise(r.randrange(9999),8,5)
+        def field(x,y):
+            w=min(1,edge((x,y))/3)
+            return full(x+w*4*(bx(x,y)-.5),y+w*9*(by(x,y)-.5))+w*amt*.35*(g(x,y)-.5)   # the edge is the normal face, grain and all
+        v=clean(clean({k:t[k] if edge(k)<1 else level(field(*k)) for k in t}))
+        I=img({k:t[k] if edge(k)<1 else v[k] for k in t},pal)
+        for pts,c in marks:
+            if face=='c' and r.random()<.35: continue   # some blocks carry fewer marks
+            xs=[q[0] for q in pts]; ys=[q[1] for q in pts]
+            if max(xs)-min(xs)>13 or max(ys)-min(ys)>13: continue
+            dx=r.randint(1-min(xs),14-max(xs)); dy=r.randint(1-min(ys),14-max(ys))
+            for x,y in pts: I.putpixel((x+dx,y+dy),(c if isinstance(c,tuple) else pal[c])+(255,))
+        I.save(os.path.join(out,name+'_log_'+face+'.png'))
 def img(t,pal):
     im=Image.new('RGBA',(N,N)); [im.putpixel(k,pal[v]+(255,)) for k,v in t.items()]; return im
 
@@ -176,21 +198,25 @@ def make(name,out):
     if name in FEW:
         fn,bark,sd,(amt,cx,cy),shares,marks,wood,heart=FEW[name]; acc=[]
         n1=noise(sd,cx,cy); n2=noise(sd+7,16,6); seed=sum(map(ord,name))
-        f={(x,y):fn(x,y)+amt*(n1(x,y)-.5)+amt*.5*(n2(x,y)-.5) for x in range(N) for y in range(N)}
-        L=img(clean(clean(quant(f,shares))),bark)
+        full=lambda x,y:fn(x,y)+amt*(n1(x,y)-.5)+amt*.5*(n2(x,y)-.5)
+        f={(x,y):full(x,y) for x in range(N) for y in range(N)}
+        t=clean(clean(quant(f,shares))); L=img(t,bark)
         for v,m in VARIANTS.get(name,{}).items():
             I=L.copy()
             for p,c in m:
                 for x,y in p: I.putpixel((x%N,y%N),(H(c) if isinstance(c,str) else bark[c])+(255,))
             I.save(os.path.join(out,name+'_log_'+v+'.png'))
         marks=[(p,H(c) if isinstance(c,str) else c) for p,c in marks]
+        if name not in VARIANTS: faces(name,out,full,amt,f,t,bark,marks)
         return finish(name,out,f,L,bark,marks,wood,heart,seed)
     fn,bark,(amt,cx,cy),shares,acc,marks,wood,heart=W[name]
     m=mix(bark[3],bark[4],.5); bark=[mix(c,m,k) for c,k in zip(bark,(.26,.18,.08,0,0,.10,.20) if name in('ebony','blackthorn') else (.50,.40,.24,.06,.06,.26,.40) if name in('rowan','hazel','poplar') else (.42,.32,.18,.05,.05,.22,.34))]   # keep contrast in the range good mods use
     seed=sum(map(ord,name)); n1=noise(seed,cx,cy); n2=noise(seed+7,16,6)
-    f={(x,y):fn(x,y)+amt*(n1(x,y)-.5)+amt*.55*(n2(x,y)-.5) for x in range(N) for y in range(N)}
+    full=lambda x,y:fn(x,y)+amt*(n1(x,y)-.5)+amt*.55*(n2(x,y)-.5)
+    f={(x,y):full(x,y) for x in range(N) for y in range(N)}
     t=clean(quant(f,shares)); L=img(t,bark)
     marks=[(p,acc['abc'.index(c)] if isinstance(c,str) else c) for p,c in marks]
+    faces(name,out,full,amt,f,t,bark,marks)
     finish(name,out,f,L,bark,marks,wood,heart,seed)
 
 def finish(name,out,f,L,bark,marks,wood,heart,seed):

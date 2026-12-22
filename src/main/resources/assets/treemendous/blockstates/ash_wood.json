@@ -1,16 +1,46 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "treemendous:block/ash_wood",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "treemendous:block/ash_wood"
-    },
-    "axis=z": {
-      "model": "treemendous:block/ash_wood",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "treemendous:block/ash_wood",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/ash_wood_b",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/ash_wood_c",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "treemendous:block/ash_wood"
+      },
+      {
+        "model": "treemendous:block/ash_wood_b"
+      },
+      {
+        "model": "treemendous:block/ash_wood_c"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "treemendous:block/ash_wood",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/ash_wood_b",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/ash_wood_c",
+        "x": 90
+      }
+    ]
   }
 }

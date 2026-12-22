@@ -1,16 +1,49 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "treemendous:block/aspen_wood",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "treemendous:block/aspen_wood"
-    },
-    "axis=z": {
-      "model": "treemendous:block/aspen_wood",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "treemendous:block/aspen_wood",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/aspen_wood_plain",
+        "x": 90,
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "treemendous:block/aspen_wood_scarred",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "treemendous:block/aspen_wood"
+      },
+      {
+        "model": "treemendous:block/aspen_wood_plain",
+        "weight": 3
+      },
+      {
+        "model": "treemendous:block/aspen_wood_scarred"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "treemendous:block/aspen_wood",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/aspen_wood_plain",
+        "x": 90,
+        "weight": 3
+      },
+      {
+        "model": "treemendous:block/aspen_wood_scarred",
+        "x": 90
+      }
+    ]
   }
 }

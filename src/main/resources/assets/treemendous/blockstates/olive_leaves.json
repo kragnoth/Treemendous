@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/olive_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/olive_leaves"
+   },
+   {
+    "model": "treemendous:block/olive_leaves_b"
+   },
+   {
+    "model": "treemendous:block/olive_leaves_c"
+   }
+  ]
+ }
 }

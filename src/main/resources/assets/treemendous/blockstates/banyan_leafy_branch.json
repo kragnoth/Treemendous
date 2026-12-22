@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/banyan_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/banyan_leaves"
+    },
+    {
+     "model": "treemendous:block/banyan_leaves_b"
+    },
+    {
+     "model": "treemendous:block/banyan_leaves_c"
+    }
+   ]
   },
   {
    "when": {

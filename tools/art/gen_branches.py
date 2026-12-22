@@ -98,11 +98,17 @@ for wood in MOD+VAN:
     if not van and os.path.exists(os.path.join(tx,wood+'_leaves_overlay.png')):
         w(A,'models/block/%s_leaves.json'%wood,dict(parent='%s:block/template_leaves_overlay'%NS,textures=dict(all=leaves,overlay=leaves+'_overlay')))
     T.save(os.path.join(tx,wood+'_twigs.png'))
+    faces=[leaves]   # more faces from draw_leaves.py, picked at random per block
+    for face in 'bc' if not van else '':
+        q=leaves+'_'+face; faces.append(q)
+        over=os.path.exists(os.path.join(tx,wood+'_leaves_overlay_'+face+'.png'))
+        w(A,'models/block/%s_leaves_%s.json'%(wood,face),dict(parent='%s:block/template_leaves_overlay'%NS,textures=dict(all=q,overlay=leaves+'_overlay_'+face)) if over else dict(parent='minecraft:block/leaves',textures=dict(all=q)))
+    if not van: w(A,'blockstates/%s_leaves.json'%wood,{'variants':{'':[dict(model=q) for q in faces]}})
     for n in('branch','thin_branch'):
         for m in('straight','arm','cap'): w(A,'models/block/%s_%s_%s.json'%(wood,n,m),dict(parent='%s:block/template_%s_%s'%(NS,n,m),textures=dict(bark=bark)))
     p='%s:block/%s'%(NS,wood)
     w(A,'blockstates/%s_branch.json'%wood,branch_state(p+'_branch'))
-    w(A,'blockstates/%s_leafy_branch.json'%wood,branch_state(p+'_thin_branch',[dict(apply=dict(model=leaves))]))
+    w(A,'blockstates/%s_leafy_branch.json'%wood,branch_state(p+'_thin_branch',[dict(apply=[dict(model=q) for q in faces] if len(faces)>1 else dict(model=leaves))]))
     t=dict(twig=p+'_twigs',**({'foliage':p+'_twigs_foliage'} if split else {}))
     w(A,'models/block/%s_twigs.json'%wood,dict(parent='%s:block/template_twigs%s'%(NS,'_tinted' if split else ''),textures=t))
     R=dict(up={},down={'x':180},north={'x':90},south={'x':90,'y':180},west={'x':90,'y':270},east={'x':90,'y':90})

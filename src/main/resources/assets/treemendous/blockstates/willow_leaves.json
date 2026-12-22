@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/willow_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/willow_leaves"
+   },
+   {
+    "model": "treemendous:block/willow_leaves_b"
+   },
+   {
+    "model": "treemendous:block/willow_leaves_c"
+   }
+  ]
+ }
 }

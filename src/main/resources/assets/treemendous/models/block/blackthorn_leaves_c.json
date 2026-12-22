@@ -1,0 +1,7 @@
+{
+ "parent": "treemendous:block/template_leaves_overlay",
+ "textures": {
+  "all": "treemendous:block/blackthorn_leaves_c",
+  "overlay": "treemendous:block/blackthorn_leaves_overlay_c"
+ }
+}

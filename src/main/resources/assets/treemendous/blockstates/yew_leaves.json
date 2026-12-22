@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/yew_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/yew_leaves"
+   },
+   {
+    "model": "treemendous:block/yew_leaves_b"
+   },
+   {
+    "model": "treemendous:block/yew_leaves_c"
+   }
+  ]
+ }
 }

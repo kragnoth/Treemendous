@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/ironwood_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/ironwood_leaves"
+    },
+    {
+     "model": "treemendous:block/ironwood_leaves_b"
+    },
+    {
+     "model": "treemendous:block/ironwood_leaves_c"
+    }
+   ]
   },
   {
    "when": {

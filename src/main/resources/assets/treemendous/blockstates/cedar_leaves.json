@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/cedar_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/cedar_leaves"
+   },
+   {
+    "model": "treemendous:block/cedar_leaves_b"
+   },
+   {
+    "model": "treemendous:block/cedar_leaves_c"
+   }
+  ]
+ }
 }

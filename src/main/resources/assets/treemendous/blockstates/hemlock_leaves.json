@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/hemlock_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/hemlock_leaves"
+   },
+   {
+    "model": "treemendous:block/hemlock_leaves_b"
+   },
+   {
+    "model": "treemendous:block/hemlock_leaves_c"
+   }
+  ]
+ }
 }

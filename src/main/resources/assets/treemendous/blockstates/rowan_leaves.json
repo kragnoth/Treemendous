@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/rowan_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/rowan_leaves"
+   },
+   {
+    "model": "treemendous:block/rowan_leaves_b"
+   },
+   {
+    "model": "treemendous:block/rowan_leaves_c"
+   }
+  ]
+ }
 }

@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/ash_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/ash_leaves"
+    },
+    {
+     "model": "treemendous:block/ash_leaves_b"
+    },
+    {
+     "model": "treemendous:block/ash_leaves_c"
+    }
+   ]
   },
   {
    "when": {

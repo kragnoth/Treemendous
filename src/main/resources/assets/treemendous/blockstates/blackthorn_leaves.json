@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/blackthorn_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/blackthorn_leaves"
+   },
+   {
+    "model": "treemendous:block/blackthorn_leaves_b"
+   },
+   {
+    "model": "treemendous:block/blackthorn_leaves_c"
+   }
+  ]
+ }
 }

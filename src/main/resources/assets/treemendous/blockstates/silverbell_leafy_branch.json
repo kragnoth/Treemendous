@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/silverbell_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/silverbell_leaves"
+    },
+    {
+     "model": "treemendous:block/silverbell_leaves_b"
+    },
+    {
+     "model": "treemendous:block/silverbell_leaves_c"
+    }
+   ]
   },
   {
    "when": {

@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/ash_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/ash_leaves"
+   },
+   {
+    "model": "treemendous:block/ash_leaves_b"
+   },
+   {
+    "model": "treemendous:block/ash_leaves_c"
+   }
+  ]
+ }
 }

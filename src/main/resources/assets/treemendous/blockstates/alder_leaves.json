@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/alder_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/alder_leaves"
+   },
+   {
+    "model": "treemendous:block/alder_leaves_b"
+   },
+   {
+    "model": "treemendous:block/alder_leaves_c"
+   }
+  ]
+ }
 }

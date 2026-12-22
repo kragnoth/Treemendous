@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/silverbell_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/silverbell_leaves"
+   },
+   {
+    "model": "treemendous:block/silverbell_leaves_b"
+   },
+   {
+    "model": "treemendous:block/silverbell_leaves_c"
+   }
+  ]
+ }
 }

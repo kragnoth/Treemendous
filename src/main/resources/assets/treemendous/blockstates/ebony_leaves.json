@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/ebony_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/ebony_leaves"
+   },
+   {
+    "model": "treemendous:block/ebony_leaves_b"
+   },
+   {
+    "model": "treemendous:block/ebony_leaves_c"
+   }
+  ]
+ }
 }

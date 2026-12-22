@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/ebony_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/ebony_leaves"
+    },
+    {
+     "model": "treemendous:block/ebony_leaves_b"
+    },
+    {
+     "model": "treemendous:block/ebony_leaves_c"
+    }
+   ]
   },
   {
    "when": {

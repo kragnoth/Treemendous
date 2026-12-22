@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "treemendous:block/hemlock_log_top",
+    "side": "treemendous:block/hemlock_log_b"
+  }
+}

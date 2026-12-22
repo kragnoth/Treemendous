@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/rowan_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/rowan_leaves"
+    },
+    {
+     "model": "treemendous:block/rowan_leaves_b"
+    },
+    {
+     "model": "treemendous:block/rowan_leaves_c"
+    }
+   ]
   },
   {
    "when": {

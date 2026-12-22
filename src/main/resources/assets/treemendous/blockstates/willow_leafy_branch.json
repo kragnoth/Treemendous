@@ -1,9 +1,17 @@
 {
  "multipart": [
   {
-   "apply": {
-    "model": "treemendous:block/willow_leaves"
-   }
+   "apply": [
+    {
+     "model": "treemendous:block/willow_leaves"
+    },
+    {
+     "model": "treemendous:block/willow_leaves_b"
+    },
+    {
+     "model": "treemendous:block/willow_leaves_c"
+    }
+   ]
   },
   {
    "when": {

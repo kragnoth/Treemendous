@@ -108,6 +108,10 @@ on the ground would hold the crown up once the trunk is cut.
 **Art.** All textures are drawn for this mod. Homespun (its author asks that the assets not be reused) and Rustic (no
 licence in its repo) were looked at while choosing woods; nothing of theirs is in here.
 
+**Random faces.** Every bark and all leaves of ours come in three textures (`<wood>_log_b.png`, `<wood>_leaves_c.png`; aspen's are
+`_plain` and `_scarred`), picked per block by plain weighted blockstates, so resource packs can change them and no other
+mod is needed. All faces of a wood share the outer ring of pixels, so they join without seams. Planks do not vary.
+
 **Leaves.** Ours keep their species colour but lean toward the biome's foliage colour (`leafBiomeTint` in the client
 config, default 0.65; olive takes under a third of that, to stay silver); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).
 

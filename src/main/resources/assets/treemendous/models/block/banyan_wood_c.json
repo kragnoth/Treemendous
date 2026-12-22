@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "treemendous:block/banyan_log_c",
+    "side": "treemendous:block/banyan_log_c"
+  }
+}

@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/aspen_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/aspen_leaves"
+   },
+   {
+    "model": "treemendous:block/aspen_leaves_b"
+   },
+   {
+    "model": "treemendous:block/aspen_leaves_c"
+   }
+  ]
+ }
 }

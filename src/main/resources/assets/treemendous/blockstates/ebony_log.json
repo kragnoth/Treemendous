@@ -1,16 +1,46 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "treemendous:block/ebony_log_horizontal",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "treemendous:block/ebony_log"
-    },
-    "axis=z": {
-      "model": "treemendous:block/ebony_log_horizontal",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "treemendous:block/ebony_log_horizontal",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/ebony_log_horizontal_b",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/ebony_log_horizontal_c",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "treemendous:block/ebony_log"
+      },
+      {
+        "model": "treemendous:block/ebony_log_b"
+      },
+      {
+        "model": "treemendous:block/ebony_log_c"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "treemendous:block/ebony_log_horizontal",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/ebony_log_horizontal_b",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/ebony_log_horizontal_c",
+        "x": 90
+      }
+    ]
   }
 }

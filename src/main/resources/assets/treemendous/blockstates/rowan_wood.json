@@ -1,16 +1,46 @@
 {
   "variants": {
-    "axis=x": {
-      "model": "treemendous:block/rowan_wood",
-      "x": 90,
-      "y": 90
-    },
-    "axis=y": {
-      "model": "treemendous:block/rowan_wood"
-    },
-    "axis=z": {
-      "model": "treemendous:block/rowan_wood",
-      "x": 90
-    }
+    "axis=x": [
+      {
+        "model": "treemendous:block/rowan_wood",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/rowan_wood_b",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "treemendous:block/rowan_wood_c",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "axis=y": [
+      {
+        "model": "treemendous:block/rowan_wood"
+      },
+      {
+        "model": "treemendous:block/rowan_wood_b"
+      },
+      {
+        "model": "treemendous:block/rowan_wood_c"
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "treemendous:block/rowan_wood",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/rowan_wood_b",
+        "x": 90
+      },
+      {
+        "model": "treemendous:block/rowan_wood_c",
+        "x": 90
+      }
+    ]
   }
 }

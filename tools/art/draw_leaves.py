@@ -40,38 +40,57 @@ L={ # stamps, fill share, ramp, extras (colour cluster, count)
 'willow':(['long','long2','long'],.70,'4a6432 617f3f 7b9b50 97b566 b7cf86',[]),
 'yew':(['needle'],.86,'142a1c 1d3c26 295234 376943 528659',[([(0,0,'cf3b35'),(1,0,'a32a2c')],2)]),
 }
+FACES=('b','c')
 def make(n,out):
-    st,fill,ramp,ex=L[n]; ramp=[H(c) for c in ramp.split()]; r=random.Random(n+'v2'); g={}
-    def put(base,frac):
-        want=frac*256; tries=0
-        while sum(1 for v in g.values())<want and tries<400:
-            tries+=1; stamp(base)
-    def stamp(base):
-        # best of several candidate spots: prefer the emptiest, for even coverage
-        best=None
-        for _ in range(7):
-            x,y=r.randrange(N),r.randrange(N); s=S[r.choice(st)]; fl=r.random()<.5 and s is not S['big']
-            m=max(q[0] for q in s); pts=[((x+(m-a if fl else a))%N,(y+b)%N,t) for a,b,t in s]
-            k=sum((g.get((a,b),-1)+1 if base<2 or (a,b) in g else 4) for a,b,_ in pts)/len(pts)
-            if best is None or k<best[0]: best=(k,pts)
-        for a,b,t in best[1]:
-            if base<2 or (a,b) in g: g[a,b]=max(0,min(4,base+t))   # top layers never fill the gaps
-    put(0,fill*.55); put(1,fill*.92)
-    size=sum(len(S[s]) for s in st)/len(st)
-    for _ in range(round((150 if n not in('hemlock','cedar') else 120)/size)): stamp(2)
-    for _ in range(round((70 if n not in('hemlock','cedar') else 95)/size)): stamp(3)
-    # guarantee see-through gaps
-    im=Image.new('RGBA',(N,N))
-    for k in [k for k in g if g[k]==0]:
-        if r.random()<.25: del g[k]
-    for k,v in g.items(): im.putpixel(k,ramp[v]+(255,))
+    st,fill,ramp,ex=L[n]; ramp=[H(c) for c in ramp.split()]
+    ring=lambda k:min(k[0],k[1],N-1-k[0],N-1-k[1])<1
+    def grow(r,g,inner=False):
+        """inner: grow anew inside a finished tile without touching its outer ring, so the faces join up"""
+        def put(base,frac):
+            want=frac*256; tries=0
+            while sum(1 for v in g.values())<want and tries<400:
+                tries+=1; stamp(base)
+        def stamp(base):
+            # best of several candidate spots: prefer the emptiest, for even coverage
+            best=None
+            for _ in range(7):
+                x,y=r.randrange(N),r.randrange(N); s=S[r.choice(st)]; fl=r.random()<.5 and s is not S['big']
+                m=max(q[0] for q in s); pts=[(x+(m-a if fl else a),y+b,t) for a,b,t in s]
+                pts=[q for q in pts if q[0]<N and q[1]<N and not ring(q)] if inner else [(a%N,b%N,t) for a,b,t in pts]
+                if not pts: continue
+                k=sum((g.get((a,b),-1)+1 if base<2 or (a,b) in g else 4) for a,b,_ in pts)/len(pts)
+                if best is None or k<best[0]: best=(k,pts)
+            for a,b,t in best[1]:
+                if base<2 or (a,b) in g: g[a,b]=max(0,min(4,base+t))   # top layers never fill the gaps
+        put(0,fill*.55); put(1,fill*.92)
+        size=sum(len(S[s]) for s in st)/len(st); share=.75 if inner else 1
+        for _ in range(round(share*(150 if n not in('hemlock','cedar') else 120)/size)): stamp(2)
+        for _ in range(round(share*(70 if n not in('hemlock','cedar') else 95)/size)): stamp(3)
+        # guarantee see-through gaps
+        for k in [k for k in g if g[k]==0 and not(inner and ring(k))]:
+            if r.random()<.25: del g[k]
+        return g
+    def save(g,name):
+        im=Image.new('RGBA',(N,N))
+        for k,v in g.items(): im.putpixel(k,ramp[v]+(255,))
+        im.save(os.path.join(out,name+'.png')); return im
+    r=random.Random(n+'v2'); base=grow(r,{}); im=save(base,n+'_leaves')
     ov=Image.new('RGBA',(N,N))
     for sh,c in ex:
         for i in range(c):
             x=(3+i*(N//c)+r.randrange(3))%N; y=(2+i*7+r.randrange(3))%N
             for a,b,col in sh: ov.putpixel(((x+a)%N,(y+b)%N),H(col)+(255,))
-    im.save(os.path.join(out,n+'_leaves.png'))
     if ex: ov.save(os.path.join(out,n+'_leaves_overlay.png'))
+    for face in FACES:
+        q=random.Random(n+face); save(grow(q,{k:v for k,v in base.items() if ring(k)},True),n+'_leaves_'+face)
+        ov=Image.new('RGBA',(N,N)); spots=[]
+        for sh,c in ex:   # never over the edge, kept apart; one face has fewer than the normal one
+            w=max(a for a,_,_ in sh); lo=min(b for _,b,_ in sh); hi=max(b for _,b,_ in sh)
+            for _ in range(c if face=='b' else max(1,c-2)):
+                tries=[(q.randint(0,N-1-w),q.randint(-lo,N-1-hi)) for _ in range(12)]
+                x,y=max(tries,key=lambda t:min([(t[0]-u)**2+(t[1]-v)**2 for u,v in spots] or [0])); spots.append((x,y))
+                for a,b,col in sh: ov.putpixel((x+a,y+b),H(col)+(255,))
+        if ex: ov.save(os.path.join(out,n+'_leaves_overlay_'+face+'.png'))
     return sum(1 for a in im.getchannel('A').get_flattened_data() if a)/256
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--out',default='leaves');o=os.path.join(a.parse_args().out,'textures','block');os.makedirs(o,exist_ok=True)

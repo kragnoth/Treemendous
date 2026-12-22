@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/poplar_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/poplar_leaves"
+   },
+   {
+    "model": "treemendous:block/poplar_leaves_b"
+   },
+   {
+    "model": "treemendous:block/poplar_leaves_c"
+   }
+  ]
+ }
 }

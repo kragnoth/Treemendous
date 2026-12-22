@@ -1,7 +1,15 @@
 {
-  "variants": {
-    "": {
-      "model": "treemendous:block/hazel_leaves"
-    }
-  }
+ "variants": {
+  "": [
+   {
+    "model": "treemendous:block/hazel_leaves"
+   },
+   {
+    "model": "treemendous:block/hazel_leaves_b"
+   },
+   {
+    "model": "treemendous:block/hazel_leaves_c"
+   }
+  ]
+ }
 }

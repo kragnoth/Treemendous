@@ -352,20 +352,31 @@ for wid in WOODS:
                 fh.write("\n")
 
 # ---------------------------------------------------------------- bark with several faces, picked at random per block
-for wid, faces in {"aspen": {"plain": 3, "scarred": 1}}.items():   # the normal face counts 1
+# <wood>_log_<face>.png next to the normal texture; every way a log or bark block can lie gets them
+FACE_WEIGHTS = {"plain": 3}   # aspen: most of a trunk is smooth. All others count 1, like the normal face
+for wid in WOODS:
+    faces = sorted(m.group(1) for f in existing if (m := re.fullmatch(wid + r"_log_([a-z]+)\.png", f)) and m.group(1) != "top")
     for face in faces:
         save(load(existing["%s_log_%s.png" % (wid, face)]), "textures", "block", "%s_log_%s.png" % (wid, face))
-        with open(os.path.join(OUT, "models/block/%s_log_%s.json" % (wid, face)), "w") as fh:
-            json.dump({"parent": "minecraft:block/cube_column", "textures": {"end": "%s:block/%s_log_top" % (NS, wid),
-                       "side": "%s:block/%s_log_%s" % (NS, wid, face)}}, fh, indent=2)
+    for block in ("log", "wood"):
+        p = os.path.join(OUT, "blockstates/%s_%s.json" % (wid, block))
+        state = json.load(open(p))
+        for key, base in state["variants"].items():
+            options = [base]
+            for face in faces:
+                name = base["model"].split("/")[-1]
+                model = json.load(open(os.path.join(OUT, "models/block/%s.json" % name)))
+                bark = "%s:block/%s_log" % (NS, wid)
+                model["textures"] = {k: bark + "_" + face if v == bark else v for k, v in model["textures"].items()}
+                with open(os.path.join(OUT, "models/block/%s_%s.json" % (name, face)), "w") as fh:
+                    json.dump(model, fh, indent=2)
+                    fh.write("\n")
+                weight = {"weight": FACE_WEIGHTS[face]} if face in FACE_WEIGHTS else {}
+                options.append({**base, "model": base["model"] + "_" + face, **weight})
+            state["variants"][key] = options if faces else base
+        with open(p, "w") as fh:
+            json.dump(state, fh, indent=2)
             fh.write("\n")
-    p = os.path.join(OUT, "blockstates/%s_log.json" % wid)
-    state = json.load(open(p))
-    base = state["variants"]["axis=y"]
-    state["variants"]["axis=y"] = [base] + [{"model": "%s_%s" % (base["model"], face), "weight": n} for face, n in faces.items()]
-    with open(p, "w") as fh:
-        json.dump(state, fh, indent=2)
-        fh.write("\n")
 
 # ---------------------------------------------------------------- lang
 PARTS = [
