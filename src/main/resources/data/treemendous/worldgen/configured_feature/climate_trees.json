@@ -9,6 +9,10 @@
           "feature": "treemendous:hemlock",
           "placement": [
             {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
                 "type": "minecraft:would_survive",
@@ -37,6 +41,10 @@
         "feature": {
           "feature": "treemendous:cedar",
           "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
             {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
@@ -67,6 +75,10 @@
           "feature": "treemendous:yew",
           "placement": [
             {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
                 "type": "minecraft:would_survive",
@@ -95,6 +107,10 @@
         "feature": {
           "feature": "treemendous:rowan",
           "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
             {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
@@ -129,8 +145,14 @@
           "feature": "treemendous:alder",
           "placement": [
             {
-              "type": "minecraft:block_predicate_filter",
-              "predicate": {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 2
+            },
+            {
+              "type": "minecraft:environment_scan",
+              "direction_of_search": "down",
+              "max_steps": 3,
+              "target_condition": {
                 "type": "minecraft:would_survive",
                 "state": {
                   "Name": "treemendous:alder_sapling",
@@ -138,6 +160,9 @@
                     "stage": "0"
                   }
                 }
+              },
+              "allowed_search_condition": {
+                "type": "minecraft:replaceable"
               }
             }
           ]
@@ -158,8 +183,14 @@
           "feature": "treemendous:willow",
           "placement": [
             {
-              "type": "minecraft:block_predicate_filter",
-              "predicate": {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 2
+            },
+            {
+              "type": "minecraft:environment_scan",
+              "direction_of_search": "down",
+              "max_steps": 3,
+              "target_condition": {
                 "type": "minecraft:would_survive",
                 "state": {
                   "Name": "treemendous:willow_sapling",
@@ -167,6 +198,9 @@
                     "stage": "0"
                   }
                 }
+              },
+              "allowed_search_condition": {
+                "type": "minecraft:replaceable"
               }
             }
           ]
@@ -186,6 +220,10 @@
         "feature": {
           "feature": "treemendous:ash",
           "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
             {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
@@ -216,6 +254,10 @@
           "feature": "treemendous:hazel",
           "placement": [
             {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
                 "type": "minecraft:would_survive",
@@ -244,6 +286,10 @@
         "feature": {
           "feature": "treemendous:elder",
           "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
             {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
@@ -274,6 +320,10 @@
           "feature": "treemendous:blackthorn",
           "placement": [
             {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
                 "type": "minecraft:would_survive",
@@ -303,6 +353,10 @@
           "feature": "treemendous:poplar",
           "placement": [
             {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
                 "type": "minecraft:would_survive",
@@ -331,6 +385,10 @@
         "feature": {
           "feature": "treemendous:ebony",
           "placement": [
+            {
+              "type": "minecraft:surface_water_depth_filter",
+              "max_water_depth": 0
+            },
             {
               "type": "minecraft:block_predicate_filter",
               "predicate": {

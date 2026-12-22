@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
@@ -55,10 +56,13 @@ public final class TreeGameTests {
     private static final int SEEDS = 6;
     /** Ticks to let felled limbs cascade down before checking. */
     private static final int FELL_TICKS = 60;
+    /** Name suffix of the variants grown in two blocks of water. */
+    private static final String WADING = "_in_water";
+    private static final int WATER_DEPTH = 2;
 
     private static final List<String> VANILLA = List.of(
         "oak", "fancy_oak", "birch", "birch_tall", "spruce", "pine", "mega_spruce", "mega_pine", "jungle_tree", "mega_jungle_tree",
-        "acacia", "dark_oak", "mangrove", "tall_mangrove", "cherry", "pale_oak", "swamp_oak");
+        "acacia", "dark_oak", "mangrove", "tall_mangrove", "cherry", "pale_oak", "pale_oak_creaking", "swamp_oak");
 
     public TreeGameTests(final IEventBus bus) {
         bus.addListener(TreeGameTests::registerFunctions);
@@ -72,6 +76,10 @@ public final class TreeGameTests {
         }
         for (WoodSet wood : WoodSet.ALL) {
             trees.put(wood.name, wood.treeKey());
+        }
+        // the trees that may stand in shallow swamp water (and vanilla's own, for comparison), planted on the bed
+        for (String name : List.of("swamp_oak", "willow", "alder")) {
+            trees.put(name + WADING, trees.get(name));
         }
         return trees;
     }
@@ -118,7 +126,7 @@ public final class TreeGameTests {
             test.succeed();
             return;
         }
-        clear(test, level);
+        clear(test, level, name.endsWith(WADING));
         if (!feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed * 31L + name.hashCode()), origin)) {
             stats.failedToPlace++;
             test.runAfterDelay(1, () -> runSeed(test, level, feature, name, origin, seed + 1, stats, problems));
@@ -138,7 +146,7 @@ public final class TreeGameTests {
         return BlockPos.betweenClosed(test.absolutePos(new BlockPos(0, 1, 0)), test.absolutePos(new BlockPos(SIZE - 1, SIZE - 1, SIZE - 1)));
     }
 
-    private static void clear(final GameTestHelper test, final ServerLevel level) {
+    private static void clear(final GameTestHelper test, final ServerLevel level, final boolean water) {
         for (BlockPos pos : volume(test)) {
             if (!level.getBlockState(pos).isAir()) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -154,6 +162,18 @@ public final class TreeGameTests {
                 }
             }
         }
+        if (water) {
+            // a swamp pool: dirt bed, still water, a stone rim so nothing runs into the neighbouring tests
+            for (int x = 0; x < SIZE; x++) {
+                for (int z = 0; z < SIZE; z++) {
+                    boolean rim = x == 0 || z == 0 || x == SIZE - 1 || z == SIZE - 1;
+                    level.setBlock(floor.offset(x, 0, z), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    for (int y = 1; y <= WATER_DEPTH; y++) {
+                        level.setBlock(floor.offset(x, y, z), (rim ? Blocks.STONE : Blocks.WATER).defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
     }
 
     private static void inspect(final GameTestHelper test, final ServerLevel level, final String where, final Stats stats, final List<String> problems) {
@@ -166,6 +186,16 @@ public final class TreeGameTests {
             }
             BlockPos pos = p.immutable();
             String at = where + " at " + test.relativePos(pos).toShortString() + " " + name(state);
+            if (state.getBlock() instanceof CreakingHeartBlock) {
+                // the heart needs whole logs either side along its axis, and reads their axis without checking for it
+                try {
+                    if (!CreakingHeartBlock.hasRequiredLogs(state, level, pos)) {
+                        problems.add("creaking heart without its logs: " + at);
+                    }
+                } catch (IllegalArgumentException e) {
+                    problems.add("creaking heart would crash: " + at + " (" + e.getMessage() + ")");
+                }
+            }
             if (!state.canSurvive(level, pos)) {
                 problems.add("would pop off: " + at + " (above " + name(level.getBlockState(pos.above())) + ", below "
                     + name(level.getBlockState(pos.below())) + ")");

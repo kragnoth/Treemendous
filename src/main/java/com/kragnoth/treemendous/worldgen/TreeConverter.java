@@ -19,6 +19,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -45,6 +46,8 @@ public final class TreeConverter {
     private boolean ownLeaves = true;
     /** New branch positions. */
     private final Set<BlockPos> branches = new HashSet<>();
+    /** Creaking hearts the decorators put in the trunk. */
+    private final Set<BlockPos> hearts = new HashSet<>();
     /**
      * The faces each branch is joined on: only the way it grew, never every touching neighbour, so limbs that run
      * side by side stay separate instead of closing into rings.
@@ -65,8 +68,14 @@ public final class TreeConverter {
         // trunkPositions also holds the dirt placed under the trunk, so look at what is really there
         BranchSet set = null;
         Set<BlockPos> logs = new HashSet<>();
+        Set<BlockPos> hearts = new HashSet<>();
         for (BlockPos pos : trunkPositions) {
-            BranchSet found = BranchSet.forLog(level.getBlockState(pos).getBlock());
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof CreakingHeartBlock) {
+                hearts.add(pos.immutable());
+                continue;
+            }
+            BranchSet found = BranchSet.forLog(state.getBlock());
             if (found != null && (set == null || set == found)) {
                 set = found;
                 logs.add(pos.immutable());
@@ -83,11 +92,22 @@ public final class TreeConverter {
                 converter.ownLeaves &= leaf.is(set.leaves.get());
             }
         }
+        converter.hearts.addAll(hearts);
+        logs.addAll(hearts);
         converter.run(logs);
     }
 
     private void run(final Set<BlockPos> all) {
         Set<BlockPos> trunk = findTrunk(all);
+        // a creaking heart sits in the trunk and only works between two logs along its axis: keep all three whole
+        for (BlockPos heart : this.hearts) {
+            trunk.add(heart);
+            for (Direction direction : this.level.getBlockState(heart).getValue(CreakingHeartBlock.AXIS).getDirections()) {
+                if (all.contains(heart.relative(direction))) {
+                    trunk.add(heart.relative(direction));
+                }
+            }
+        }
         if (this.set.style == BranchSet.Style.SHRUB) {
             this.branches.addAll(trunk);
             this.linkShrubStems(trunk);
@@ -164,16 +184,20 @@ public final class TreeConverter {
                 }
             }
         }
-        while (!queue.isEmpty() && seen.size() < 4096) {
+        // a removal can strand a neighbour that was checked and passed earlier (the moss below the moss), so every
+        // removal re-checks its neighbours, seen or not; each block is removed at most once, so this ends
+        Set<BlockPos> removed = new HashSet<>();
+        for (int steps = 0; !queue.isEmpty() && steps < 4096; steps++) {
             BlockPos pos = queue.remove();
             BlockState state = this.level.getBlockState(pos);
             if (state.isAir() || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.canSurvive(this.level, pos)) {
                 continue;
             }
             this.setter.accept(pos, state.getFluidState().createLegacyBlock());
+            removed.add(pos);
             for (Direction direction : DIRECTIONS) {
                 BlockPos next = pos.relative(direction);
-                if (!this.isWood(next) && seen.add(next)) {
+                if (!this.isWood(next) && !removed.contains(next)) {
                     queue.add(next);
                 }
             }
@@ -242,6 +266,9 @@ public final class TreeConverter {
         while (true) {
             while (!queue.isEmpty()) {
                 BlockPos from = queue.remove();
+                if (this.hearts.contains(from)) {
+                    continue; // not wood: limbs grow from the logs around it
+                }
                 for (Direction direction : DIRECTIONS) {
                     BlockPos to = from.relative(direction);
                     if (all.contains(to) && seen.add(to)) {
@@ -273,9 +300,12 @@ public final class TreeConverter {
     }
 
     /** The first unreached log touching the reached wood at an edge (preferred) or a corner, with the block it touches. */
-    private static BlockPos @org.jspecify.annotations.Nullable [] nextCornerStep(final Set<BlockPos> all, final Set<BlockPos> seen) {
+    private BlockPos @org.jspecify.annotations.Nullable [] nextCornerStep(final Set<BlockPos> all, final Set<BlockPos> seen) {
         for (int reach = 2; reach <= 3; reach++) {
             for (BlockPos from : sorted(seen)) {
+                if (this.hearts.contains(from)) {
+                    continue;
+                }
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         for (int dz = -1; dz <= 1; dz++) {
