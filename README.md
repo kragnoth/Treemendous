@@ -26,6 +26,8 @@ forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 | Logs to branches, offshoots, twigs | `worldgen/TreeConverter` |
 | Tree shapes | `worldgen/LimbedTrunkPlacer`, `EllipsoidFoliagePlacer` + `data/.../configured_feature/<wood>.json` |
 | Species choice | `worldgen/ClimateTreesFeature` + `configured_feature/climate_trees.json` |
+| Fruit and nuts | `registry/ModFoods`, icons `tools/art/draw_foods.py` |
+| Catkins and cones | `block/PendantBlock`, textures `tools/art/draw_pendants.py` |
 
 **Climate placement.** One feature is added to every overworld biome. Our trees mix into woodland that is already
 there: each try succeeds in proportion to the leaf cover around the spot, so open plains and deserts stay open and a
@@ -48,6 +50,16 @@ Twigs drop nothing without shears, and keep a block of space from each other. Th
 
 **Creaking hearts.** Pale oak branches are not in `#minecraft:pale_oak_logs`: a heart reads the axis of every block in
 that tag next to it and crashes on a branch. The heart and the logs along its axis always stay whole.
+
+**Fallen trees.** 8% of our trees (not the shrubs hazel, elder and blackthorn) grow as a stump with a log lying
+beside it, like vanilla's fallen trees, with mushrooms on the log and vines on damp or tropical stumps.
+
+**Fruit and nuts.** Hazel, elder, rowan, blackthorn and banyan leaves drop hazelnuts, elderberries, rowan berries,
+sloes and banyan figs (3% a leaf, 8% with Fortune III), in `#c:foods` and its berry and fruit tags.
+
+**What hangs.** Catkins under hazel and alder, cones under hemlock (5% of leaves with two clear blocks below; shears
+keep them). Banyans drop thin aerial roots from their limbs; they stop short of the ground, because a root standing
+on the ground would hold the crown up once the trunk is cut.
 
 **Leaves.** Ours keep their species colour but lean toward the biome's foliage colour (`leafBiomeTint` in the client
 config, default 0.65); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).

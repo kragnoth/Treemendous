@@ -54,6 +54,7 @@ public final class ModRegistries {
     public static void register(final IEventBus bus) {
         ModBlocks.init();
         StyledBlocks.init();
+        ModFoods.init();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

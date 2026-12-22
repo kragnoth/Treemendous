@@ -246,19 +246,21 @@ public final class TourDriver {
     private List<Step> lineup(final BlockPos plains) {
         List<String> ours = WoodSet.ALL.stream().map(w -> Treemendous.MOD_ID + ":" + w.name).toList();
         List<String> vanilla = VANILLA_TREES.stream().map(n -> "minecraft:" + n).toList();
+        List<String> fallen = List.of("alder", "ash", "banyan", "cedar", "ebony", "hemlock", "poplar", "rowan", "willow", "yew").stream()
+            .map(n -> Treemendous.MOD_ID + ":fallen_" + n).toList();
         int x0 = plains.getX();
         int z0 = plains.getZ();
         int spacing = 18;
         int width = Math.max(ours.size(), vanilla.size()) * spacing;
         List<Step> out = new ArrayList<>();
         out.add(teleport(x0 + width / 2.0, PLATFORM_Y + 30, z0 - 30, 0, 30));
-        out.add(this.waitForChunks(x0 - 4, z0 - 4, x0 + width, z0 + 44));
-        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:grass_block", x0 - 4, PLATFORM_Y, z0 - 4, x0 + width, PLATFORM_Y, z0 + 44)));
+        out.add(this.waitForChunks(x0 - 4, z0 - 4, x0 + width, z0 + 66));
+        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:grass_block", x0 - 4, PLATFORM_Y, z0 - 4, x0 + width, PLATFORM_Y, z0 + 66)));
         out.add(waitTicks(10));
         List<int[]> spots = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        for (int row = 0; row < 2; row++) {
-            List<String> trees = row == 0 ? ours : vanilla;
+        for (int row = 0; row < 3; row++) {
+            List<String> trees = row == 0 ? ours : row == 1 ? vanilla : fallen;
             for (int i = 0; i < trees.size(); i++) {
                 int x = x0 + 8 + i * spacing;
                 int z = z0 + 10 + row * 22;

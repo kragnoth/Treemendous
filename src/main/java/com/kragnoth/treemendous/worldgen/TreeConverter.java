@@ -3,6 +3,7 @@ package com.kragnoth.treemendous.worldgen;
 import com.kragnoth.treemendous.Config;
 import com.kragnoth.treemendous.block.TwigsBlock;
 import com.kragnoth.treemendous.registry.BranchSet;
+import com.kragnoth.treemendous.registry.ModBlocks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,6 +32,11 @@ public final class TreeConverter {
     private static final Direction[] DIRECTIONS = Direction.values();
     /** Trunks shorter than this have no meaningful trunk/limb split. */
     private static final int MIN_LOGS = 3;
+    private static final double PENDANT_CHANCE = 0.05;
+    /** Fewer on hemlock: its tiers show every one, and a row of them reads as decorations on a Christmas tree. */
+    private static final double CONE_CHANCE = 0.03;
+    private static final double AERIAL_ROOT_CHANCE = 0.25;
+    private static final int MAX_AERIAL_ROOTS = 6;
 
     private final WorldGenLevel level;
     private final RandomSource random;
@@ -118,12 +124,16 @@ public final class TreeConverter {
         if (this.ownLeaves) {
             this.addOffshoots();
         }
+        if (this.set.name.equals("banyan")) {
+            this.addAerialRoots();
+        }
         for (BlockPos pos : this.branches) {
             this.setter.accept(pos, this.branchState(pos));
         }
         this.clearStranded();
         if (this.ownLeaves) {
             this.addTwigs();
+            this.addPendants();
         }
     }
 
@@ -492,6 +502,65 @@ public final class TreeConverter {
                 double chance = side == Direction.UP ? 0.015 : side == Direction.DOWN ? (hanging ? 0.10 : 0.025) : 0.03;
                 this.twig(pos, side, chance * density, used);
             }
+        }
+    }
+
+    /**
+     * Catkins or cones under the leaves of the species that carry them, sparse like the twigs: an eye-level glimpse,
+     * not a fringe. They need two clear blocks below, so they never rest on the ground or block a path at head height.
+     */
+    private void addPendants() {
+        var pendant = ModBlocks.PENDANTS.get(this.set.name);
+        if (pendant == null) {
+            return;
+        }
+        Set<BlockPos> foliage = new HashSet<>(this.leaves);
+        foliage.addAll(this.branches);
+        for (BlockPos pos : sorted(foliage)) {
+            BlockPos below = pos.below();
+            if (this.level.getBlockState(pos).is(BlockTags.LEAVES) && this.level.isEmptyBlock(below) && this.level.isEmptyBlock(below.below())
+                && this.random.nextDouble() < (this.set.name.equals("hemlock") ? CONE_CHANCE : PENDANT_CHANCE)) {
+                this.setter.accept(below, pendant.get().defaultBlockState());
+            }
+        }
+    }
+
+    /**
+     * Banyan: thin roots hanging from the underside of its limbs, as the tree drops aerial roots. They stop short of the
+     * ground: a root that reached it would hold the whole limb up once the trunk is cut (any branch standing on ground
+     * counts as supported), so felling would leave the crown hanging. Spaced so they do not form curtains.
+     */
+    private void addAerialRoots() {
+        List<BlockPos> roots = new ArrayList<>();
+        for (BlockPos limb : this.shuffled(this.branches)) {
+            if (roots.size() >= MAX_AERIAL_ROOTS) {
+                break;
+            }
+            if (this.random.nextDouble() >= AERIAL_ROOT_CHANCE || roots.stream().anyMatch(r -> r.distManhattan(limb) < 4)) {
+                continue;
+            }
+            // the drop to the ground, through air only
+            int drop = 0;
+            BlockPos at = limb.below();
+            while (drop < 24 && this.level.isEmptyBlock(at) && !this.branches.contains(at)) {
+                at = at.below();
+                drop++;
+            }
+            BlockState ground = this.level.getBlockState(at);
+            if (drop < 4 || !ground.isFaceSturdy(this.level, at, Direction.UP) || ground.is(BlockTags.LOGS)) {
+                continue;
+            }
+            int length = Math.min(drop - 2, 2 + this.random.nextInt(drop - 2));
+            BlockPos parent = limb;
+            for (int i = 1; i <= length; i++) {
+                BlockPos root = limb.below(i);
+                if (!this.attach(parent, root)) {
+                    break;
+                }
+                this.branches.add(root);
+                parent = root;
+            }
+            roots.add(limb);
         }
     }
 

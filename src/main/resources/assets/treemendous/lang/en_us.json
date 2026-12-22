@@ -989,5 +989,13 @@
   "tag.item.treemendous.poplar_trapdoors": "Poplar Trapdoors",
   "tag.item.treemendous.rowan_trapdoors": "Rowan Trapdoors",
   "tag.item.treemendous.willow_trapdoors": "Willow Trapdoors",
-  "tag.item.treemendous.yew_trapdoors": "Yew Trapdoors"
+  "tag.item.treemendous.yew_trapdoors": "Yew Trapdoors",
+  "item.treemendous.hazelnut": "Hazelnut",
+  "item.treemendous.sloes": "Sloes",
+  "item.treemendous.elderberries": "Elderberries",
+  "item.treemendous.rowan_berries": "Rowan Berries",
+  "item.treemendous.banyan_fig": "Banyan Fig",
+  "block.treemendous.hazel_catkins": "Hazel Catkins",
+  "block.treemendous.alder_catkins": "Alder Catkins",
+  "block.treemendous.hemlock_cones": "Hemlock Cones"
 }

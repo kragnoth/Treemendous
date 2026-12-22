@@ -6,7 +6,24 @@
     "species": [
       {
         "feature": {
-          "feature": "treemendous:hemlock",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:hemlock",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_hemlock",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -68,7 +85,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:cedar",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:cedar",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_cedar",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -101,7 +135,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:yew",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:yew",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_yew",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -134,7 +185,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:rowan",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:rowan",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_rowan",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -200,7 +268,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:alder",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:alder",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_alder",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -238,7 +323,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:willow",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:willow",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_willow",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -276,7 +378,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:ash",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:ash",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_ash",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -408,7 +527,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:poplar",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:poplar",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_poplar",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -441,7 +577,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:ebony",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:ebony",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_ebony",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",
@@ -474,7 +627,24 @@
       },
       {
         "feature": {
-          "feature": "treemendous:banyan",
+          "feature": {
+            "type": "minecraft:random_selector",
+            "config": {
+              "default": {
+                "feature": "treemendous:banyan",
+                "placement": []
+              },
+              "features": [
+                {
+                  "chance": 0.08,
+                  "feature": {
+                    "feature": "treemendous:fallen_banyan",
+                    "placement": []
+                  }
+                }
+              ]
+            }
+          },
           "placement": [
             {
               "type": "minecraft:surface_water_depth_filter",

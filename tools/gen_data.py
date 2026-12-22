@@ -28,9 +28,19 @@ for folder in ('recipe', 'advancement/recipes', 'loot_table/blocks'):
             t = swap(text, wood)
             assert not re.search(r'minecraft:[a-z_/]*(?<!dark_)(?<!pale_)oak_', t), (f, re.findall(r'minecraft:[a-z_/]*oak_[a-z_]*', t))
             w(f'{M}/{os.path.relpath(os.path.dirname(f), V)}/{base.replace("oak_", wood + "_")}.json', json.loads(t)); n += 1
-for wood in WOODS:  # oak leaves also drop apples; ours should not
+# oak leaves also drop apples; ours drop their own fruit instead (or nothing), like apples but more often: these are
+# the trees people gather from. Items: registry/ModFoods.java.
+FRUIT = {'hazel': 'hazelnut', 'elder': 'elderberries', 'rowan': 'rowan_berries', 'blackthorn': 'sloes', 'banyan': 'banyan_fig'}
+for wood in WOODS:
     p = f'{M}/loot_table/blocks/{wood}_leaves.json'; o = json.load(open(os.path.join(D, p)))
-    o['pools'] = [q for q in o['pools'] if 'minecraft:apple' not in json.dumps(q)]; w(p, o)
+    apple = [q for q in o['pools'] if 'minecraft:apple' in json.dumps(q)]
+    o['pools'] = [q for q in o['pools'] if q not in apple]
+    if wood in FRUIT:
+        fruit = json.loads(json.dumps(apple[0]).replace('minecraft:apple', f'{M}:{FRUIT[wood]}'))
+        for c in fruit['entries'][0]['conditions']:
+            if c['condition'] == 'minecraft:table_bonus': c['chances'] = [0.03, 0.035, 0.04, 0.05, 0.08]
+        o['pools'].append(fruit)
+    w(p, o)
 
 # ---- branches: always the wood's own log, so no new items pile up. Twigs need shears.
 def pool(item): return {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': item}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
@@ -66,7 +76,17 @@ tag('timber/tags/block/branches.json', *B, *L)   # Profet's Timber: lets whole l
 tag('minecraft/tags/block/leaves.json', *L)
 tag('minecraft/tags/block/mineable/hoe.json', *T)
 tag('minecraft/tags/block/sword_efficient.json', *T)
-tag('minecraft/tags/block/replaceable_by_trees.json', *T)   # like leaves: twigs must not stop saplings or worldgen trees growing
+# pendants (catkins, cones): like twigs, shears to keep them, and nothing stops a tree growing through them
+PEND = [f'{M}:{x}' for x in ('hazel_catkins', 'alder_catkins', 'hemlock_cones')]
+for x in PEND:
+    w(f'{M}/loot_table/blocks/{x.split(":")[1]}.json', json.loads(vine.replace('minecraft:blocks/vine', f'{M}:blocks/{x.split(":")[1]}').replace('"minecraft:vine"', f'"{x}"')))
+tag('minecraft/tags/block/mineable/hoe.json', *PEND)
+tag('minecraft/tags/block/sword_efficient.json', *PEND)
+tag('minecraft/tags/block/replaceable_by_trees.json', *PEND)
+tag('minecraft/tags/block/replaceable_by_trees.json', *T)
+tag('c/tags/item/foods.json', *[f'{M}:{x}' for x in FRUIT.values()])
+tag('c/tags/item/foods/berry.json', f'{M}:elderberries', f'{M}:rowan_berries', f'{M}:sloes')
+tag('c/tags/item/foods/fruit.json', f'{M}:banyan_fig')   # like leaves: twigs must not stop saplings or worldgen trees growing
 for p, v in tags.items(): w(p, {'values': v})
 w(f'{M}/tags/worldgen/biome/no_climate_trees.json', {'values': ['minecraft:mushroom_fields', 'minecraft:meadow', 'minecraft:deep_dark', 'minecraft:pale_garden', '#minecraft:is_ocean', '#minecraft:is_beach',
     '#minecraft:is_badlands']})  # badlands share savanna's climate numbers, but a banyan among badlands oaks is not real
@@ -118,6 +138,28 @@ tree('yew', (6, 1, 0), blob((2, 3), 4, 2, .25), (4, 5), (3, 3), .45, .7, width=2
 # (not the OCEAN_FLOOR heightmap: leaves block it, so under a canopy it would plant the tree on the leaves).
 # snow: may also stand on snow blocks and powder snow, as vanilla's grove spruces do (placed_feature/spruce_on_snow):
 # climb out of powder snow first. A sapling would not survive there, but a grown tree does.
+# ---- fallen trees: a stump and a log lying beside it, like vanilla's fallen_<wood>_tree. Shrubs (hazel, elder,
+# blackthorn) do not fall. Vanilla gives its fallen trees ~1.25% of picks; ours are a small share of the trees, so at
+# that rate nobody would meet one: FALLEN of our picks lie on the ground instead.
+FALLEN = .08
+MUSHROOMS = {'type': 'minecraft:attached_to_logs', 'block_provider': {'type': 'minecraft:weighted_state_provider', 'entries': [
+    {'data': {'Name': 'minecraft:red_mushroom'}, 'weight': 2}, {'data': {'Name': 'minecraft:brown_mushroom'}, 'weight': 1}]},
+    'directions': ['up'], 'probability': 0.1}
+FALLEN_LENGTH = {'alder': (5, 8), 'ash': (6, 9), 'banyan': (5, 8), 'cedar': (7, 11), 'ebony': (6, 9), 'hemlock': (7, 12),
+    'poplar': (8, 12), 'rowan': (4, 6), 'willow': (5, 7), 'yew': (4, 6)}
+VINY = {'alder', 'banyan', 'ebony', 'willow'}   # damp and tropical: the stump grows vines, as vanilla's jungle one does
+for wood, (lo, hi) in FALLEN_LENGTH.items():
+    w(f'{M}/worldgen/configured_feature/fallen_{wood}.json', {'type': 'minecraft:fallen_tree', 'config': {
+        'trunk_provider': {'type': 'minecraft:simple_state_provider', 'state': {'Name': f'{M}:{wood}_log', 'Properties': {'axis': 'y'}}},
+        'log_length': {'type': 'minecraft:uniform', 'min_inclusive': lo, 'max_inclusive': hi},
+        'stump_decorators': [{'type': 'minecraft:trunk_vine'}] if wood in VINY else [], 'log_decorators': [MUSHROOMS]}})
+
+def standing_or_fallen(wood):
+    tree = {'feature': f'{M}:{wood}', 'placement': []}
+    if wood not in FALLEN_LENGTH: return f'{M}:{wood}'
+    return {'type': 'minecraft:random_selector', 'config': {'default': tree,
+        'features': [{'chance': FALLEN, 'feature': {'feature': f'{M}:fallen_{wood}', 'placement': []}}]}}
+
 def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0, snow=False):
     survives = {'type': 'minecraft:would_survive', 'state': {'Name': f'{M}:{wood}_sapling', 'Properties': {'stage': '0'}}}
     if snow: survives = {'type': 'minecraft:any_of', 'predicates': [survives, {'type': 'minecraft:matching_blocks',
@@ -129,7 +171,7 @@ def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0, snow=False):
         if snow: where.append({'type': 'minecraft:environment_scan', 'direction_of_search': 'up', 'max_steps': 8,
             'target_condition': {'type': 'minecraft:not', 'predicate': {'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:powder_snow'}}})
         where.append({'type': 'minecraft:block_predicate_filter', 'predicate': survives})
-    o = {'feature': {'feature': f'{M}:{wood}', 'placement': where}, 'temperature': [float(x) for x in t], 'wetness': [float(x) for x in wet], 'near_water': near, 'weight': weight}
+    o = {'feature': {'feature': standing_or_fallen(wood), 'placement': where}, 'temperature': [float(x) for x in t], 'wetness': [float(x) for x in wet], 'near_water': near, 'weight': weight}
     if alt: o['altitude'] = [float(x) for x in alt]
     return o
 w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_trees', 'config': {'density': 0.6, 'excluded_biomes': f'#{M}:no_climate_trees', 'species': [

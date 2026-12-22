@@ -1,5 +1,8 @@
 package com.kragnoth.treemendous.registry;
 
+import com.kragnoth.treemendous.block.PendantBlock;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.world.level.block.Block;
@@ -14,7 +17,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class ModBlocks {
     public static final WoodSet ALDER = wood("alder", MapColor.TERRACOTTA_ORANGE, MapColor.PODZOL);
     public static final WoodSet ASH = wood("ash", MapColor.SAND, MapColor.STONE);
-    /** Admin/component wood: registered, but never placed by worldgen. */
     public static final WoodSet BANYAN = wood("banyan", MapColor.TERRACOTTA_YELLOW, MapColor.STONE);
     public static final WoodSet BLACKTHORN = shrub("blackthorn", MapColor.TERRACOTTA_PURPLE, MapColor.COLOR_BLACK);
     public static final WoodSet CEDAR = wood("cedar", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_RED);
@@ -37,6 +39,15 @@ public final class ModBlocks {
         vanilla("mangrove", () -> Blocks.MANGROVE_LOG, () -> Blocks.MANGROVE_LEAVES);
         vanilla("cherry", () -> Blocks.CHERRY_LOG, () -> Blocks.CHERRY_LEAVES);
         vanilla("pale_oak", () -> Blocks.PALE_OAK_LOG, () -> Blocks.PALE_OAK_LEAVES);
+    }
+
+    /** What hangs under a species' leaves, by wood name; the tree converter hangs them (worldgen/TreeConverter). */
+    public static final Map<String, DeferredBlock<PendantBlock>> PENDANTS = new LinkedHashMap<>();
+
+    static {
+        PENDANTS.put("hazel", withItem("hazel_catkins", PendantBlock::new, ModBlocks::twigProperties));
+        PENDANTS.put("alder", withItem("alder_catkins", PendantBlock::new, ModBlocks::twigProperties));
+        PENDANTS.put("hemlock", withItem("hemlock_cones", PendantBlock::new, ModBlocks::twigProperties));
     }
 
     private ModBlocks() {}
