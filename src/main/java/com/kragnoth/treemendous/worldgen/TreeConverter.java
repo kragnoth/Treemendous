@@ -1,6 +1,7 @@
 package com.kragnoth.treemendous.worldgen;
 
 import com.kragnoth.treemendous.Config;
+import com.kragnoth.treemendous.block.BranchBlock;
 import com.kragnoth.treemendous.block.TwigsBlock;
 import com.kragnoth.treemendous.registry.BranchSet;
 import com.kragnoth.treemendous.registry.ModBlocks;
@@ -495,7 +496,7 @@ public final class TreeConverter {
         Set<BlockPos> foliage = new HashSet<>(this.leaves);
         foliage.addAll(this.branches);
         for (BlockPos pos : sorted(foliage)) {
-            if (!this.level.getBlockState(pos).is(BlockTags.LEAVES)) {
+            if (!BranchBlock.isFoliage(this.level.getBlockState(pos))) {
                 continue; // bare branches are too thin to hold a twig
             }
             for (Direction side : DIRECTIONS) {
@@ -518,7 +519,7 @@ public final class TreeConverter {
         foliage.addAll(this.branches);
         for (BlockPos pos : sorted(foliage)) {
             BlockPos below = pos.below();
-            if (this.level.getBlockState(pos).is(BlockTags.LEAVES) && this.level.isEmptyBlock(below) && this.level.isEmptyBlock(below.below())
+            if (BranchBlock.isFoliage(this.level.getBlockState(pos)) && this.level.isEmptyBlock(below) && this.level.isEmptyBlock(below.below())
                 && this.random.nextDouble() < (this.set.name.equals("hemlock") ? CONE_CHANCE : PENDANT_CHANCE)) {
                 this.setter.accept(below, pendant.get().defaultBlockState());
             }

@@ -204,6 +204,9 @@ public final class TreeGameTests {
                 stats.twigs++;
             } else if (state.getBlock() instanceof BranchBlock) {
                 if (state.is(BlockTags.LEAVES)) {
+                    problems.add("branch tagged as both leaves and logs: " + at);
+                }
+                if (state.is(BranchBlock.LEAFY_BRANCHES)) {
                     stats.leafyBranches++;
                 } else {
                     stats.branches++;

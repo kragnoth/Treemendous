@@ -36,6 +36,11 @@ public class BranchBlock extends PipeBlock {
     public static final MapCodec<BranchBlock> CODEC = simpleCodec(BranchBlock::new);
     public static final TagKey<Block> BRANCHES = TagKey.create(Registries.BLOCK, Treemendous.id("branches"));
     /**
+     * The leafy variant. Kept out of #minecraft:leaves: the branches are logs, and a block that is both has leaf
+     * distance 0, which crashes worldgen that copies the distance of leaves it replaces (Thaumaturge's magic forest).
+     */
+    public static final TagKey<Block> LEAFY_BRANCHES = TagKey.create(Registries.BLOCK, Treemendous.id("leafy_branches"));
+    /**
      * How many branch blocks the support search may visit. Long diagonal limbs (mangrove, acacia) are bridged into
      * twice as many blocks, so a depth limit broke real limbs; a cap on blocks visited only guards against huge
      * player builds, and when it is hit the branch stays up.
@@ -57,6 +62,11 @@ public class BranchBlock extends PipeBlock {
     /** A full log, as opposed to one of our branches. */
     public static boolean isFullLog(final BlockState state) {
         return state.is(BlockTags.LOGS) && !state.is(BRANCHES);
+    }
+
+    /** Leaves, or a branch with leaves on it: what twigs and pendants grow from. */
+    public static boolean isFoliage(final BlockState state) {
+        return state.is(BlockTags.LEAVES) || state.is(LEAFY_BRANCHES);
     }
 
     private static boolean connects(final BlockState neighbour) {

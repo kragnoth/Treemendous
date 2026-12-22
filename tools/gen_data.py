@@ -73,7 +73,11 @@ tag('minecraft/tags/block/logs_that_burn.json', f'#{M}:branches')   # block tag 
 for x, ns in allw:
     if x != 'pale_oak': tag(f'{ns}/tags/block/{x}_logs.json', f'{M}:{x}_branch', f'{M}:{x}_leafy_branch')
 tag('timber/tags/block/branches.json', *B, *L)   # Profet's Timber: lets whole limbs fall with our trunks
-tag('minecraft/tags/block/leaves.json', *L)
+# not in #minecraft:leaves: a block that is both leaves and logs has leaf distance 0, and worldgen that copies the
+# distance of leaves it replaces (Thaumaturge) crashes on it. So join the tags that include #leaves one by one.
+tag(f'{M}/tags/block/leafy_branches.json', *L)
+for t in ('mineable/hoe', 'sword_efficient', 'replaceable_by_trees', 'replaceable_by_mushrooms'):
+    tag(f'minecraft/tags/block/{t}.json', f'#{M}:leafy_branches')
 tag('minecraft/tags/block/mineable/hoe.json', *T)
 tag('minecraft/tags/block/sword_efficient.json', *T)
 # pendants (catkins, cones): like twigs, shears to keep them, and nothing stops a tree growing through them

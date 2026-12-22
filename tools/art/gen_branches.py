@@ -108,6 +108,6 @@ for wood in MOD+VAN:
     w(D,'%s/loot_table/blocks/%s_twigs.json'%(NS,wood),vine)
 tag=lambda ns,n,v:w(D,'%s/tags/block/%s.json'%(ns,n),{'values':v})
 tag(NS,'branches',branches+leafy)
-tag('minecraft','leaves',leafy); tag('minecraft','prevents_nearby_leaf_decay',['#%s:branches'%NS]); tag('minecraft','mineable/axe',branches); tag('minecraft','mineable/hoe',leafy+twigs)
+tag(NS,'leafy_branches',leafy); tag('minecraft','prevents_nearby_leaf_decay',['#%s:branches'%NS]); tag('minecraft','mineable/axe',branches); tag('minecraft','mineable/hoe',leafy+twigs)
 lp=os.path.join(A,'lang/en_us.json'); L=json.load(open(lp)); L.update(lang); json.dump(L,open(lp,'w'),indent=2)
 print(len(lang),'blocks')

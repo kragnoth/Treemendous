@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -47,7 +46,7 @@ public class TwigsBlock extends Block {
     @Override
     protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
         BlockState support = level.getBlockState(pos.relative(state.getValue(FACING).getOpposite()));
-        return BranchBlock.isFullLog(support) || support.is(BlockTags.LEAVES);
+        return BranchBlock.isFullLog(support) || BranchBlock.isFoliage(support);
     }
 
     @Override

@@ -44,7 +44,8 @@ never every branch they touch, so limbs side by side stay separate. Leaves that 
 are never turned into branches, and decorations left without a full face on a thinned limb are removed.
 
 **Drops and felling.** Branches and leafy branches drop the wood's normal log. They are in the block tag
-`#minecraft:logs`, not the item tag, so tree fellers see them and recipes do not. Losing the trunk drops the limbs.
+`#minecraft:logs`, not the item tag, so tree fellers see them and recipes do not. Leafy branches are deliberately not in
+`#minecraft:leaves` (use `#treemendous:leafy_branches`): a block in both tags crashes Thaumaturge's worldgen. Losing the trunk drops the limbs.
 Twigs drop nothing without shears, and keep a block of space from each other. They are in
 `#minecraft:replaceable_by_trees`, like leaves: otherwise a twig in the way stops any tree growing there.
 
