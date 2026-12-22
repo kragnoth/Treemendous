@@ -37,6 +37,9 @@ Banyan and ebony grow from jungle to savanna; hemlock, rowan and alder reach the
 (planted on the bed); every other species needs dry ground. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 
+**Other mods' trees.** Not supported yet: the hook runs on them, but only our woods and vanilla's have branches, so trees
+of any other wood are left as they are. Automatic support is planned in `docs/PLAN.md`.
+
 **Conversion.** Columns rising from the lowest log layer, and 2x2 sections that continue as 2x2 above or below, are
 trunk (two limbs lying side by side are not). Other logs become branches; logs that touch the tree only at an edge or
 corner are bridged, and nothing a face path reaches is. If a step cannot be bridged the log is left alone. Branches join only the way they grew,

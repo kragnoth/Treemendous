@@ -28,3 +28,43 @@ Later: gap-filling and designs for supported modded woods.
 - **Shelves:** `BlockEntityTypeAddBlocksEvent` is enough to reuse the vanilla block entity.
 - **Burning:** fuel is per item (data map) and flammability is per block; ladders and mosaic need both.
 - **Crafting table, if it is ever wanted:** `CraftingMenu.stillValid` only accepts the vanilla block, so it needs a menu subclass.
+
+# Procedural mod support plan
+
+**Goal (Kragnoth's requirement):** trees from any installed mod get thin branches, leafy branches and twigs, found and
+built automatically. Not a hand-made set per mod. State: not started.
+
+**Why it does not work today.** `TreeFeatureMixin` already runs on every mod's `TreeFeature` trees, but
+`BranchSet.forLog` only knows our 13 woods and vanilla's 9, so `TreeConverter.convert` returns without a word.
+
+| Step | Work | State |
+|---|---|---|
+| 1 | Log once per block when a tree is skipped because its log has no branch set | Next |
+| 2 | Find log and leaf pairs from other mods at startup and register a `BranchSet` for each | |
+| 3 | Generate models, twig art, names, tags and loot for those sets at load | |
+| 4 | Converter fixes for unusual trunks (silverwood, below) | |
+| 5 | Game tests for the odd trunk shapes, then a look in game with Thaumaturge in a new world | |
+
+Design
+- **Finding pairs:** blocks are registered before tags load, so tags cannot be used. Match by block type and name, with a
+  small override list for odd cases. To check first: that we can register after every other mod's blocks exist.
+- **Same on both sides:** client and server must register the same sets, so detection may only depend on the installed mods.
+- **Art:** build it at load from the other mod's own textures, as `client/WoodStyleSprites` does for doors. Never copy
+  another mod's textures or code into this repo; Thaumaturge is All Rights Reserved.
+- **Behaviour to carry over:** log light level (silverwood glows at 5), leaf tint (greatwood is biome tinted, silverwood is
+  not), and drops of that mod's own log.
+- **Config:** a switch like `convertVanillaTrees` for other mods' trees.
+
+First test case: Thaumaturge 1.1.0 for 26.1.2 (read from source, github.com/Leclowndu93150/Thaumaturge)
+- **Names** put the part first: `log_greatwood`, `leaves_greatwood`, `log_silverwood`, `leaves_silverwood`. Matching only
+  `<wood>_log` would miss them.
+- **Greatwood:** 2x2 trunk with long limbs; should convert cleanly once it has a set.
+- **Silverwood node logs:** `silverwood_node_log` in the trunk holds an aura node. Count it as trunk and never replace it;
+  today it would read as a gap, and the centre logs above it would be thinned.
+- **Silverwood roots:** on uneven ground, root logs sit one block below the base. `findTrunk` starts from the lowest logs,
+  so it would take the roots for the trunk and thin most of the real one.
+- **Magical forest oaks** are vanilla oak and already convert.
+- **Cave bushes** are not a `TreeFeature`, so the hook never sees them. Leave them.
+
+Testing note: only newly generated trees convert. Use a new world or fresh terrain; chunks from before the mod was
+installed never change.
