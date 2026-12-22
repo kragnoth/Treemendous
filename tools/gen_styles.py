@@ -55,6 +55,8 @@ for kind in KINDS:
     merge(f'{D}/c/tags/item/hidden_from_recipe_viewers.json', names + [f'{M}:{x}_{kind}' for x in OURS])
 planks = {x: f'{ns}:block/{x}_planks' for x, ns in woods}
 for atlas, folder, parts in (('blocks', 'block', ('door_top', 'door_bottom', 'trapdoor')), ('items', 'item', ('door',))):
-    w(f'{R}/assets/minecraft/atlases/{atlas}.json', {'sources': [{'type': f'{M}:wood_styles', 'designs': [{'planks': planks[d], 'textures': [f'minecraft:{folder}/{d}_{p}' for p in parts]} for d in DESIGNS], 'woods': planks}]})
+    w(f'{R}/assets/minecraft/atlases/{atlas}.json', {'sources': [{'type': f'{M}:wood_styles', 'designs': [{'planks': planks[d], 'textures': [f'minecraft:{folder}/{d}_{p}' for p in parts]} for d in DESIGNS], 'woods': planks}]
+        # twigs of other mods' woods, drawn at load by client/ModdedTwigSprites
+        + ([{'type': f'{M}:modded_twigs'}] if atlas == 'blocks' else [])})
 with open(f'{A}/lang/en_us.json', 'w') as f: json.dump(lang, f, indent=2, ensure_ascii=False); f.write('\n')
 print({k: len(v) for k, v in made.items()}, 'styled blocks')

@@ -1,6 +1,7 @@
 package com.kragnoth.treemendous.registry;
 
 import com.kragnoth.treemendous.Treemendous;
+import com.kragnoth.treemendous.compat.trees.ModdedTrees;
 import com.kragnoth.treemendous.worldgen.ClimateTreesFeature;
 import com.kragnoth.treemendous.worldgen.EllipsoidFoliagePlacer;
 import com.kragnoth.treemendous.worldgen.LimbedTrunkPlacer;
@@ -44,6 +45,8 @@ public final class ModRegistries {
                         output.accept(item.get());
                     }
                 });
+                // other mods' branches: found by searching, so a big modpack does not bury this tab
+                ModdedTrees.items().forEach(item -> output.accept(item, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY));
                 StyledBlocks.GROUPS.forEach(group -> output.accept(group.base.get(), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY));
             })
             .build());
@@ -62,5 +65,6 @@ public final class ModRegistries {
         FEATURES.register(bus);
         TRUNKS.register(bus);
         FOLIAGE.register(bus);
+        ModdedTrees.init(bus);
     }
 }

@@ -65,12 +65,12 @@ public final class ModBlocks {
 
     private static WoodSet wood(final String name, final MapColor planks, final MapColor bark, final BranchSet.Style style) {
         WoodSet set = new WoodSet(name, planks, bark);
-        new BranchSet(name, false, style, set.log, set.leaves);
+        new BranchSet(name, BranchSet.Origin.OURS, style, set.log, set.leaves);
         return set;
     }
 
     private static void vanilla(final String name, final Supplier<Block> log, final Supplier<Block> leaves) {
-        new BranchSet(name, true, BranchSet.Style.TREE, log, leaves);
+        new BranchSet(name, BranchSet.Origin.VANILLA, BranchSet.Style.TREE, log, leaves);
     }
 
     static <B extends Block> DeferredBlock<B> withItem(final String id, final Function<BlockBehaviour.Properties, B> factory,
@@ -81,26 +81,46 @@ public final class ModBlocks {
     }
 
     static BlockBehaviour.Properties branchProperties() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
-            .strength(1.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava();
+        return branchProperties(true);
+    }
+
+    public static BlockBehaviour.Properties branchProperties(final boolean burns) {
+        return burning(burns, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
+            .strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+    }
+
+    private static BlockBehaviour.Properties burning(final boolean burns, final BlockBehaviour.Properties properties) {
+        return burns ? properties.ignitedByLava() : properties;
     }
 
     static BlockBehaviour.Properties leafLike(final SoundType sound) {
+        return unburntLeafLike(sound).ignitedByLava();
+    }
+
+    private static BlockBehaviour.Properties unburntLeafLike(final SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).sound(sound).noOcclusion()
             .isValidSpawn((state, level, pos, type) -> false)
             .isSuffocating((state, level, pos) -> false)
             .isViewBlocking((state, level, pos) -> false)
             .isRedstoneConductor((state, level, pos) -> false)
-            .ignitedByLava().pushReaction(PushReaction.DESTROY);
+            .pushReaction(PushReaction.DESTROY);
     }
 
     /** Like leaves, but it never decays by itself, so no random ticks. */
     static BlockBehaviour.Properties leafyBranchProperties() {
-        return leafLike(SoundType.GRASS).strength(0.6F);
+        return leafyBranchProperties(true);
+    }
+
+    public static BlockBehaviour.Properties leafyBranchProperties(final boolean burns) {
+        return burning(burns, unburntLeafLike(SoundType.GRASS).strength(0.6F));
     }
 
     static BlockBehaviour.Properties twigProperties() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak()
-            .sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY);
+        return twigProperties(true);
+    }
+
+    public static BlockBehaviour.Properties twigProperties(final boolean burns) {
+        return burning(burns, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak()
+            .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
     }
 }

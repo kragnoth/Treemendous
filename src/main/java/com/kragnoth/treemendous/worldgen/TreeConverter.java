@@ -5,6 +5,7 @@ import com.kragnoth.treemendous.block.BranchBlock;
 import com.kragnoth.treemendous.block.TwigsBlock;
 import com.kragnoth.treemendous.registry.BranchSet;
 import com.kragnoth.treemendous.registry.ModBlocks;
+import com.mojang.logging.LogUtils;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -14,15 +15,20 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
 /**
  * Rewrites a finished tree: logs outside the trunk become thin branches (leafy inside the canopy), a few leafy
@@ -30,9 +36,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * tree's own decorators, for every TreeFeature tree whose log has a BranchSet, worldgen and saplings alike.
  */
 public final class TreeConverter {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Set<Block> UNKNOWN = ConcurrentHashMap.newKeySet();
     private static final Direction[] DIRECTIONS = Direction.values();
     /** Trunks shorter than this have no meaningful trunk/limb split. */
     private static final int MIN_LOGS = 3;
+    /** How far below the trunk's base roots may reach. */
+    private static final int MAX_ROOT_DEPTH = 2;
     private static final double PENDANT_CHANCE = 0.05;
     /** Fewer on hemlock: its tiers show every one, and a row of them reads as decorations on a Christmas tree. */
     private static final double CONE_CHANCE = 0.03;
@@ -42,15 +52,22 @@ public final class TreeConverter {
     private final WorldGenLevel level;
     private final RandomSource random;
     private final BiConsumer<BlockPos, BlockState> setter;
+    /** For the log most of the tree is made of. */
     private final BranchSet set;
+    /** The log each part of the tree is made of; a tree can mix several. */
+    private final Map<BlockPos, Block> woods = new HashMap<>();
     /** Full logs that stay. */
     private final Set<BlockPos> logs = new HashSet<>();
+    /** Logs we have no branch for (aura nodes, stripped or carved logs): part of the tree, never replaced. */
+    private final Set<BlockPos> special = new HashSet<>();
     private final Set<BlockPos> leaves = new HashSet<>();
     /**
-     * False when the crown is not this wood's own leaves, e.g. azalea on oak logs or a mod's maple. Then only bare
-     * branches are used and the crown is left alone, because our leafy blocks would show the wrong foliage.
+     * The set to use where a leaf is. Leaves that are missing here have no leafy branch on this log, e.g. azalea on oak
+     * logs. That part of the crown is left alone and its branches stay bare, because ours would show the wrong foliage.
      */
-    private boolean ownLeaves = true;
+    private final Map<BlockPos, BranchSet> foliage = new HashMap<>();
+    /** Which leaves each leafy branch carries. */
+    private final Map<BlockPos, BranchSet> leafyAt = new HashMap<>();
     /** New branch positions. */
     private final Set<BlockPos> branches = new HashSet<>();
     /** Creaking hearts the decorators put in the trunk. */
@@ -72,40 +89,91 @@ public final class TreeConverter {
 
     public static void convert(final WorldGenLevel level, final RandomSource random, final Collection<BlockPos> trunkPositions,
         final Collection<BlockPos> foliage, final BiConsumer<BlockPos, BlockState> setter) {
-        // trunkPositions also holds the dirt placed under the trunk, so look at what is really there
-        BranchSet set = null;
-        Set<BlockPos> logs = new HashSet<>();
+        // go by the block that is really there: trunkPositions also holds the dirt placed under the trunk, and some
+        // mods hand over logs and leaves in the wrong set
+        Map<BlockPos, Block> woods = new HashMap<>();
+        Map<BranchBlock, Integer> counts = new HashMap<>();
+        Map<BranchBlock, BranchSet> sets = new HashMap<>();
         Set<BlockPos> hearts = new HashSet<>();
-        for (BlockPos pos : trunkPositions) {
-            BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof CreakingHeartBlock) {
-                hearts.add(pos.immutable());
-                continue;
-            }
-            BranchSet found = BranchSet.forLog(state.getBlock());
-            if (found != null && (set == null || set == found)) {
-                set = found;
-                logs.add(pos.immutable());
+        Set<BlockPos> special = new HashSet<>();
+        Map<BlockPos, Block> leaves = new HashMap<>();
+        for (Collection<BlockPos> positions : List.of(trunkPositions, foliage)) {
+            for (BlockPos at : positions) {
+                BlockPos pos = at.immutable();
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof CreakingHeartBlock) {
+                    hearts.add(pos);
+                } else if (state.getBlock() instanceof BranchBlock) {
+                    return; // done already
+                } else if (state.is(BlockTags.LEAVES)) {
+                    leaves.put(pos, state.getBlock());
+                } else if (state.is(BlockTags.LOGS)) {
+                    BranchSet found = BranchSet.forLog(state.getBlock());
+                    if (found == null) {
+                        special.add(pos);
+                    } else if (woods.put(pos, state.getBlock()) == null) {
+                        counts.merge(found.branch.get(), 1, Integer::sum);
+                        sets.putIfAbsent(found.branch.get(), found);
+                    }
+                }
             }
         }
-        if (set == null || logs.size() < MIN_LOGS || !(set.vanilla ? Config.CONVERT_VANILLA : Config.CONVERT_OWN).get()) {
+        if (counts.isEmpty()) {
+            if (!special.isEmpty()) {
+                reportUnknown(level.getBlockState(special.iterator().next()).getBlock());
+            }
+            return;
+        }
+        BranchBlock most = null;
+        for (Map.Entry<BranchBlock, Integer> entry : counts.entrySet()) {
+            if (most == null || entry.getValue() > counts.get(most)
+                || entry.getValue().equals(counts.get(most)) && entry.getKey().getDescriptionId().compareTo(most.getDescriptionId()) < 0) {
+                most = entry.getKey();
+            }
+        }
+        BranchSet set = sets.get(most);
+        boolean wanted = (switch (set.origin) {
+            case OURS -> Config.CONVERT_OWN;
+            case VANILLA -> Config.CONVERT_VANILLA;
+            case MODDED -> Config.CONVERT_MODDED;
+        }).get();
+        if (!wanted || woods.size() < MIN_LOGS) {
             return;
         }
         TreeConverter converter = new TreeConverter(level, random, setter, set);
-        for (BlockPos pos : foliage) {
-            BlockState leaf = level.getBlockState(pos);
-            if (leaf.is(BlockTags.LEAVES)) {
-                converter.leaves.add(pos.immutable());
-                converter.ownLeaves &= leaf.is(set.leaves.get());
+        converter.woods.putAll(woods);
+        converter.special.addAll(special);
+        converter.leaves.addAll(leaves.keySet());
+        Block mainLog = set.log.get();
+        leaves.forEach((pos, leaf) -> {
+            BranchSet leafy = BranchSet.forPair(mainLog, leaf);
+            if (leafy != null) {
+                converter.foliage.put(pos, leafy);
             }
-        }
+        });
         converter.hearts.addAll(hearts);
+        Set<BlockPos> logs = new HashSet<>(woods.keySet());
+        logs.addAll(special);
         logs.addAll(hearts);
         converter.run(logs);
     }
 
+    /** Says once per block why trees of it have no branches. */
+    private static void reportUnknown(final Block log) {
+        if (UNKNOWN.add(log)) {
+            LOGGER.info("No branches for {}: trees made of it stay as they are", BuiltInRegistries.BLOCK.getKey(log));
+        }
+    }
+
+    private boolean isOurs(final String wood) {
+        return this.set.origin == BranchSet.Origin.OURS && this.set.name.equals(wood);
+    }
+
     private void run(final Set<BlockPos> all) {
         Set<BlockPos> trunk = findTrunk(all);
+        if (this.set.origin == BranchSet.Origin.MODDED) {
+            followLeader(all, trunk);
+        }
         // a creaking heart sits in the trunk and only works between two logs along its axis: keep all three whole
         for (BlockPos heart : this.hearts) {
             trunk.add(heart);
@@ -122,20 +190,46 @@ public final class TreeConverter {
             this.logs.addAll(trunk);
         }
         this.thinLimbs(all, trunk);
-        if (this.ownLeaves) {
-            this.addOffshoots();
-        }
-        if (this.set.name.equals("banyan")) {
+        this.addOffshoots();
+        if (this.isOurs("banyan")) {
             this.addAerialRoots();
         }
         for (BlockPos pos : this.branches) {
             this.setter.accept(pos, this.branchState(pos));
         }
         this.clearStranded();
-        if (this.ownLeaves) {
+        if (!this.foliage.isEmpty()) {
             this.addTwigs();
             this.addPendants();
         }
+    }
+
+    /**
+     * The layer the trunk stands on. Usually the lowest logs, but roots can reach a block or two further down on uneven
+     * ground (Thaumaturge's silverwood), and then the trunk is where the tall columns start.
+     */
+    private static int trunkBase(final Set<BlockPos> all) {
+        int bottom = Integer.MAX_VALUE;
+        for (BlockPos pos : all) {
+            bottom = Math.min(bottom, pos.getY());
+        }
+        int[] tallest = new int[MAX_ROOT_DEPTH + 1];
+        for (BlockPos pos : all) {
+            int layer = pos.getY() - bottom;
+            if (layer <= MAX_ROOT_DEPTH && !all.contains(pos.below())) {
+                int height = 0;
+                for (BlockPos at = pos; all.contains(at); at = at.above()) {
+                    height++;
+                }
+                tallest[layer] = Math.max(tallest[layer], height);
+            }
+        }
+        for (int layer = 1; layer <= MAX_ROOT_DEPTH; layer++) {
+            if (tallest[layer] >= MIN_LOGS && tallest[layer] > 2 * tallest[0]) {
+                return bottom + layer;
+            }
+        }
+        return bottom;
     }
 
     /**
@@ -144,14 +238,11 @@ public final class TreeConverter {
      * limbs that happen to lie side by side: a flat 2x2 in the canopy is not a trunk.
      */
     private static Set<BlockPos> findTrunk(final Set<BlockPos> all) {
-        int bottom = Integer.MAX_VALUE;
-        for (BlockPos pos : all) {
-            bottom = Math.min(bottom, pos.getY());
-        }
+        int bottom = trunkBase(all);
         Set<BlockPos> trunk = new HashSet<>();
         Set<BlockPos> squares = new HashSet<>(); // north-west corners of 2x2 sections
         for (BlockPos pos : all) {
-            if (pos.getY() == bottom) {
+            if (pos.getY() <= bottom && !all.contains(pos.below())) {
                 for (BlockPos at = pos; all.contains(at); at = at.above()) {
                     trunk.add(at);
                 }
@@ -166,6 +257,37 @@ public final class TreeConverter {
             }
         }
         return trunk;
+    }
+
+    /**
+     * Keeps a curved trunk whole, e.g. a palm: while the top of a single column goes on in one slanting log at a time,
+     * that is still the trunk. It ends at the first fork.
+     */
+    private static void followLeader(final Set<BlockPos> all, final Set<BlockPos> trunk) {
+        BlockPos tip = null;
+        for (BlockPos pos : trunk) {
+            if (!trunk.contains(pos.above())) {
+                if (tip != null) {
+                    return; // several columns
+                }
+                tip = pos;
+            }
+        }
+        while (tip != null) {
+            BlockPos next = null;
+            for (BlockPos near : BlockPos.betweenClosed(tip.offset(-1, 0, -1), tip.offset(1, 1, 1))) {
+                if (all.contains(near) && !trunk.contains(near)) {
+                    if (next != null || near.getY() == tip.getY()) {
+                        return;
+                    }
+                    next = near.immutable();
+                }
+            }
+            if (next != null) {
+                trunk.add(next);
+            }
+            tip = next;
+        }
     }
 
     /** True if a 2x2 section with its corner within one block of {@code corner}, on that layer, shares a column. */
@@ -283,8 +405,13 @@ public final class TreeConverter {
                 for (Direction direction : DIRECTIONS) {
                     BlockPos to = from.relative(direction);
                     if (all.contains(to) && seen.add(to)) {
-                        this.branches.add(to);
-                        this.attach(from, to);
+                        if (this.special.contains(to)) {
+                            this.logs.add(to);
+                            this.links.computeIfAbsent(from, p -> EnumSet.noneOf(Direction.class)).add(direction);
+                        } else {
+                            this.branches.add(to);
+                            this.attach(from, to);
+                        }
                         queue.add(to);
                     }
                 }
@@ -296,7 +423,7 @@ public final class TreeConverter {
             BlockPos from = step[0];
             BlockPos to = step[1];
             seen.add(to);
-            if (this.bridge(from, to.getX() - from.getX(), to.getY() - from.getY(), to.getZ() - from.getZ())) {
+            if (!this.special.contains(to) && this.bridge(from, to.getX() - from.getX(), to.getY() - from.getY(), to.getZ() - from.getZ())) {
                 this.branches.add(to);
             } else {
                 this.logs.add(to);
@@ -311,7 +438,7 @@ public final class TreeConverter {
     }
 
     /** The first unreached log touching the reached wood at an edge (preferred) or a corner, with the block it touches. */
-    private BlockPos @org.jspecify.annotations.Nullable [] nextCornerStep(final Set<BlockPos> all, final Set<BlockPos> seen) {
+    private BlockPos @Nullable [] nextCornerStep(final Set<BlockPos> all, final Set<BlockPos> seen) {
         for (int reach = 2; reach <= 3; reach++) {
             for (BlockPos from : sorted(seen)) {
                 if (this.hearts.contains(from)) {
@@ -374,7 +501,7 @@ public final class TreeConverter {
 
     private boolean canTake(final BlockPos pos) {
         if (this.leaves.contains(pos)) {
-            return this.ownLeaves && !this.holdsSomething(pos);
+            return this.foliage.containsKey(pos) && !this.holdsSomething(pos);
         }
         return this.isWood(pos) || this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir();
     }
@@ -385,8 +512,8 @@ public final class TreeConverter {
 
     /** Short leafy side shoots that touch exactly one piece of wood, so they never build lattices. */
     private void addOffshoots() {
-        int wanted = (int) Math.round(this.leaves.size() * Config.OFFSHOOTS.get());
-        List<BlockPos> candidates = shuffled(this.leaves);
+        int wanted = (int) Math.round(this.foliage.size() * Config.OFFSHOOTS.get());
+        List<BlockPos> candidates = shuffled(this.foliage.keySet());
         for (BlockPos start : candidates) {
             if (wanted <= 0) {
                 return;
@@ -402,7 +529,7 @@ public final class TreeConverter {
             out = out.getOpposite();
             BlockPos pos = start;
             for (int length = 1 + this.random.nextInt(3); length > 0; length--) {
-                if (!this.leaves.contains(pos) || this.isWood(pos) || this.onlyWoodNeighbour(pos) == null || this.holdsSomething(pos)) {
+                if (!this.foliage.containsKey(pos) || this.isWood(pos) || this.onlyWoodNeighbour(pos) == null || this.holdsSomething(pos)) {
                     break;
                 }
                 this.branches.add(pos);
@@ -446,7 +573,7 @@ public final class TreeConverter {
         return false;
     }
 
-    private @org.jspecify.annotations.Nullable Direction onlyWoodNeighbour(final BlockPos pos) {
+    private @Nullable Direction onlyWoodNeighbour(final BlockPos pos) {
         Direction found = null;
         for (Direction direction : DIRECTIONS) {
             if (this.isWood(pos.relative(direction))) {
@@ -459,15 +586,31 @@ public final class TreeConverter {
         return found;
     }
 
+    /** The wood at this spot, or the tree's main one where there was no log. */
+    private BranchSet setAt(final BlockPos pos) {
+        Block log = this.woods.get(pos);
+        BranchSet at = log == null ? null : BranchSet.forLog(log);
+        return at == null ? this.set : at;
+    }
+
     private BlockState branchState(final BlockPos pos) {
-        int leafy = 0;
+        // leafy inside the canopy, with the leaves it replaces or else those next to it
+        BranchSet leafy = this.foliage.get(pos);
+        int beside = 0;
         for (Direction direction : DIRECTIONS) {
-            if (this.leaves.contains(pos.relative(direction))) {
-                leafy++;
+            BranchSet near = this.foliage.get(pos.relative(direction));
+            if (near != null) {
+                beside++;
+                leafy = leafy == null ? near : leafy;
             }
         }
-        boolean inCanopy = this.ownLeaves && (this.leaves.contains(pos) || leafy >= 2);
-        BlockState state = (inCanopy ? this.set.leafyBranch : this.set.branch).get().defaultBlockState();
+        if (!this.foliage.containsKey(pos) && beside < 2) {
+            leafy = null;
+        }
+        if (leafy != null) {
+            this.leafyAt.put(pos, leafy);
+        }
+        BlockState state = (leafy != null ? leafy.leafyBranch : this.setAt(pos).branch).get().defaultBlockState();
         Set<Direction> joined = this.links.getOrDefault(pos, Set.of());
         for (Direction direction : DIRECTIONS) {
             state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction), joined.contains(direction));
@@ -484,24 +627,34 @@ public final class TreeConverter {
         for (BlockPos pos : this.logs) {
             bottom = Math.min(bottom, pos.getY());
         }
-        boolean hanging = this.set.name.equals("willow") || this.set.name.equals("mangrove");
+        // on the trunk, twigs carry the leaves most of the crown has
+        BranchSet crown = this.set;
+        Map<BranchSet, Integer> kinds = new HashMap<>();
+        for (BlockPos pos : sorted(this.foliage.keySet())) {
+            BranchSet kind = this.foliage.get(pos);
+            if (kinds.merge(kind, 1, Integer::sum) > kinds.getOrDefault(crown, 0)) {
+                crown = kind;
+            }
+        }
+        boolean hanging = this.set.name.endsWith("willow") || this.set.name.equals("mangrove");
         Set<BlockPos> used = new HashSet<>();
         for (BlockPos pos : sorted(this.logs)) {
             if (pos.getY() >= bottom + 2) { // keep the first two blocks clear for the player
                 for (Direction side : Direction.Plane.HORIZONTAL) {
-                    this.twig(pos, side, 0.025 * density, used);
+                    this.twig(pos, side, 0.025 * density, crown, used);
                 }
             }
         }
         Set<BlockPos> foliage = new HashSet<>(this.leaves);
         foliage.addAll(this.branches);
         for (BlockPos pos : sorted(foliage)) {
-            if (!BranchBlock.isFoliage(this.level.getBlockState(pos))) {
-                continue; // bare branches are too thin to hold a twig
+            BranchSet leafy = this.foliageSet(pos);
+            if (leafy == null) {
+                continue; // bare branches are too thin to hold a twig, and leaves without a set have none
             }
             for (Direction side : DIRECTIONS) {
                 double chance = side == Direction.UP ? 0.015 : side == Direction.DOWN ? (hanging ? 0.10 : 0.025) : 0.03;
-                this.twig(pos, side, chance * density, used);
+                this.twig(pos, side, chance * density, leafy, used);
             }
         }
     }
@@ -511,7 +664,7 @@ public final class TreeConverter {
      * not a fringe. They need two clear blocks below, so they never rest on the ground or block a path at head height.
      */
     private void addPendants() {
-        var pendant = ModBlocks.PENDANTS.get(this.set.name);
+        var pendant = this.set.origin == BranchSet.Origin.OURS ? ModBlocks.PENDANTS.get(this.set.name) : null;
         if (pendant == null) {
             return;
         }
@@ -565,11 +718,20 @@ public final class TreeConverter {
         }
     }
 
-    private void twig(final BlockPos on, final Direction side, final double chance, final Set<BlockPos> used) {
+    /** The set of the leaves or leafy branch now at this spot, or null if it is neither or not one of ours. */
+    private @Nullable BranchSet foliageSet(final BlockPos pos) {
+        BlockState state = this.level.getBlockState(pos);
+        if (!BranchBlock.isFoliage(state)) {
+            return null;
+        }
+        return state.getBlock() instanceof BranchBlock ? this.leafyAt.get(pos) : this.foliage.get(pos);
+    }
+
+    private void twig(final BlockPos on, final Direction side, final double chance, final BranchSet wood, final Set<BlockPos> used) {
         BlockPos pos = on.relative(side);
         if (this.random.nextDouble() < chance && this.level.ensureCanWrite(pos) && this.level.getBlockState(pos).isAir()
             && !touchesTwig(pos, used) && used.add(pos)) {
-            this.setter.accept(pos, this.set.twigs.get().defaultBlockState().setValue(TwigsBlock.FACING, side));
+            this.setter.accept(pos, wood.twigs.get().defaultBlockState().setValue(TwigsBlock.FACING, side));
         }
     }
 

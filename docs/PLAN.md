@@ -11,7 +11,7 @@ Rules for every step
 | 2 | Slatted fences and gates, ladders, mosaic planks with slabs and stairs | Next |
 | 3 | Shelves: 12 designs x 25 woods | |
 | Done | Hanging signs: one normal set per wood of ours, no extra designs | In the first pass |
-| Undecided | Crafting tables | Probably skip, same reason as lecterns |
+| Skipped | Crafting tables | Same reason as lecterns |
 
 Skipped on purpose
 - Chests, trapped chests, barrels, composters: no competing with Sophisticated Storage and similar.
@@ -27,27 +27,34 @@ Later: gap-filling and designs for supported modded woods.
 - **Mosaic slabs and stairs:** keep them out of `wooden_slabs` and `wooden_stairs`, as vanilla does.
 - **Shelves:** `BlockEntityTypeAddBlocksEvent` is enough to reuse the vanilla block entity.
 - **Burning:** fuel is per item (data map) and flammability is per block; ladders and mosaic need both.
-- **Crafting table, if it is ever wanted:** `CraftingMenu.stillValid` only accepts the vanilla block, so it needs a menu subclass.
 
 # Procedural mod support plan
 
-**Goal (Kragnoth's requirement):** trees from any installed mod get thin branches, leafy branches and twigs, found and
-built automatically. Not a hand-made set per mod. State: not started.
+**State: built, waiting for a look in game.** How it works is in the README.
 
-**Why it does not work today.** `TreeFeatureMixin` already runs on every mod's `TreeFeature` trees, but
-`BranchSet.forLog` only knows our 13 woods and vanilla's 9, so `TreeConverter.convert` returns without a word.
+**Goal (Kragnoth's requirement):** trees from any installed mod get thin branches, leafy branches and twigs, found and
+built automatically. Not a hand-made set per mod.
 
 | Step | Work | State |
 |---|---|---|
-| 1 | Log once per block when a tree is skipped because its log has no branch set | Next |
-| 2 | Find log and leaf pairs from other mods at startup and register a `BranchSet` for each | |
-| 3 | Generate models, twig art, names, tags and loot for those sets at load | |
-| 4 | Converter fixes for unusual trunks (silverwood, below) | |
-| 5 | Game tests for the odd trunk shapes, then a look in game with Thaumaturge in a new world | |
+| 1 | Log once per block when a tree is skipped because its log has no branch set | Done |
+| 2 | Find log and leaf pairs from other mods at startup and register blocks for each | Done |
+| 3 | Generate models, twig art, names, tags and loot for them at load | Done; file references checked, not yet seen in a client |
+| 4 | Converter fixes for unusual trunks | Done: roots below the trunk, special logs, bark trunks, curved trunks, mixed crowns |
+| 5 | Trees that are not a `TreeFeature` | Done for all mods at once by recording what a feature places |
+| 6 | Tests on a headless server with Biomes O' Plenty and Thaumaturge | Done, including generated worlds |
+| 7 | A look in game: art, tints, item icons, creative search, JEI | Next, Kragnoth |
+
+Later
+- Try the real Abnormals mods once they have a 26.1.2 version.
+- Oh The Trees You'll Grow, Twilight Forest and Regions Unexplored should work through the same hook; none was run.
+- Regions Unexplored already puts its own small branches on trees, so its trees may look crowded with ours.
+- Dynamic Trees cancels vanilla-type tree features, ours included. Listing our placed features in its tag
+  `dynamictrees:feature_canceller_exclusions` should fix that (from its source, untested).
 
 Design
 - **Finding pairs:** blocks are registered before tags load, so tags cannot be used. Match by block type and name, with a
-  small override list for odd cases. To check first: that we can register after every other mod's blocks exist.
+  small override list for odd cases. (What was built reads the mods' feature files instead and needs no list.)
 - **Same on both sides:** client and server must register the same sets, so detection may only depend on the installed mods.
 - **Art:** build it at load from the other mod's own textures, as `client/WoodStyleSprites` does for doors. Never copy
   another mod's textures or code into this repo; Thaumaturge is All Rights Reserved.

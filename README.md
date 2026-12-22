@@ -1,7 +1,7 @@
 # Treemendous (WIP title)
 
 NeoForge mod for Minecraft 26.1.2 by Kragnoth. 13 new woods, trees placed by climate instead of by biome list, and
-thin branches, leafy branches and twigs for every tree (ours and vanilla's).
+thin branches, leafy branches and twigs for every tree: ours, vanilla's and other mods'.
 
 Build: JDK 25, `./gradlew build` (or `./gradlew runClient`). Dev runs also load JEI, JourneyMap and Profet's Timber
 for playtesting; they are `runtimeOnly` and never dependencies of the mod.
@@ -10,6 +10,11 @@ Tests: `./gradlew runGameTestServer` grows every vanilla tree and every one of o
 loops, one-sided joins, anything that would pop off, or limbs left standing after felling. It logs twigs per 100 leaves
 for review. Willow, alder and swamp oak are also grown in two blocks of water, and creaking hearts must keep their
 logs. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
+
+Other mods' trees: `./gradlew runGameTestServer -Pcompat` adds Biomes O' Plenty (from Modrinth) and every jar in the
+git-ignored `compat-mods` folder, and grows each of their trees the same way. It also checks the drops, tags, recipes and
+model files of the blocks made for them. `./gradlew runSurvey -Pcompat` starts a real dedicated server, generates part of
+every modded biome, logs what grew there and stops (`-Psurvey_only=<regex>` for some biomes).
 
 Tour: `tools/tour.sh` opens the game on a hidden display (KWin's virtual backend, in its own D-Bus session), grows every
 tree on a sky platform, visits each overworld biome and counts its trees by species, then quits. It writes
@@ -23,6 +28,8 @@ forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 | Wood sets, branch sets, registration | `registry/` |
 | Branch and twig blocks | `block/` |
 | Hook into every `TreeFeature` tree | `mixin/TreeFeatureMixin` |
+| Hook for trees of any other feature class | `worldgen/WriteRecorder` (`ConfiguredFeatureMixin`, `LevelMixin`, `WorldGenRegionMixin`) |
+| Blocks, models, art and data for other mods' woods | `compat/trees/`, `client/ModdedTwigSprites` |
 | Logs to branches, offshoots, twigs | `worldgen/TreeConverter` |
 | Tree shapes | `worldgen/LimbedTrunkPlacer`, `EllipsoidFoliagePlacer` + `data/.../configured_feature/<wood>.json` |
 | Species choice | `worldgen/ClimateTreesFeature` + `configured_feature/climate_trees.json` |
@@ -37,11 +44,31 @@ Banyan and ebony grow from jungle to savanna; hemlock, rowan and alder reach the
 (planted on the bed); every other species needs dry ground. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 
-**Other mods' trees.** Not supported yet: the hook runs on them, but only our woods and vanilla's have branches, so trees
-of any other wood are left as they are. Automatic support is planned in `docs/PLAN.md`.
+**Other mods' trees.** Found and built automatically; there is no list of mods.
+- *Finding them* (`ModdedTrees`): once every mod has registered its blocks, it reads the tree features in the mods' own
+  jars to see which logs and leaves grow together, then pairs what is left by name (`maple_log`, `log_maple`). Only
+  installed mods and `treemendous-startup.toml` count, so client and server get the same blocks. That file can switch it
+  off, exclude mods or blocks, add pairs, and sets the limit per mod (120 pairs; Productive Trees is over it).
+- *Blocks:* a branch per log, a leafy branch per pair, twigs per kind of leaves, named `treemendous:<mod>/<wood>_branch`.
+  Bark logs (`maple_wood`) and special logs mixed into a trunk use the plain log's branch. Sound, light and
+  flammability come from the log or leaves. They are in the creative search, not our tab.
+- *Files* (`GeneratedPack`): models, names, loot, recipes and tags are our oak files with names swapped, made in memory.
+  Models point at the other mod's textures and twigs are drawn from them at load, so resource packs apply and none of
+  their art is in this repo.
+- *Growing:* `TreeFeature` trees go through the usual hook. For any other feature class (Team Abnormals' Blueprint,
+  Twilight Forest, Regions Unexplored) `WriteRecorder` notes the logs and leaves it places and converts them when it is
+  done, if there is a crown and an upright trunk. `convertModdedTrees` switches both off.
+- *Never touched:* logs without a set (aura node logs, stripped or hollow logs), fallen logs, and leaves that do not
+  belong to that log. A log with no set at all is reported once in the log file.
+
+Tested on 26.1.2: Biomes O' Plenty 26.1.2.0.22 and Thaumaturge 1.1.0, every tree in the game tests and all 74 of their
+biomes in a generated world. Environmental,
+Atmospheric, Autumnity and Upgrade Aquatic have no 26.1.2 version yet; the tree code of their 1.21.1 versions was tested in
+a private port that is not in this repo.
 
 **Conversion.** Columns rising from the lowest log layer, and 2x2 sections that continue as 2x2 above or below, are
-trunk (two limbs lying side by side are not). Other logs become branches; logs that touch the tree only at an edge or
+trunk (two limbs lying side by side are not). Roots up to two blocks below the trunk do not count as its lowest layer, and in
+other mods' trees a trunk that curves without forking (a palm) stays whole. Other logs become branches; logs that touch the tree only at an edge or
 corner are bridged, and nothing a face path reaches is. If a step cannot be bridged the log is left alone. Branches join only the way they grew,
 never every branch they touch, so limbs side by side stay separate. Leaves that hold something (propagules, vines)
 are never turned into branches, and decorations left without a full face on a thinned limb are removed.

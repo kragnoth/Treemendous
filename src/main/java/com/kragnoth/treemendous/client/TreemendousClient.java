@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.object.boat.BoatModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.BoatRenderer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -31,7 +32,10 @@ public final class TreemendousClient {
         bus.addListener(TreemendousClient::layers);
         bus.addListener(TreemendousClient::renderers);
         bus.addListener(TreemendousClient::tints);
-        bus.addListener((RegisterSpriteSourcesEvent event) -> event.register(Treemendous.id("wood_styles"), WoodStyleSprites.CODEC));
+        bus.addListener((RegisterSpriteSourcesEvent event) -> {
+            event.register(Treemendous.id("wood_styles"), WoodStyleSprites.CODEC);
+            event.register(Treemendous.id("modded_twigs"), ModdedTwigSprites.CODEC);
+        });
         bus.addListener((RegisterClientTooltipComponentFactoriesEvent event) -> event.register(VariantTooltip.class, VariantTooltip.Renderer::new));
         NeoForge.EVENT_BUS.addListener(VariantTooltip::gather);
     }
@@ -68,7 +72,7 @@ public final class TreemendousClient {
             event.register(List.of(BiomeLeafTint.INSTANCE), wood.leaves.get());
         }
         for (BranchSet set : BranchSet.ALL) {
-            if (!set.vanilla) {
+            if (set.origin == BranchSet.Origin.OURS) {
                 event.register(List.of(BiomeLeafTint.INSTANCE), set.leafyBranch.get(), set.twigs.get());
                 continue;
             }
@@ -80,6 +84,14 @@ public final class TreemendousClient {
             };
             if (tint != null) {
                 event.register(List.of(tint), set.leafyBranch.get(), set.twigs.get());
+            }
+        }
+        for (BranchSet set : BranchSet.MODDED) {
+            BlockState leaves = set.leaves.get().defaultBlockState();
+            LeafTintCopy first = new LeafTintCopy(event.getBlockColors(), leaves, 0);
+            event.register(List.of(first, new LeafTintCopy(event.getBlockColors(), leaves, 1)), set.leafyBranch.get());
+            if (BranchSet.ALL.stream().noneMatch(own -> own.twigs.get() == set.twigs.get())) {
+                event.register(List.of(first), set.twigs.get());
             }
         }
     }

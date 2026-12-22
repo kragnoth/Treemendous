@@ -8,3 +8,6 @@ runs/
 out/
 bin/
 __pycache__/
+run-gametest/
+run-survey/
+compat-mods/

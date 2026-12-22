@@ -53,7 +53,11 @@ public final class TreeGameTests {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier PLOT = Treemendous.id("tree_plot");
     private static final int SIZE = 48;
+    /** Mods grow trees far taller than the plot; there is only air above it. */
+    private static final int HEIGHT = 90;
     private static final int SEEDS = 6;
+    /** How many tests share the trees of other mods. */
+    private static final int MODDED_LANES = 12;
     /** Ticks to let felled limbs cascade down before checking. */
     private static final int FELL_TICKS = 60;
     /** Name suffix of the variants grown in two blocks of water. */
@@ -66,6 +70,7 @@ public final class TreeGameTests {
 
     public TreeGameTests(final IEventBus bus) {
         bus.addListener(TreeGameTests::registerFunctions);
+        bus.addListener(OddTreeTests::registerFeatures);
         bus.addListener(TreeGameTests::registerTests);
     }
 
@@ -87,6 +92,14 @@ public final class TreeGameTests {
     private static void registerFunctions(final RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, helper -> trees().forEach((name, key) ->
             helper.register(Treemendous.id("grow_" + name), (Consumer<GameTestHelper>) test -> grow(test, name, key))));
+        event.register(Registries.TEST_FUNCTION, helper -> {
+            for (int i = 0; i < MODDED_LANES; i++) {
+                int lane = i;
+                helper.register(Treemendous.id("modded_" + lane), (Consumer<GameTestHelper>) test -> growModded(test, lane));
+            }
+            helper.register(Treemendous.id("modded_blocks"), (Consumer<GameTestHelper>) ModdedBlockTests::check);
+            OddTreeTests.TESTS.forEach((name, test) -> helper.register(Treemendous.id(name), test));
+        });
     }
 
     private static void registerTests(final RegisterGameTestsEvent event) {
@@ -97,39 +110,105 @@ public final class TreeGameTests {
                 environment, PLOT, SEEDS * (FELL_TICKS + 10) + 100, 0, true, Rotation.NONE, false, 1, 1, true, 2);
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
         }
+        List<String> others = new ArrayList<>(OddTreeTests.TESTS.keySet());
+        others.add("modded_blocks");
+        for (int i = 0; i < MODDED_LANES; i++) {
+            others.add("modded_" + i);
+        }
+        for (String name : others) {
+            Identifier id = Treemendous.id(name);
+            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
+                environment, PLOT, 200_000, 0, true, Rotation.NONE, false, 1, 1, true, 2);
+            event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
     }
 
     // ---------------------------------------------------------------------------------------------- the test
+
+    /**
+     * Grows every feature of the other installed mods that turns out to be a tree. Features are shared out over a few
+     * tests, so they run side by side. Without such mods there is nothing to do and the tests pass.
+     */
+    private static void growModded(final GameTestHelper test, final int lane) {
+        List<ConfiguredFeature<?, ?>> features = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        int[] at = {0};
+        test.getLevel().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).listElements()
+            .filter(holder -> !List.of("minecraft", "treemendous").contains(holder.key().identifier().getNamespace()))
+            .filter(holder -> holder.value().getSubFeatures().count() <= 1 && ModdedBlockTests.namesTree(test.getLevel(), holder.value()))
+            .sorted(java.util.Comparator.comparing(holder -> holder.key().identifier()))
+            .forEach(holder -> {
+                if (at[0]++ % MODDED_LANES == lane) {
+                    features.add(holder.value());
+                    names.add(holder.key().identifier().toString());
+                }
+            });
+        prepareFloor(test);
+        nextModded(test, features, names, 0, new ArrayList<>());
+    }
+
+    private static void nextModded(final GameTestHelper test, final List<ConfiguredFeature<?, ?>> features, final List<String> names, final int index,
+        final List<String> problems) {
+        if (index == features.size()) {
+            if (!problems.isEmpty()) {
+                test.fail(problems.size() + " problem(s): " + String.join(" | ", problems.subList(0, Math.min(8, problems.size()))));
+            }
+            test.succeed();
+            return;
+        }
+        BlockPos origin = test.absolutePos(new BlockPos(SIZE / 2, 1, SIZE / 2));
+        List<String> found = new ArrayList<>();
+        Stats stats = new Stats();
+        runSeed(test, test.getLevel(), features.get(index), names.get(index), origin, 0, stats, found, () -> {
+            if (stats.trees > 0 && stats.logs + stats.branches > 0 && stats.leaves > 0) {
+                LOGGER.info("[treemendous] {} | kinds {}", stats.summary(names.get(index)), stats.kinds);
+                if (stats.logs >= 5 * stats.trees && stats.leaves >= 20 * stats.trees && stats.leafyBranches == 0) {
+                    found.add(names.get(index) + " was not converted");
+                }
+            } else {
+                LOGGER.info("[treemendous] {} skipped: grew {} of {}, logs {}, leaves {}", names.get(index), stats.trees, SEEDS, stats.logs, stats.leaves);
+            }
+            found.forEach(problem -> LOGGER.warn("[treemendous] problem: {}", problem));
+            problems.addAll(found);
+            nextModded(test, features, names, index + 1, problems);
+        });
+    }
+
+    private static void prepareFloor(final GameTestHelper test) {
+        BlockPos floor = test.absolutePos(new BlockPos(0, 0, 0));
+        for (int x = 0; x < SIZE; x++) {
+            for (int z = 0; z < SIZE; z++) {
+                test.getLevel().setBlock(floor.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+    }
 
     private static void grow(final GameTestHelper test, final String name, final ResourceKey<ConfiguredFeature<?, ?>> key) {
         ServerLevel level = test.getLevel();
         ConfiguredFeature<?, ?> feature = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(key).value();
         Stats stats = new Stats();
         List<String> problems = new ArrayList<>();
-        BlockPos floor = test.absolutePos(new BlockPos(0, 0, 0));
-        for (int x = 0; x < SIZE; x++) {
-            for (int z = 0; z < SIZE; z++) {
-                level.setBlock(floor.offset(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
-        }
+        prepareFloor(test);
         BlockPos origin = test.absolutePos(new BlockPos(SIZE / 2, 1, SIZE / 2));
-        runSeed(test, level, feature, name, origin, 0, stats, problems);
-    }
-
-    private static void runSeed(final GameTestHelper test, final ServerLevel level, final ConfiguredFeature<?, ?> feature, final String name,
-        final BlockPos origin, final int seed, final Stats stats, final List<String> problems) {
-        if (seed == SEEDS) {
+        runSeed(test, level, feature, name, origin, 0, stats, problems, () -> {
             LOGGER.info("[treemendous] {}", stats.summary(name));
             if (!problems.isEmpty()) {
                 test.fail(name + ": " + problems.size() + " problem(s), first: " + String.join(" | ", problems.subList(0, Math.min(5, problems.size()))));
             }
             test.succeed();
+        });
+    }
+
+    private static void runSeed(final GameTestHelper test, final ServerLevel level, final ConfiguredFeature<?, ?> feature, final String name,
+        final BlockPos origin, final int seed, final Stats stats, final List<String> problems, final Runnable done) {
+        if (seed == SEEDS) {
+            done.run();
             return;
         }
         clear(test, level, name.endsWith(WADING));
         if (!feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed * 31L + name.hashCode()), origin)) {
             stats.failedToPlace++;
-            test.runAfterDelay(1, () -> runSeed(test, level, feature, name, origin, seed + 1, stats, problems));
+            test.runAfterDelay(1, () -> runSeed(test, level, feature, name, origin, seed + 1, stats, problems, done));
             return;
         }
         String where = name + " seed " + seed;
@@ -138,12 +217,12 @@ public final class TreeGameTests {
         test.runAfterDelay(FELL_TICKS, () -> {
             checkFelled(test, level, where, problems);
             test.killAllEntitiesOfClass(ItemEntity.class);
-            runSeed(test, level, feature, name, origin, seed + 1, stats, problems);
+            runSeed(test, level, feature, name, origin, seed + 1, stats, problems, done);
         });
     }
 
     private static Iterable<BlockPos> volume(final GameTestHelper test) {
-        return BlockPos.betweenClosed(test.absolutePos(new BlockPos(0, 1, 0)), test.absolutePos(new BlockPos(SIZE - 1, SIZE - 1, SIZE - 1)));
+        return BlockPos.betweenClosed(test.absolutePos(new BlockPos(0, 1, 0)), test.absolutePos(new BlockPos(SIZE - 1, HEIGHT, SIZE - 1)));
     }
 
     private static void clear(final GameTestHelper test, final ServerLevel level, final boolean water) {
@@ -179,12 +258,16 @@ public final class TreeGameTests {
     private static void inspect(final GameTestHelper test, final ServerLevel level, final String where, final Stats stats, final List<String> problems) {
         Map<BlockPos, BlockPos> parents = new HashMap<>();
         stats.trees++;
+        Map<String, Integer> kinds = stats.kinds;
         for (BlockPos p : volume(test)) {
             BlockState state = level.getBlockState(p);
             if (state.isAir()) {
                 continue;
             }
             BlockPos pos = p.immutable();
+            if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.getBlock() instanceof TwigsBlock) {
+                kinds.merge(state.getBlock().builtInRegistryHolder().key().identifier().toString(), 1, Integer::sum);
+            }
             String at = where + " at " + test.relativePos(pos).toShortString() + " " + name(state);
             if (state.getBlock() instanceof CreakingHeartBlock) {
                 // the heart needs whole logs either side along its axis, and reads their axis without checking for it
@@ -287,6 +370,7 @@ public final class TreeGameTests {
     }
 
     private static final class Stats {
+        final Map<String, Integer> kinds = new java.util.TreeMap<>();
         int trees;
         int failedToPlace;
         int logs;

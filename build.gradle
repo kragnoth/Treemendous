@@ -40,6 +40,17 @@ neoForge {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
             systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            gameDirectory = file('run-gametest')
+        }
+        // ./gradlew runSurvey -Pcompat: a dedicated server that generates part of every modded biome, counts the
+        // converted trees and stops, see gametest/WorldSurvey
+        survey {
+            server()
+            sourceSet = sourceSets.gametest
+            systemProperty 'treemendous.survey', 'true'
+            systemProperty 'treemendous.surveyOnly', providers.gradleProperty('survey_only').getOrElse('')
+            programArgument '--nogui'
+            gameDirectory = file('run-survey')
         }
     }
 
@@ -82,6 +93,15 @@ dependencies {
     // Playtest only: in runClient/runServer, never a dependency of the mod
     runtimeOnly "maven.modrinth:journeymap:${journeymap_version}"
     runtimeOnly "curse.maven:profets-timber-1709833:${profets_timber_file}"
+
+    // -Pcompat: test other mods' trees in runGameTestServer and runSurvey. Biomes O' Plenty comes from Modrinth; any
+    // other mod to test (Thaumaturge with Curios and Lithostitched...) goes into the git-ignored compat-mods folder.
+    if (providers.gradleProperty('compat').isPresent()) {
+        gametestRuntimeOnly "maven.modrinth:biomes-o-plenty:${bop_version}"
+        gametestRuntimeOnly "maven.modrinth:terrablender:${terrablender_version}"
+        gametestRuntimeOnly "maven.modrinth:glitchcore:${glitchcore_version}"
+        gametestRuntimeOnly fileTree(dir: 'compat-mods', include: '*.jar')
+    }
 }
 
 processResources {
