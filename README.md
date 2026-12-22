@@ -8,7 +8,14 @@ for playtesting; they are `runtimeOnly` and never dependencies of the mod.
 
 Tests: `./gradlew runGameTestServer` grows every vanilla tree and every one of ours from 6 seeds each and fails on branch
 loops, one-sided joins, anything that would pop off, or limbs left standing after felling. It logs twigs per 100 leaves
-for review. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
+for review. Willow, alder and swamp oak are also grown in two blocks of water, and creaking hearts must keep their
+logs. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
+
+Tour: `tools/tour.sh` opens the game on a hidden display (KWin's virtual backend, in its own D-Bus session), grows every
+tree on a sky platform, visits each overworld biome and counts its trees by species, then quits. It writes
+`run/screenshots/tour_*.png` and `run/tour/report.md`. The world is generated fresh from the settings (seed) of
+`run/saves/New World (1)`; set `TOUR_TEMPLATE` to use another save. In the first full tour, our trees are 8-23% of trees in
+forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 
 ## How it fits together
 | Part | Where |
@@ -24,7 +31,8 @@ for review. In a dev client, `/test runall` runs the same tests. The tests live 
 there: each try succeeds in proportion to the leaf cover around the spot, so open plains and deserts stay open and a
 forest gets roughly one of ours for every ten of its own. At each spot it reads temperature (biome value,
 cooled with altitude) and wetness (60% biome downfall, 40% world humidity noise), scores each species, and picks one.
-Willow and alder also want water nearby. Nothing names a biome except the opt-out tag
+Willow and alder also want water nearby, and like vanilla's swamp oaks they may stand in water up to two blocks deep
+(planted on the bed); every other species needs dry ground. Nothing names a biome except the opt-out tag
 `#treemendous:no_climate_trees`, so modded biomes work without compat. Datapacks can retune everything.
 
 **Conversion.** Columns rising from the lowest log layer, and 2x2 sections that continue as 2x2 above or below, are
@@ -35,7 +43,11 @@ are never turned into branches, and decorations left without a full face on a th
 
 **Drops and felling.** Branches and leafy branches drop the wood's normal log. They are in the block tag
 `#minecraft:logs`, not the item tag, so tree fellers see them and recipes do not. Losing the trunk drops the limbs.
-Twigs drop nothing without shears, and keep a block of space from each other.
+Twigs drop nothing without shears, and keep a block of space from each other. They are in
+`#minecraft:replaceable_by_trees`, like leaves: otherwise a twig in the way stops any tree growing there.
+
+**Creaking hearts.** Pale oak branches are not in `#minecraft:pale_oak_logs`: a heart reads the axis of every block in
+that tag next to it and crashes on a branch. The heart and the logs along its axis always stay whole.
 
 **Leaves.** Ours keep their species colour but lean toward the biome's foliage colour (`leafBiomeTint` in the client
 config, default 0.65); flowers and berries are a separate untinted layer (`<wood>_leaves_overlay.png`).

@@ -26,6 +26,15 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        // ./gradlew runTour: scripted client that photographs every tree and every biome, see gametest/TourDriver.
+        // Run it on a hidden display: tools/tour.sh
+        tour {
+            client()
+            sourceSet = sourceSets.gametest
+            systemProperty 'treemendous.tour', 'true'
+            systemProperty 'treemendous.tourTemplate', providers.gradleProperty('tour_template').getOrElse('New World (1)')
+            programArguments.addAll('--quickPlaySingleplayer', 'treemendous_tour', '--width', '1920', '--height', '1080')
+        }
         // ./gradlew runGameTestServer: runs every treemendous test and exits non-zero on failure
         gameTestServer {
             type = 'gameTestServer'
