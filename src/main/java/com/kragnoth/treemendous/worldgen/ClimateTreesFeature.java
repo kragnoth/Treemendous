@@ -43,10 +43,14 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
         }
     }
 
-    /** @param nearWater 0 = does not care, 1 = only grows close to water */
-    public record Species(Holder<PlacedFeature> feature, Range temperature, Range wetness, Range altitude, float nearWater, float weight) {
+    /**
+     * @param name the wood, for its config switch; empty for species a data pack adds
+     * @param nearWater 0 = does not care, 1 = only grows close to water
+     */
+    public record Species(String name, Holder<PlacedFeature> feature, Range temperature, Range wetness, Range altitude, float nearWater, float weight) {
         private static final Range ANY_ALTITUDE = new Range(-4096.0F, 4096.0F);
         public static final Codec<Species> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.STRING.optionalFieldOf("name", "").forGetter(Species::name),
             PlacedFeature.CODEC.fieldOf("feature").forGetter(Species::feature),
             Range.CODEC.fieldOf("temperature").forGetter(Species::temperature),
             Range.CODEC.fieldOf("wetness").forGetter(Species::wetness),
@@ -91,6 +95,9 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
         RandomSource random = context.random();
         Config config = context.config();
         Holder<Biome> biome = level.getBiome(origin);
+        if (!com.kragnoth.treemendous.Config.TREES.get()) { // our own Config record hides the import
+            return false;
+        }
         if (config.excludedBiomes().contains(biome)) {
             return false;
         }
@@ -113,6 +120,9 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
         float best = 0.0F;
         for (int i = 0; i < scores.length; i++) {
             Species s = config.species().get(i);
+            if (!com.kragnoth.treemendous.Config.speciesOn(s.name())) {
+                continue;
+            }
             float fit = s.temperature().fit(temperature, 0.12F) * s.wetness().fit(wetness, 0.10F) * s.altitude().fit(origin.getY(), 12.0F);
             if (fit > 0.0F && s.nearWater() > 0.0F) {
                 if (water == null) {

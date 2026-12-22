@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:cherry_trapdoors","result":{"id":"treemendous:cherry_mangrove_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:cherry_trapdoors","result":{"id":"treemendous:cherry_mangrove_style_trapdoor","count":1}}

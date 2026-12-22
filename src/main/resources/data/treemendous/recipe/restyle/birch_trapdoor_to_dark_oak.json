@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:birch_trapdoors","result":{"id":"treemendous:birch_dark_oak_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:birch_trapdoors","result":{"id":"treemendous:birch_dark_oak_style_trapdoor","count":1}}

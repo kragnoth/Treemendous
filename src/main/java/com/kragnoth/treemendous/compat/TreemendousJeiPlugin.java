@@ -22,6 +22,9 @@ public final class TreemendousJeiPlugin implements IModPlugin {
     @Override
     public void registerIngredientAliases(final IIngredientAliasRegistration registration) {
         for (StyledBlocks.Group group : StyledBlocks.GROUPS) {
+            if (!group.isOn()) {
+                continue;
+            }
             List<String> names = group.variants().stream().map(variant -> variant.get().getDescriptionId()).toList();
             registration.addAliases(group.base.get().asItem(), names);
         }

@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:dark_oak_doors","result":{"id":"treemendous:dark_oak_acacia_style_door","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"doorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:dark_oak_doors","result":{"id":"treemendous:dark_oak_acacia_style_door","count":1}}

@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:bamboo_trapdoors","result":{"id":"treemendous:bamboo_cherry_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:bamboo_trapdoors","result":{"id":"treemendous:bamboo_cherry_style_trapdoor","count":1}}

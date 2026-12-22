@@ -169,6 +169,10 @@
           "type": "minecraft:item",
           "conditions": [
             {
+              "condition": "treemendous:config",
+              "switch": "fruit"
+            },
+            {
               "condition": "minecraft:survives_explosion"
             },
             {

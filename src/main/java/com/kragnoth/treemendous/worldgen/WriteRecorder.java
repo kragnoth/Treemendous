@@ -58,7 +58,7 @@ public final class WriteRecorder {
 
     /** TreeFeature has its own hook, and vanilla's other features are not trees. */
     private static boolean isUnknown(final Feature<?> feature) {
-        return !(feature instanceof TreeFeature) && !(feature instanceof ClimateTreesFeature)
+        return !(feature instanceof TreeFeature) && !(feature instanceof ClimateTreesFeature) && !(feature instanceof FallenOrStandingFeature)
             && !feature.getClass().getName().startsWith("net.minecraft.") && Config.CONVERT_MODDED.get();
     }
 

@@ -4,8 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.kragnoth.treemendous.Config;
 import com.kragnoth.treemendous.Treemendous;
 import com.kragnoth.treemendous.registry.BranchSet;
+import com.kragnoth.treemendous.registry.WoodSet;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -49,32 +52,64 @@ public final class GeneratedPack implements PackResources {
     private final PackType type;
     private final Map<String, byte[]> files;
 
-    private GeneratedPack(final PackLocationInfo location, final PackType type) {
+    private GeneratedPack(final PackLocationInfo location, final PackType type, final Map<String, byte[]> files) {
         this.location = location;
         this.type = type;
-        this.files = files(type);
+        this.files = files;
     }
 
     static void addPacks(final AddPackFindersEvent event) {
-        if (BranchSet.MODDED.isEmpty()) {
-            return;
-        }
         PackType type = event.getPackType();
-        Component title = Component.literal("Treemendous: other mods' trees");
-        PackLocationInfo location = new PackLocationInfo(NS + "_generated", title, PackSource.BUILT_IN, Optional.empty());
+        if (!BranchSet.MODDED.isEmpty()) {
+            add(event, "generated", "Treemendous: other mods' trees", Pack.Position.BOTTOM, () -> files(type));
+        }
+        if (type == PackType.SERVER_DATA) {
+            add(event, "config", "Treemendous: config", Pack.Position.TOP, GeneratedPack::configFiles);
+        }
+    }
+
+    /**
+     * Our woods' normal doors are hidden from recipe viewers because the vanilla original stands for them. Tags cannot
+     * read the config, so while a set of designs is off this takes its doors out of that tag again. Made anew on every reload.
+     */
+    private static Map<String, byte[]> configFiles() {
+        JsonArray shown = new JsonArray();
+        for (WoodSet wood : WoodSet.ALL) {
+            if (!Config.DOOR_STYLES.get()) {
+                shown.add(id(wood.door.get()).toString());
+            }
+            if (!Config.TRAPDOOR_STYLES.get()) {
+                shown.add(id(wood.trapdoor.get()).toString());
+            }
+        }
+        Map<String, byte[]> files = new TreeMap<>();
+        if (!shown.isEmpty()) {
+            JsonObject tag = new JsonObject();
+            tag.add("values", new JsonArray());
+            tag.add("remove", shown);
+            put(files, "data/c/tags/item/hidden_from_recipe_viewers.json", tag);
+        }
+        return files;
+    }
+
+    private static void add(final AddPackFindersEvent event, final String name, final String description, final Pack.Position position,
+        final Supplier<Map<String, byte[]>> files) {
+        PackType type = event.getPackType();
+        Component title = Component.literal(description);
+        PackLocationInfo location = new PackLocationInfo(NS + "_" + name, title, PackSource.BUILT_IN, Optional.empty());
         Pack.ResourcesSupplier supplier = new Pack.ResourcesSupplier() {
             @Override
             public PackResources openPrimary(final PackLocationInfo info) {
-                return new GeneratedPack(info, type);
+                return new GeneratedPack(info, type, files.get());
             }
 
             @Override
             public PackResources openFull(final PackLocationInfo info, final Pack.Metadata metadata) {
-                return new GeneratedPack(info, type);
+                return new GeneratedPack(info, type, files.get());
             }
         };
         Pack.Metadata metadata = new Pack.Metadata(title, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of());
-        PackSelectionConfig selection = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
+        PackSelectionConfig selection = new PackSelectionConfig(true, position, false);
         event.addRepositorySource(packs -> packs.accept(new Pack(location, supplier, metadata, selection)));
     }
 

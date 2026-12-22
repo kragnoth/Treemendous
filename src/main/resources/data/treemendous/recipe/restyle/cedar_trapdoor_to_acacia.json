@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:cedar_trapdoors","result":{"id":"treemendous:cedar_acacia_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:cedar_trapdoors","result":{"id":"treemendous:cedar_acacia_style_trapdoor","count":1}}

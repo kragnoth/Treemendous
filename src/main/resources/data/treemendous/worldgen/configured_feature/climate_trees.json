@@ -5,23 +5,14 @@
     "excluded_biomes": "#treemendous:no_climate_trees",
     "species": [
       {
+        "name": "hemlock",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:hemlock",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_hemlock",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:hemlock",
+              "fallen": "treemendous:fallen_hemlock",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -84,23 +75,14 @@
         "weight": 1.2
       },
       {
+        "name": "cedar",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:cedar",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_cedar",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:cedar",
+              "fallen": "treemendous:fallen_cedar",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -134,23 +116,14 @@
         "weight": 1
       },
       {
+        "name": "yew",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:yew",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_yew",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:yew",
+              "fallen": "treemendous:fallen_yew",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -184,23 +157,14 @@
         "weight": 0.4
       },
       {
+        "name": "rowan",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:rowan",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_rowan",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:rowan",
+              "fallen": "treemendous:fallen_rowan",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -267,23 +231,14 @@
         ]
       },
       {
+        "name": "alder",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:alder",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_alder",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:alder",
+              "fallen": "treemendous:fallen_alder",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -322,23 +277,14 @@
         "weight": 1.5
       },
       {
+        "name": "willow",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:willow",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_willow",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:willow",
+              "fallen": "treemendous:fallen_willow",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -377,23 +323,14 @@
         "weight": 2
       },
       {
+        "name": "ash",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:ash",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_ash",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:ash",
+              "fallen": "treemendous:fallen_ash",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -427,6 +364,7 @@
         "weight": 1
       },
       {
+        "name": "hazel",
         "feature": {
           "feature": "treemendous:hazel",
           "placement": [
@@ -460,6 +398,7 @@
         "weight": 0.9
       },
       {
+        "name": "elder",
         "feature": {
           "feature": "treemendous:elder",
           "placement": [
@@ -493,6 +432,7 @@
         "weight": 0.6
       },
       {
+        "name": "blackthorn",
         "feature": {
           "feature": "treemendous:blackthorn",
           "placement": [
@@ -526,23 +466,14 @@
         "weight": 0.8
       },
       {
+        "name": "poplar",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:poplar",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_poplar",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:poplar",
+              "fallen": "treemendous:fallen_poplar",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -576,23 +507,14 @@
         "weight": 0.7
       },
       {
+        "name": "ebony",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:ebony",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_ebony",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:ebony",
+              "fallen": "treemendous:fallen_ebony",
+              "fallen_chance": 0.08
             }
           },
           "placement": [
@@ -626,23 +548,14 @@
         "weight": 1
       },
       {
+        "name": "banyan",
         "feature": {
           "feature": {
-            "type": "minecraft:random_selector",
+            "type": "treemendous:fallen_or_standing",
             "config": {
-              "default": {
-                "feature": "treemendous:banyan",
-                "placement": []
-              },
-              "features": [
-                {
-                  "chance": 0.08,
-                  "feature": {
-                    "feature": "treemendous:fallen_banyan",
-                    "placement": []
-                  }
-                }
-              ]
+              "standing": "treemendous:banyan",
+              "fallen": "treemendous:fallen_banyan",
+              "fallen_chance": 0.08
             }
           },
           "placement": [

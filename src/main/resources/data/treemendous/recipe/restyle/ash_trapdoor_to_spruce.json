@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:ash_trapdoors","result":{"id":"treemendous:ash_spruce_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:ash_trapdoors","result":{"id":"treemendous:ash_spruce_style_trapdoor","count":1}}

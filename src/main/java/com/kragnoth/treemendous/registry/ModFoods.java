@@ -1,5 +1,6 @@
 package com.kragnoth.treemendous.registry;
 
+import java.util.List;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -19,6 +20,10 @@ public final class ModFoods {
     private ModFoods() {}
 
     static void init() {}
+
+    static boolean isFood(final Item item) {
+        return List.of(HAZELNUT, ELDERBERRIES, ROWAN_BERRIES, SLOES, BANYAN_FIG).stream().anyMatch(food -> food.get() == item);
+    }
 
     private static DeferredItem<Item> food(final String name, final int nutrition, final float saturation) {
         FoodProperties food = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();

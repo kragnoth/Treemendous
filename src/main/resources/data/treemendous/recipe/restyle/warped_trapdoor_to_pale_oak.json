@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:warped_trapdoors","result":{"id":"treemendous:warped_pale_oak_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:warped_trapdoors","result":{"id":"treemendous:warped_pale_oak_style_trapdoor","count":1}}

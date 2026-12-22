@@ -20,6 +20,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -137,7 +138,7 @@ public final class TreeConverter {
             case VANILLA -> Config.CONVERT_VANILLA;
             case MODDED -> Config.CONVERT_MODDED;
         }).get();
-        if (!wanted || woods.size() < MIN_LOGS) {
+        if (!wanted || woods.size() < MIN_LOGS || isExcluded(set, false)) {
             return;
         }
         TreeConverter converter = new TreeConverter(level, random, setter, set);
@@ -147,7 +148,7 @@ public final class TreeConverter {
         Block mainLog = set.log.get();
         leaves.forEach((pos, leaf) -> {
             BranchSet leafy = BranchSet.forPair(mainLog, leaf);
-            if (leafy != null) {
+            if (leafy != null && !isExcluded(leafy, true)) {
                 converter.foliage.put(pos, leafy);
             }
         });
@@ -156,6 +157,16 @@ public final class TreeConverter {
         logs.addAll(special);
         logs.addAll(hearts);
         converter.run(logs);
+    }
+
+    /** Whether the config leaves this wood's trees, or these leaves on them, alone. */
+    private static boolean isExcluded(final BranchSet set, final boolean leaves) {
+        List<? extends String> excluded = Config.NO_BRANCHES.get();
+        if (excluded.isEmpty()) {
+            return false;
+        }
+        Identifier id = BuiltInRegistries.BLOCK.getKey(leaves ? set.leaves.get() : set.log.get());
+        return excluded.contains(id.toString()) || excluded.contains(id.getNamespace()) || set.origin != BranchSet.Origin.MODDED && excluded.contains(set.name);
     }
 
     /** Says once per block why trees of it have no branches. */
@@ -183,15 +194,22 @@ public final class TreeConverter {
                 }
             }
         }
-        if (this.set.style == BranchSet.Style.SHRUB) {
+        boolean thin = Config.THIN_LIMBS.get();
+        if (!thin) {
+            this.logs.addAll(all);
+        } else if (this.set.style == BranchSet.Style.SHRUB) {
             this.branches.addAll(trunk);
             this.linkShrubStems(trunk);
         } else {
             this.logs.addAll(trunk);
         }
-        this.thinLimbs(all, trunk);
-        this.addOffshoots();
-        if (this.isOurs("banyan")) {
+        if (thin) {
+            this.thinLimbs(all, trunk);
+        }
+        if (Config.LEAFY_BRANCHES.get()) {
+            this.addOffshoots();
+        }
+        if (Config.HANGING_ROOTS.get() && this.isOurs("banyan")) {
             this.addAerialRoots();
         }
         for (BlockPos pos : this.branches) {
@@ -199,8 +217,12 @@ public final class TreeConverter {
         }
         this.clearStranded();
         if (!this.foliage.isEmpty()) {
-            this.addTwigs();
-            this.addPendants();
+            if (Config.TWIGS.get()) {
+                this.addTwigs();
+            }
+            if (Config.CATKINS_AND_CONES.get()) {
+                this.addPendants();
+            }
         }
     }
 
@@ -604,7 +626,7 @@ public final class TreeConverter {
                 leafy = leafy == null ? near : leafy;
             }
         }
-        if (!this.foliage.containsKey(pos) && beside < 2) {
+        if (!this.foliage.containsKey(pos) && beside < 2 || !Config.LEAFY_BRANCHES.get()) {
             leafy = null;
         }
         if (leafy != null) {
@@ -619,7 +641,7 @@ public final class TreeConverter {
     }
 
     private void addTwigs() {
-        double density = Config.TWIGS.get();
+        double density = Config.TWIG_DENSITY.get();
         if (density <= 0.0) {
             return;
         }

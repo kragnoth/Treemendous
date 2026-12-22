@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:jungle_trapdoors","result":{"id":"treemendous:jungle_pale_oak_style_trapdoor","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:jungle_trapdoors","result":{"id":"treemendous:jungle_pale_oak_style_trapdoor","count":1}}

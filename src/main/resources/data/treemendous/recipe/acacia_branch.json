@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "branchRecipes"
+    }
+  ],
   "type": "minecraft:stonecutting",
   "ingredient": "minecraft:acacia_log",
   "result": {

@@ -47,7 +47,7 @@ for kind in KINDS:
         w(f'{D}/{M}/tags/item/{wood}_{kind}s.json', {'values': [item(wood, ns, d, kind) for d in DESIGNS]})
         lang[f'tag.item.{M}.{wood}_{kind}s'] = f'{title(wood)} {title(kind)}s'
         for d in DESIGNS:
-            w(f'{D}/{M}/recipe/restyle/{wood}_{kind}_to_{d}.json', {'type': 'minecraft:stonecutting', 'ingredient': f'#{M}:{wood}_{kind}s', 'result': {'id': item(wood, ns, d, kind), 'count': 1}})
+            w(f'{D}/{M}/recipe/restyle/{wood}_{kind}_to_{d}.json', {'neoforge:conditions': [{'type': f'{M}:config', 'switch': f'{kind}Styles'}], 'type': 'minecraft:stonecutting', 'ingredient': f'#{M}:{wood}_{kind}s', 'result': {'id': item(wood, ns, d, kind), 'count': 1}})
     names = [f'{M}:{n}' for _, n in made[kind]]
     for t in ('block', 'item'): merge(f'{D}/minecraft/tags/{t}/wooden_{kind}s.json', names)
     merge(f'{D}/minecraft/tags/item/non_flammable_wood.json', [f'{M}:{n}' for x, n in made[kind] if x in FIREPROOF])

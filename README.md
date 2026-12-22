@@ -36,6 +36,13 @@ forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 | Fruit and nuts | `registry/ModFoods`, icons `tools/art/draw_foods.py` |
 | Catkins and cones | `block/PendantBlock`, textures `tools/art/draw_pendants.py` |
 
+**Switching things off.** Every feature has a switch in `treemendous-common.toml`: each tree species, fallen trees, fruit,
+thin limbs, leafy branches, twigs, hanging roots, catkins and cones, branch recipes, door styles, trapdoor styles, and a list
+of woods whose trees get no branches (`excludedWoods`). Off means it stops generating, dropping, being craftable and being
+listed in creative. Blocks are never unregistered, so nothing already placed in a world disappears. Recipes and loot read
+the switches through `treemendous:config` conditions (`data/`). A new feature needs a switch too, and a case in
+`SwitchTests`.
+
 **Climate placement.** One feature is added to every overworld biome. Our trees mix into woodland that is already
 there: each try succeeds in proportion to the leaf cover around the spot, so open plains and deserts stay open and a
 forest gets roughly one of ours for every ten of its own. At each spot it reads temperature (biome value,
@@ -99,8 +106,6 @@ Tree feller notes (read from source, not tested in game): FallingTree, Tree Harv
 Mining, Veinminer (with its Logs preset) and Falling Trees should fell converted trees. Some charge 1 durability per
 branch. In FallingTree, hit the trunk: hitting a branch only takes the connected branches. Profet's Timber drops limbs
 of vanilla trees a moment later instead of with the trunk.
-
-Banyan is registered but has no worldgen on purpose.
 
 ## Wood products
 House rules: **only add**. Never change, replace or remove a vanilla or other mod's recipe, and never hide their items.

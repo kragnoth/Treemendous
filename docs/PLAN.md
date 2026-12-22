@@ -49,8 +49,7 @@ Later
 - Try the real Abnormals mods once they have a 26.1.2 version.
 - Oh The Trees You'll Grow, Twilight Forest and Regions Unexplored should work through the same hook; none was run.
 - Regions Unexplored already puts its own small branches on trees, so its trees may look crowded with ours.
-- Dynamic Trees cancels vanilla-type tree features, ours included. Listing our placed features in its tag
-  `dynamictrees:feature_canceller_exclusions` should fix that (from its source, untested).
+- Dynamic Trees cancels vanilla-type tree features; our climate trees are listed in its exclusion tag, untested in game.
 
 Design
 - **Finding pairs:** blocks are registered before tags load, so tags cannot be used. Match by block type and name, with a

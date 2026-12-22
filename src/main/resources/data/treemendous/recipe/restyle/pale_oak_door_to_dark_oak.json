@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:pale_oak_doors","result":{"id":"treemendous:pale_oak_dark_oak_style_door","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"doorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:pale_oak_doors","result":{"id":"treemendous:pale_oak_dark_oak_style_door","count":1}}

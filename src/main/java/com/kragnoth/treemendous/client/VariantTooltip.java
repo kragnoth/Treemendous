@@ -18,7 +18,7 @@ import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 public record VariantTooltip(List<ItemStack> stacks) implements TooltipComponent {
     static void gather(final RenderTooltipEvent.GatherComponents event) {
         StyledBlocks.Group group = StyledBlocks.groupOf(event.getItemStack().getItem());
-        if (group == null) {
+        if (group == null || !group.isOn()) {
             return;
         }
         if (!Minecraft.getInstance().hasShiftDown()) {

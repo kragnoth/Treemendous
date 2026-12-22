@@ -99,6 +99,7 @@ public final class TreeGameTests {
             }
             helper.register(Treemendous.id("modded_blocks"), (Consumer<GameTestHelper>) ModdedBlockTests::check);
             OddTreeTests.TESTS.forEach((name, test) -> helper.register(Treemendous.id(name), test));
+            SwitchTests.TESTS.forEach((name, test) -> helper.register(Treemendous.id(name), test));
         });
     }
 
@@ -111,6 +112,7 @@ public final class TreeGameTests {
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
         }
         List<String> others = new ArrayList<>(OddTreeTests.TESTS.keySet());
+        others.addAll(SwitchTests.TESTS.keySet());
         others.add("modded_blocks");
         for (int i = 0; i < MODDED_LANES; i++) {
             others.add("modded_" + i);

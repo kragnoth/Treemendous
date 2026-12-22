@@ -39,19 +39,21 @@ for wood in WOODS:
         fruit = json.loads(json.dumps(apple[0]).replace('minecraft:apple', f'{M}:{FRUIT[wood]}'))
         for c in fruit['entries'][0]['conditions']:
             if c['condition'] == 'minecraft:table_bonus': c['chances'] = [0.03, 0.035, 0.04, 0.05, 0.08]
+        fruit['entries'][0]['conditions'].insert(0, {'condition': f'{M}:config', 'switch': 'fruit'})
         o['pools'].append(fruit)
     w(p, o)
 
 # ---- branches: always the wood's own log, so no new items pile up. Twigs need shears.
 def pool(item): return {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': item}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]}
 vine = open(f'{V}/loot_table/blocks/vine.json').read()
+ON = lambda switch: {'neoforge:conditions': [{'type': f'{M}:config', 'switch': switch}]}   # see Config.java
 allw = [(x, M) for x in WOODS] + [(x, 'minecraft') for x in VANILLA]
 for wood, ns in allw:
     for b in ('branch', 'leafy_branch'): w(f'{M}/loot_table/blocks/{wood}_{b}.json', pool(f'{ns}:{wood}_log'))
     w(f'{M}/loot_table/blocks/{wood}_twigs.json', json.loads(vine.replace('minecraft:blocks/vine', f'{M}:blocks/{wood}_twigs').replace('"minecraft:vine"', f'"{M}:{wood}_twigs"')))
     # one log makes one branch and one branch drops one log: decorating is free, duping is impossible
-    w(f'{M}/recipe/{wood}_branch.json', {'type': 'minecraft:stonecutting', 'ingredient': f'{ns}:{wood}_log', 'result': {'id': f'{M}:{wood}_branch', 'count': 1}})
-    w(f'{M}/recipe/{wood}_leafy_branch.json', {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'ingredients': [f'{M}:{wood}_branch', f'{ns}:{wood}_leaves'], 'result': {'id': f'{M}:{wood}_leafy_branch', 'count': 1}})
+    w(f'{M}/recipe/{wood}_branch.json', {**ON('branchRecipes'), 'type': 'minecraft:stonecutting', 'ingredient': f'{ns}:{wood}_log', 'result': {'id': f'{M}:{wood}_branch', 'count': 1}})
+    w(f'{M}/recipe/{wood}_leafy_branch.json', {**ON('branchRecipes'), 'type': 'minecraft:crafting_shapeless', 'category': 'building', 'ingredients': [f'{M}:{wood}_branch', f'{ns}:{wood}_leaves'], 'result': {'id': f'{M}:{wood}_leafy_branch', 'count': 1}})
 
 # ---- tags: wherever vanilla lists oak, list ours
 tags = {}
@@ -159,10 +161,8 @@ for wood, (lo, hi) in FALLEN_LENGTH.items():
         'stump_decorators': [{'type': 'minecraft:trunk_vine'}] if wood in VINY else [], 'log_decorators': [MUSHROOMS]}})
 
 def standing_or_fallen(wood):
-    tree = {'feature': f'{M}:{wood}', 'placement': []}
     if wood not in FALLEN_LENGTH: return f'{M}:{wood}'
-    return {'type': 'minecraft:random_selector', 'config': {'default': tree,
-        'features': [{'chance': FALLEN, 'feature': {'feature': f'{M}:fallen_{wood}', 'placement': []}}]}}
+    return {'type': f'{M}:fallen_or_standing', 'config': {'standing': f'{M}:{wood}', 'fallen': f'{M}:fallen_{wood}', 'fallen_chance': FALLEN}}
 
 def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0, snow=False):
     survives = {'type': 'minecraft:would_survive', 'state': {'Name': f'{M}:{wood}_sapling', 'Properties': {'stage': '0'}}}
@@ -175,7 +175,7 @@ def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0, snow=False):
         if snow: where.append({'type': 'minecraft:environment_scan', 'direction_of_search': 'up', 'max_steps': 8,
             'target_condition': {'type': 'minecraft:not', 'predicate': {'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:powder_snow'}}})
         where.append({'type': 'minecraft:block_predicate_filter', 'predicate': survives})
-    o = {'feature': {'feature': standing_or_fallen(wood), 'placement': where}, 'temperature': [float(x) for x in t], 'wetness': [float(x) for x in wet], 'near_water': near, 'weight': weight}
+    o = {'name': wood, 'feature': {'feature': standing_or_fallen(wood), 'placement': where}, 'temperature': [float(x) for x in t], 'wetness': [float(x) for x in wet], 'near_water': near, 'weight': weight}
     if alt: o['altitude'] = [float(x) for x in alt]
     return o
 w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_trees', 'config': {'density': 0.6, 'excluded_biomes': f'#{M}:no_climate_trees', 'species': [

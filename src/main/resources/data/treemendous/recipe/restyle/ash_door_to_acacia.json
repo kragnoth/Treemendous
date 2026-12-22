@@ -1,1 +1,1 @@
-{"type":"minecraft:stonecutting","ingredient":"#treemendous:ash_doors","result":{"id":"treemendous:ash_acacia_style_door","count":1}}
+{"neoforge:conditions":[{"type":"treemendous:config","switch":"doorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:ash_doors","result":{"id":"treemendous:ash_acacia_style_door","count":1}}

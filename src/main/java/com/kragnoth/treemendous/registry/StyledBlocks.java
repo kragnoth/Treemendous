@@ -1,11 +1,13 @@
 package com.kragnoth.treemendous.registry;
 
+import com.kragnoth.treemendous.Config;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -29,11 +31,18 @@ public final class StyledBlocks {
     public static final class Group {
         public final String design;
         public final Supplier<? extends Block> base;
+        private final boolean doors;
         private final List<Supplier<? extends Block>> variants = new ArrayList<>();
 
-        private Group(final String design, final Supplier<? extends Block> base) {
+        private Group(final String design, final boolean doors, final Supplier<? extends Block> base) {
+            this.doors = doors;
             this.design = design;
             this.base = base;
+        }
+
+        /** Whether the config offers these designs. */
+        public boolean isOn() {
+            return (this.doors ? Config.DOOR_STYLES : Config.TRAPDOOR_STYLES).get();
         }
 
         /** Our blocks in this group. The base is not included. */
@@ -64,8 +73,8 @@ public final class StyledBlocks {
             WOODS.add(new Wood(wood.name, "oak", wood.woodType.setType(), wood.door, wood.trapdoor));
         }
         for (Wood design : designs) {
-            Group doors = new Group(design.name, design.door);
-            Group trapdoors = new Group(design.name, design.trapdoor);
+            Group doors = new Group(design.name, true, design.door);
+            Group trapdoors = new Group(design.name, false, design.trapdoor);
             for (Wood wood : WOODS) {
                 if (wood == design) {
                     continue;
@@ -113,9 +122,14 @@ public final class StyledBlocks {
         return map.get(item);
     }
 
+    /** A design in another wood, as opposed to a wood's normal door. */
+    public static boolean isStyled(final Item item) {
+        return BuiltInRegistries.ITEM.getKey(item).getPath().contains("_style_");
+    }
+
     /** True for our blocks that lists fold into the group's vanilla original. Never true for another mod's item. */
     public static boolean isFolded(final Item item) {
         Group group = groupOf(item);
-        return group != null && group.base.get().asItem() != item;
+        return group != null && group.isOn() && group.base.get().asItem() != item;
     }
 }
