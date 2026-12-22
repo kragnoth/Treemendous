@@ -13,15 +13,44 @@
               "max_water_depth": 0
             },
             {
+              "type": "minecraft:environment_scan",
+              "direction_of_search": "up",
+              "max_steps": 8,
+              "target_condition": {
+                "type": "minecraft:not",
+                "predicate": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "minecraft:powder_snow"
+                }
+              }
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
-                "type": "minecraft:would_survive",
-                "state": {
-                  "Name": "treemendous:hemlock_sapling",
-                  "Properties": {
-                    "stage": "0"
+                "type": "minecraft:any_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:would_survive",
+                    "state": {
+                      "Name": "treemendous:hemlock_sapling",
+                      "Properties": {
+                        "stage": "0"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": [
+                      "minecraft:snow_block",
+                      "minecraft:powder_snow"
+                    ],
+                    "offset": [
+                      0,
+                      -1,
+                      0
+                    ]
                   }
-                }
+                ]
               }
             }
           ]
@@ -112,15 +141,44 @@
               "max_water_depth": 0
             },
             {
+              "type": "minecraft:environment_scan",
+              "direction_of_search": "up",
+              "max_steps": 8,
+              "target_condition": {
+                "type": "minecraft:not",
+                "predicate": {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": "minecraft:powder_snow"
+                }
+              }
+            },
+            {
               "type": "minecraft:block_predicate_filter",
               "predicate": {
-                "type": "minecraft:would_survive",
-                "state": {
-                  "Name": "treemendous:rowan_sapling",
-                  "Properties": {
-                    "stage": "0"
+                "type": "minecraft:any_of",
+                "predicates": [
+                  {
+                    "type": "minecraft:would_survive",
+                    "state": {
+                      "Name": "treemendous:rowan_sapling",
+                      "Properties": {
+                        "stage": "0"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": [
+                      "minecraft:snow_block",
+                      "minecraft:powder_snow"
+                    ],
+                    "offset": [
+                      0,
+                      -1,
+                      0
+                    ]
                   }
-                }
+                ]
               }
             }
           ]
@@ -408,7 +466,7 @@
           2.0
         ],
         "wetness": [
-          0.3,
+          0.15,
           1.0
         ],
         "near_water": 0,

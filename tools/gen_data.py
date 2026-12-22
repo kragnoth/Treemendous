@@ -116,20 +116,27 @@ tree('yew', (6, 1, 0), blob((2, 3), 4, 2, .25), (4, 5), (3, 3), .45, .7, width=2
 # wade: how deep a water the tree may stand in, like vanilla's swamp oaks (2). The shared placement below lets anything
 # up to 2 deep through, so every species filters for itself. A wading tree scans down through the water to the bed
 # (not the OCEAN_FLOOR heightmap: leaves block it, so under a canopy it would plant the tree on the leaves).
-def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0):
+# snow: may also stand on snow blocks and powder snow, as vanilla's grove spruces do (placed_feature/spruce_on_snow):
+# climb out of powder snow first. A sapling would not survive there, but a grown tree does.
+def sp(wood, t, wet, near=0, weight=1, alt=None, wade=0, snow=False):
     survives = {'type': 'minecraft:would_survive', 'state': {'Name': f'{M}:{wood}_sapling', 'Properties': {'stage': '0'}}}
+    if snow: survives = {'type': 'minecraft:any_of', 'predicates': [survives, {'type': 'minecraft:matching_blocks',
+        'blocks': ['minecraft:snow_block', 'minecraft:powder_snow'], 'offset': [0, -1, 0]}]}
     where = [{'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': wade}]
     if wade: where.append({'type': 'minecraft:environment_scan', 'direction_of_search': 'down', 'max_steps': wade + 1,
         'target_condition': survives, 'allowed_search_condition': {'type': 'minecraft:replaceable'}})
-    else: where.append({'type': 'minecraft:block_predicate_filter', 'predicate': survives})
+    else:
+        if snow: where.append({'type': 'minecraft:environment_scan', 'direction_of_search': 'up', 'max_steps': 8,
+            'target_condition': {'type': 'minecraft:not', 'predicate': {'type': 'minecraft:matching_blocks', 'blocks': 'minecraft:powder_snow'}}})
+        where.append({'type': 'minecraft:block_predicate_filter', 'predicate': survives})
     o = {'feature': {'feature': f'{M}:{wood}', 'placement': where}, 'temperature': [float(x) for x in t], 'wetness': [float(x) for x in wet], 'near_water': near, 'weight': weight}
     if alt: o['altitude'] = [float(x) for x in alt]
     return o
 w(f'{M}/worldgen/configured_feature/climate_trees.json', {'type': f'{M}:climate_trees', 'config': {'density': 0.6, 'excluded_biomes': f'#{M}:no_climate_trees', 'species': [
-    sp('hemlock', (-.6, .45), (.4, 1), weight=1.2), sp('cedar', (.2, .6), (.35, .75)), sp('yew', (.2, .7), (.55, 1), weight=.4),
-    sp('rowan', (-.6, .6), (.35, .9), weight=.7, alt=(60, 220)), sp('alder', (-.5, .85), (.5, 1), .85, 1.5, wade=2), sp('willow', (.5, .95), (.5, 1), .95, 2, wade=2),
+    sp('hemlock', (-.6, .45), (.4, 1), weight=1.2, snow=True), sp('cedar', (.2, .6), (.35, .75)), sp('yew', (.2, .7), (.55, 1), weight=.4),
+    sp('rowan', (-.6, .6), (.35, .9), weight=.7, alt=(60, 220), snow=True), sp('alder', (-.5, .85), (.5, 1), .85, 1.5, wade=2), sp('willow', (.5, .95), (.5, 1), .95, 2, wade=2),
     sp('ash', (.4, .85), (.45, .85)), sp('hazel', (.45, .85), (.4, .8), weight=.9), sp('elder', (.5, .9), (.4, .85), weight=.6),
-    sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 2.0), (.3, 1)),
+    sp('blackthorn', (.5, 1), (.25, .5), weight=.8), sp('poplar', (.3, .85), (.3, .65), .3, .7), sp('ebony', (.9, 2.0), (.15, 1)),
     # Ficus benghalensis: frost-free India, monsoon forest to dry plains, so jungle (.95) to savanna (2.0, wetness 0-.4)
     sp('banyan', (.9, 2.0), (.2, 1), weight=.5)]}})
 w(f'{M}/worldgen/placed_feature/climate_trees.json', {'feature': f'{M}:climate_trees', 'placement': [{'type': 'minecraft:count', 'count': 4}, {'type': 'minecraft:in_square'},
