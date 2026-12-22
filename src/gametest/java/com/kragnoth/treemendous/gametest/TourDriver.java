@@ -133,7 +133,13 @@ public final class TourDriver {
             mc.options.pauseOnLostFocus = false;
             mc.options.hideGui = true;
             mc.options.renderDistance().set(12);
-            this.plan();
+            if (System.getProperty("treemendous.glamour", "").isEmpty()) {
+                this.plan();
+            } else {
+                mc.options.renderDistance().set(10);
+                mc.options.fov().set(55);
+                this.glamour(System.getProperty("treemendous.glamour"));
+            }
         }
         Step step = this.steps.peekFirst();
         if (step == null) {
@@ -241,12 +247,177 @@ public final class TourDriver {
         return found == null ? null : found.getFirst();
     }
 
+    // ---- glamour shots: a small grove planted in a clearing of a biome the trees suit
+
+    private record Scene(String name, ResourceKey<Biome> biome, int time, List<String> trees) {}
+
+    private static final List<Scene> SCENES = List.of(
+        new Scene("olive", Biomes.SAVANNA, 1500, List.of("olive", "olive", "olive", "olive", "olive")),
+        new Scene("aspen", Biomes.BIRCH_FOREST, 2500, List.of("aspen", "aspen", "aspen", "aspen", "rowan")),
+        new Scene("silverbell", Biomes.FLOWER_FOREST, 1500, List.of("silverbell", "silverbell", "silverbell", "ash", "silverbell")),
+        new Scene("ironwood", Biomes.FOREST, 2500, List.of("ironwood", "ironwood", "hazel", "ironwood", "ironwood")),
+        new Scene("willow", Biomes.SWAMP, 5500, List.of("willow", "alder", "willow", "alder", "willow")),
+        new Scene("ash_yew", Biomes.FOREST, 1500, List.of("ash", "yew", "ash", "yew", "ash")),
+        new Scene("sunset", Biomes.PLAINS, 12100, List.of("aspen", "silverbell", "olive", "ironwood", "aspen")));
+    /** Where the trees stand, from the middle of the clearing. The camera looks west, with the morning sun behind it. */
+    private static final int[][] GROVE = {{0, 0}, {-9, 10}, {-8, -10}, {-18, 2}, {1, -17}};
+
+    private void glamour(final String wanted) {
+        this.steps.add(command("gamemode spectator @p"));
+        this.steps.add(command("weather clear 1000000"));
+        this.steps.add(command("gamerule minecraft:advance_time false"));
+        for (Scene scene : SCENES) {
+            if (!wanted.equals("all") && !List.of(wanted.split(",")).contains(scene.name)) {
+                continue;
+            }
+            this.steps.add(this.onServer(() -> locate(scene.biome, BlockPos.ZERO), near -> near == null ? List.of() : List.of(
+                command("time set " + scene.time),
+                teleport(near.getX() + 0.5, 160, near.getZ() + 0.5, 90, 40),
+                this.waitForChunks(near.getX() - 112, near.getZ() - 112, near.getX() + 112, near.getZ() + 112),
+                this.onServer(() -> clearing(scene.biome, near), at -> this.pose(scene, at)))));
+        }
+        this.steps.add(() -> {
+            LOGGER.info("[tour] done");
+            Minecraft.getInstance().stop();
+            return true;
+        });
+    }
+
+    /** The flattest dry, treeless grass around, on the ground. */
+    private static BlockPos clearing(final ResourceKey<Biome> biome, final BlockPos near) {
+        ServerLevel level = server().overworld();
+        BlockPos best = near;
+        double bestCost = Double.MAX_VALUE;
+        for (int x = near.getX() - 72; x <= near.getX() + 72; x += 4) {
+            for (int z = near.getZ() - 72; z <= near.getZ() + 72; z += 4) {
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                double cost = level.getBiome(new BlockPos(x, y, z)).is(biome) ? 0 : 200;
+                for (int dx = -20; dx <= 20; dx += 2) {
+                    for (int dz = -18; dz <= 18; dz += 2) {
+                        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz);
+                        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz);
+                        cost += Math.min(6, Math.abs(ground - y)) + (top != ground ? 4 : 0)
+                            + (level.getBlockState(new BlockPos(x + dx, ground - 1, z + dz)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) ? 0 : 12);
+                    }
+                }
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    best = new BlockPos(x, y, z);
+                }
+            }
+        }
+        LOGGER.info("[tour] clearing at {} cost {}", best.toShortString(), bestCost);
+        return best;
+    }
+
+    private List<Step> pose(final Scene scene, final BlockPos at) {
+        ServerLevel level = server().overworld();
+        List<Step> out = new ArrayList<>();
+        out.add(this.onServer(() -> clearWildTrees(at), n -> List.of()));
+        for (int i = 0; i < scene.trees.size(); i++) {
+            int x = at.getX() + GROVE[i][0];
+            int z = at.getZ() + GROVE[i][1];
+            String tree = scene.trees.get(i);
+            out.add(this.onServer(() -> level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), y -> !level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty() ? List.of() : List.of(
+                command(String.format(Locale.ROOT, "place feature treemendous:%s %d %d %d", tree, x, y, z)))));
+        }
+        out.add(waitTicks(40));
+        // distance, height of the camera and of the spot it looks at
+        double[][] views = {{22, 4, 6}, {13, 2.2, 5.5}, {5, 1.4, 4.5}, {4, 1.9, 0.7}};
+        String[] names = {"wide", "hero", "under", "roots"};
+        for (int i = 0; i < views.length; i++) {
+            if (i == 3 && !scene.name.equals("willow")) {
+                continue;
+            }
+            double[] view = views[i];
+            String name = scene.name + "_" + names[i];
+            out.add(this.onServer(() -> camera(at, view), c -> List.of(
+                this.onServer(() -> trimGrass(BlockPos.containing(c[0], c[1], c[2])), n -> List.of()),
+                teleport(c[0], c[1], c[2], (float) c[3], (float) c[4]), waitClient(at, 96), waitRendered(100, 1200), this.shot(name))));
+        }
+        return out;
+    }
+
+    /** Takes out the trees that already stand on the set, whole where they reach over its edge. */
+    private static int clearWildTrees(final BlockPos at) {
+        ServerLevel level = server().overworld();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> seen = new HashSet<>();
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-22, -6, -24), at.offset(28, 32, 24))) {
+            if (level.getBlockState(pos).is(BlockTags.LOGS)) {
+                queue.add(pos.immutable());
+                seen.add(pos.immutable());
+            }
+        }
+        // all wood of those trees first, however far it reaches, then the leaves that hung on it
+        for (boolean leaves : new boolean[] {false, true}) {
+            queue.addAll(leaves ? seen : Set.of());
+            for (int depth = 0; !queue.isEmpty() && (!leaves || depth < 7); depth++) {
+                for (int left = queue.size(); left > 0; left--) {
+                    BlockPos pos = queue.remove();
+                    for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                        if (level.getBlockState(near).is(leaves ? BlockTags.LEAVES : BlockTags.LOGS) && near.distManhattan(at) < 160 && seen.add(near.immutable())) {
+                            queue.add(near.immutable());
+                        }
+                    }
+                }
+            }
+            queue.clear();
+        }
+        for (BlockPos pos : seen) {
+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+        server().getCommands().performPrefixedCommand(server().createCommandSourceStack().withSuppressedOutput(), "kill @e[type=item]");
+        return seen.size();
+    }
+
+    private static int trimGrass(final BlockPos eye) {
+        ServerLevel level = server().overworld();
+        for (BlockPos pos : BlockPos.betweenClosed(eye.offset(-5, -5, -5), eye.offset(5, 3, 5))) {
+            BlockState state = level.getBlockState(pos);
+            if (!state.isAir() && state.canBeReplaced() && state.getFluidState().isEmpty()) {
+                level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        return 0;
+    }
+
+    /** The spot in an arc east of the grove with the clearest view of the first tree. */
+    private static double[] camera(final BlockPos at, final double[] view) {
+        ServerLevel level = server().overworld();
+        double[] best = null;
+        double bestCost = Double.MAX_VALUE;
+        for (int degrees = -60; degrees <= 60; degrees += 10) {
+            double x = at.getX() + 0.5 + view[0] * Math.cos(Math.toRadians(degrees));
+            double z = at.getZ() + 0.5 + view[0] * Math.sin(Math.toRadians(degrees));
+            double eye = Math.max(at.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z))) + view[1];
+            double dx = at.getX() + 0.5 - x;
+            double dy = at.getY() + view[2] - eye;
+            double dz = at.getZ() + 0.5 - z;
+            double cost = Math.abs(degrees) * 0.02;
+            for (int side = -2; side <= 2; side++) { // a fan of rays, stopping short of the tree itself
+                for (double t = 0; t < 0.75; t += 0.03) {
+                    double spread = side * 0.12 * view[0] * t;
+                    BlockPos p = BlockPos.containing(x + dx * t - dz / view[0] * spread, eye + dy * t, z + dz * t + dx / view[0] * spread);
+                    cost += level.getBlockState(p).isAir() ? 0 : t < 0.2 ? 5 : 1;
+                }
+            }
+            if (cost < bestCost) {
+                bestCost = cost;
+                double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+                double pitch = -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+                best = new double[] {x, eye - 1.62, z, yaw, pitch};
+            }
+        }
+        return best;
+    }
+
     // ---- 1. every tree on a sky platform
 
     private List<Step> lineup(final BlockPos plains) {
         List<String> ours = WoodSet.ALL.stream().map(w -> Treemendous.MOD_ID + ":" + w.name).toList();
         List<String> vanilla = VANILLA_TREES.stream().map(n -> "minecraft:" + n).toList();
-        List<String> fallen = List.of("alder", "ash", "banyan", "cedar", "ebony", "hemlock", "poplar", "rowan", "willow", "yew").stream()
+        List<String> fallen = List.of("alder", "ash", "aspen", "banyan", "cedar", "ebony", "hemlock", "ironwood", "poplar", "rowan", "silverbell", "willow", "yew").stream()
             .map(n -> Treemendous.MOD_ID + ":fallen_" + n).toList();
         int x0 = plains.getX();
         int z0 = plains.getZ();

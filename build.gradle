@@ -32,6 +32,7 @@ neoForge {
             client()
             sourceSet = sourceSets.gametest
             systemProperty 'treemendous.tour', 'true'
+            systemProperty 'treemendous.glamour', providers.gradleProperty('glamour').getOrElse('')   // -Pglamour=all or scene names
             systemProperty 'treemendous.tourTemplate', providers.gradleProperty('tour_template').getOrElse('New World (1)')
             programArguments.addAll('--quickPlaySingleplayer', 'treemendous_tour', '--width', '1920', '--height', '1080')
         }

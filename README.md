@@ -22,6 +22,9 @@ tree on a sky platform, visits each overworld biome and counts its trees by spec
 `run/saves/New World (1)`; set `TOUR_TEMPLATE` to use another save. In the first full tour, our trees are 8-23% of trees in
 forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 
+Photos: `./gradlew runTour -Pglamour=all` (or scene names such as `olive,willow`) plants a small grove in a clearing of a
+biome that suits it and photographs it from a few sides. It also works without a GPU, under `xvfb-run` with Mesa's llvmpipe.
+
 ## How it fits together
 | Part | Where |
 |---|---|
