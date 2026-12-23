@@ -2,9 +2,12 @@ package com.kragnoth.treemendous.gametest;
 
 import com.kragnoth.treemendous.Treemendous;
 import com.kragnoth.treemendous.block.BranchBlock;
+import com.kragnoth.treemendous.registry.BranchSet;
 import com.kragnoth.treemendous.worldgen.TreeConverter;
 import com.mojang.serialization.Codec;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +15,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -37,7 +41,9 @@ final class OddTreeTests {
         "odd_feature_class", OddTreeTests::otherFeatureClass,
         "odd_fallen_log", OddTreeTests::fallenLog,
         "odd_tree_inside_feature", OddTreeTests::treeInsideFeature,
-        "odd_felled_beside_another", OddTreeTests::felledBesideAnother);
+        "odd_felled_beside_another", OddTreeTests::felledBesideAnother,
+        "odd_felled_by_timber", OddTreeTests::felledByTimber,
+        "odd_timber_spares_neighbour", OddTreeTests::timberSparesNeighbour);
 
     private static final Identifier OWN_TREE = Treemendous.id("test_own_tree");
     private static final Identifier FALLEN = Treemendous.id("test_fallen_log");
@@ -150,6 +156,86 @@ final class OddTreeTests {
             }
             test.succeed();
         });
+    }
+
+    /**
+     * Profet's Timber must fell a tree whose crown hangs on our branches alone, for every wood we have branches for.
+     * Leaves touching the trunk would hide the problem, so there are none here.
+     */
+    private static void felledByTimber(final GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        List<BranchSet> sets = new ArrayList<>(BranchSet.ALL);
+        sets.addAll(BranchSet.MODDED);
+        List<String> refused = new ArrayList<>();
+        try {
+            Class<?> scan = Class.forName("io.github.profetgit.vanillatimber.server.TreeScan");
+            Method method = scan.getMethod("scan", ServerLevel.class, BlockPos.class, BlockState.class, float.class);
+            for (BranchSet set : sets) {
+                if (set.style == BranchSet.Style.SHRUB) {
+                    continue; // no log to chop
+                }
+                BlockPos base = start(test);
+                Map<BlockPos, BlockState> tree = new HashMap<>();
+                tree.put(base.below(), Blocks.DIRT.defaultBlockState());
+                BlockState log = set.log.get().defaultBlockState();
+                for (int y = 0; y < 5; y++) {
+                    tree.put(base.above(y), log);
+                }
+                tree.put(base.offset(1, 4, 0), set.branch.get().defaultBlockState());
+                tree.put(base.offset(2, 4, 0), set.branch.get().defaultBlockState());
+                tree.put(base.offset(2, 5, 0), set.branch.get().defaultBlockState());
+                tree.put(base.offset(3, 5, 0), set.leafyBranch.get().defaultBlockState());
+                for (int x = 2; x <= 5; x++) {
+                    for (int z = -1; z <= 1; z++) {
+                        tree.put(base.offset(x, 6, z), set.leaves.get().defaultBlockState());
+                        tree.putIfAbsent(base.offset(x, 5, z), set.leaves.get().defaultBlockState());
+                    }
+                }
+                // twigs under two limbs: taken for ground, they would turn the crown into a second and third tree
+                tree.put(base.offset(3, 4, 0), set.twigs.get().defaultBlockState());
+                tree.put(base.offset(5, 5, 1), set.leafyBranch.get().defaultBlockState());
+                tree.put(base.offset(4, 5, 0), set.leafyBranch.get().defaultBlockState());
+                tree.put(base.offset(5, 4, 1), set.twigs.get().defaultBlockState());
+                tree.forEach((pos, state) -> level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+                level.setBlock(base, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                if (method.invoke(null, level, base, log, 0F) == null) {
+                    refused.add(set.name + " (" + scan.getField("why").get(null) + ")");
+                }
+                tree.keySet().forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Profet's Timber changed or is missing", e);
+        }
+        test.assertTrue(refused.isEmpty(), "Timber refuses " + refused);
+        test.succeed();
+    }
+
+    /** Timber must not take another wood's limbs, and must know a wood by its stripped log, its bark block and its branches. */
+    private static void timberSparesNeighbour(final GameTestHelper test) {
+        try {
+            Method method = Class.forName("io.github.profetgit.vanillatimber.server.Wood").getDeclaredMethod("sameWood", Block.class, BlockState.class);
+            method.setAccessible(true);
+            List<String> wrong = new ArrayList<>();
+            for (BranchSet tree : BranchSet.ALL) {
+                Identifier log = BuiltInRegistries.BLOCK.getKey(tree.log.get());
+                for (String path : List.of(log.getPath(), "stripped_" + log.getPath(), log.getPath().replace("_log", "_wood"), tree.name + "_branch", tree.name + "_leafy_branch")) {
+                    Identifier id = path.endsWith("_branch") ? Treemendous.id(path) : log.withPath(path);
+                    test.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), "no block " + id);
+                    Block trunk = BuiltInRegistries.BLOCK.getValue(id);
+                    for (BranchSet other : BranchSet.ALL) {
+                        for (BranchBlock branch : List.of(other.branch.get(), other.leafyBranch.get())) {
+                            if ((boolean) method.invoke(null, trunk, branch.defaultBlockState()) != (tree == other)) {
+                                wrong.add(id + " with " + BuiltInRegistries.BLOCK.getKey(branch));
+                            }
+                        }
+                    }
+                }
+            }
+            test.assertTrue(wrong.isEmpty(), wrong.size() + " wrong answers, e.g. " + wrong.stream().limit(5).toList());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Profet's Timber changed or is missing", e);
+        }
+        test.succeed();
     }
 
     private static BlockPos start(final GameTestHelper test) {

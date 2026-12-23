@@ -87,6 +87,8 @@ tag('minecraft/tags/block/mineable/hoe.json', *T)
 tag('minecraft/tags/block/sword_efficient.json', *T)
 # pendants (catkins, cones): like twigs, shears to keep them, and nothing stops a tree growing through them
 PEND = [f'{M}:{x}' for x in ('hazel_catkins', 'alder_catkins', 'hemlock_cones', 'silverbells')]
+# Profet's Timber: a branch above these is not another tree's trunk, and a falling tree sweeps through them as through leaves
+tag('timber/tags/block/passable.json', *L, *T, *PEND)
 for x in PEND:
     w(f'{M}/loot_table/blocks/{x.split(":")[1]}.json', json.loads(vine.replace('minecraft:blocks/vine', f'{M}:blocks/{x.split(":")[1]}').replace('"minecraft:vine"', f'"{x}"')))
 tag('minecraft/tags/block/mineable/hoe.json', *PEND)

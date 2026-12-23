@@ -237,6 +237,7 @@ public final class GeneratedPack implements PackResources {
             rewrite(files, DATA + "recipe/oak_leafy_branch.json", recipe(leafy), NS + ":oak_branch", branch.toString(),
                 "minecraft:oak_leaves", leaves.toString(), NS + ":oak_leafy_branch", leafy.toString());
             tagBranch(tags, leafy, log);
+            tags.add("timber", "passable", leafy);
             tags.add(NS, "leafy_branches", leafy); // deliberately not in #minecraft:leaves, see BranchBlock.LEAFY_BRANCHES
 
             Identifier twigs = id(set.twigs.get());
@@ -246,6 +247,7 @@ public final class GeneratedPack implements PackResources {
                 for (String tag : new String[] {"mineable/hoe", "sword_efficient", "replaceable_by_trees"}) {
                     tags.add("minecraft", tag, twigs);
                 }
+                tags.add("timber", "passable", twigs); // else the branch above them counts as another tree's trunk
                 compostables.add(twigs.toString(), JsonParser.parseString("{\"chance\":0.3}"));
             }
         }

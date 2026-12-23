@@ -7,6 +7,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
@@ -88,6 +90,32 @@ public final class BranchSet {
     public static @Nullable BranchSet forPair(final Block log, final Block leaves) {
         Index at = index();
         return at.byPair.getOrDefault(at.variants.getOrDefault(log, log), Map.of()).get(leaves);
+    }
+
+    /**
+     * Whether {@code branch} is the bare or a leafy branch of the wood {@code trunk} is made of. The trunk can be a log,
+     * its wood or stripped form, or a branch itself (shrubs, or a limb being chopped).
+     */
+    public static boolean isBranchOf(final Block trunk, final Block branch) {
+        Index at = index();
+        if (trunk instanceof BranchBlock) {
+            return trunk == branch || at.byPair.values().stream().anyMatch(sets -> has(sets, trunk) && has(sets, branch));
+        }
+        Block log = at.variants.getOrDefault(trunk, trunk);
+        if (!at.byPair.containsKey(log)) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(trunk);
+            log = BuiltInRegistries.BLOCK.getValue(id.withPath(path -> path.replaceFirst("^stripped_", "").replaceFirst("_wood$", "_log")));
+        }
+        return has(at.byPair.getOrDefault(log, Map.of()), branch);
+    }
+
+    private static boolean has(final Map<Block, BranchSet> sets, final Block branch) {
+        for (BranchSet set : sets.values()) {
+            if (set.branch.get() == branch || set.leafyBranch.get() == branch) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Index index() {

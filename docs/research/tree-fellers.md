@@ -77,7 +77,9 @@ All readers remove the block in the same tick they drop it (or skip a position w
 ### Profet's Timber (`Wood`, `TreeScan`, `TreeType`, `Support`)
 - Built with branch blocks in mind: a block named `<wood>_branch`, or in `#timber:branches`, joins the trunk, but **only when it has the same mod namespace as the log**.
 - Our woods: `ash_branch` joins by name; `ash_leafy_branch` does not (read as wood "ash_leafy") until it is in `#timber:branches`.
-- Vanilla woods: `treemendous:oak_branch` can never join `minecraft:oak_log`. The rule that collects things hanging on a tree skips anything in the logs tag, so these limbs stay for a moment and pop through our support check. Leaves at distance 1 from a limb can also stay until they decay.
+- Vanilla and modded woods: the namespace rule keeps `treemendous:oak_branch` from joining `minecraft:oak_log`. Then Timber sees a bare pole and refuses to fell the tree unless leaves touch the trunk itself (24 of 58 acacias in one savanna). `mixin/timber/WoodMixin` answers "same wood" for our branches; test `odd_felled_by_timber`.
+- Any block it does not know counts as ground, and a branch above ground starts another tree. Twigs and pendants are in `#timber:passable` (part of `not_ground`) for that; with the leafy branches there too, a falling tree sweeps through a neighbour's crown.
+- `Wood.sameWood` takes everything in `#timber:branches` for a log of the same namespace, so our ash used to take our oak's limbs. The mixin answers no for the wrong wood; test `odd_timber_spares_neighbour`.
 - Natural leaves require a `persistent` property, so leafy branches are not counted as crown.
 - Twigs are collected and fall with the tree, because it asks `canSurvive` against a read-only view. Our `canSurvive` only uses block states, so it works there.
 - Enchanted Timber only gates Timber on the enchantment.

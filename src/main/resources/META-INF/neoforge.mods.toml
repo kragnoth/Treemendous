@@ -12,6 +12,10 @@ description='''New trees placed by climate, plus thin branches, leafy branches a
 [[mixins]]
 config="treemendous.mixins.json"
 
+[[mixins]]
+config="treemendous.timber.mixins.json"
+requiredMods=["vanilla_timber"]
+
 [[dependencies.treemendous]]
 modId="neoforge"
 type="required"

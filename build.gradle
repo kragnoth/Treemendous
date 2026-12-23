@@ -95,6 +95,9 @@ dependencies {
     runtimeOnly "maven.modrinth:journeymap:${journeymap_version}"
     runtimeOnly "curse.maven:profets-timber-1709833:${profets_timber_file}"
 
+    // the tree feller our branches are tested with, see OddTreeTests.felledByTimber
+    gametestRuntimeOnly "curse.maven:profets-timber-1709833:${profets_timber_file}"
+
     // -Pcompat: test other mods' trees in runGameTestServer and runSurvey. Biomes O' Plenty comes from Modrinth; any
     // other mod to test (Thaumaturge with Curios and Lithostitched...) goes into the git-ignored compat-mods folder.
     if (providers.gradleProperty('compat').isPresent()) {
