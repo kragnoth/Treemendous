@@ -69,24 +69,39 @@ public class BranchBlock extends PipeBlock {
         return state.is(BlockTags.LEAVES) || state.is(LEAFY_BRANCHES);
     }
 
+    /** Something a shrub's stem can stand on: a full top face that is not wood of a tree. */
+    public static boolean isGround(final LevelReader level, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return !connects(state) && state.isFaceSturdy(level, pos, Direction.UP);
+    }
+
     private static boolean connects(final BlockState neighbour) {
         return neighbour.is(BRANCHES) || neighbour.is(BlockTags.LOGS);
     }
 
     /**
      * Joins only the block it was placed against. Touching a branch is not enough to join it: limbs side by side
-     * would close into rings.
+     * would close into rings. Placed against something else, it joins the first wood beside it, which holds it up.
      */
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context) {
         Direction against = context.getClickedFace().getOpposite();
-        BlockState neighbour = context.getLevel().getBlockState(context.getClickedPos().relative(against));
-        return this.defaultBlockState().setValue(PROPERTY_BY_DIRECTION.get(against), connects(neighbour));
+        BlockPos pos = context.getClickedPos();
+        if (!connects(context.getLevel().getBlockState(pos.relative(against)))) {
+            for (Direction direction : Direction.values()) {
+                if (connects(context.getLevel().getBlockState(pos.relative(direction)))) {
+                    return this.defaultBlockState().setValue(PROPERTY_BY_DIRECTION.get(direction), true);
+                }
+            }
+            return this.defaultBlockState();
+        }
+        return this.defaultBlockState().setValue(PROPERTY_BY_DIRECTION.get(against), true);
     }
 
     /**
      * Keeps the joins it has while their wood is still there. The only new join it takes is from a branch that
-     * points at it, so placing a branch against another joins both ends.
+     * points at it, so placing a branch against another joins both ends. The foot of a shrub's stem also stays joined
+     * to the ground it stands on.
      */
     @Override
     protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos,
@@ -97,7 +112,7 @@ public class BranchBlock extends PipeBlock {
         if (neighbourState.getBlock() instanceof BranchBlock) {
             joined = neighbourState.getValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour.getOpposite()));
         } else {
-            joined = wood && state.getValue(property);
+            joined = state.getValue(property) && (wood || directionToNeighbour == Direction.DOWN && isGround(level, neighbourPos));
         }
         if (state.getValue(property) && !wood || directionToNeighbour == Direction.DOWN && !wood) {
             ticks.scheduleTick(pos, this, 1);
@@ -112,6 +127,10 @@ public class BranchBlock extends PipeBlock {
         }
     }
 
+    /**
+     * Held up by the ground, or by a full log it is joined to, directly or through other branches. Only joins count:
+     * limbs of two trees often touch, and a felled tree's must not hang on to the one next to it.
+     */
     @Override
     protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -123,11 +142,14 @@ public class BranchBlock extends PipeBlock {
                 return true;
             }
             BlockPos at = queue.remove();
-            BlockPos below = at.below();
-            if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+            if (isGround(level, at.below())) {
                 return true;
             }
+            BlockState atState = at.equals(pos) ? state : level.getBlockState(at);
             for (Direction direction : Direction.values()) {
+                if (!atState.getValue(PROPERTY_BY_DIRECTION.get(direction))) {
+                    continue;
+                }
                 BlockPos next = at.relative(direction);
                 BlockState nextState = level.getBlockState(next);
                 if (isFullLog(nextState)) {

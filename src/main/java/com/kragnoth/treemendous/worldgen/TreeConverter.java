@@ -391,6 +391,10 @@ public final class TreeConverter {
         }
         for (BlockPos pos : trunk) {
             this.attached.add(pos); // a stem piece with no way down still counts, so limbs can join it
+            if (!trunk.contains(pos.below()) && BranchBlock.isGround(this.level, pos.below())) {
+                // the foot reaches down to the soil; without this the stem ends 6 pixels above it
+                this.links.computeIfAbsent(pos, p -> EnumSet.noneOf(Direction.class)).add(Direction.DOWN);
+            }
         }
     }
 

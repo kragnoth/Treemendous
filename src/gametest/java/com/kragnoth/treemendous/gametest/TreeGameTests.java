@@ -42,6 +42,7 @@ import org.slf4j.Logger;
  * <ul>
  * <li>no closed loops of joined branches, and every join is matched by the block it points at;</li>
  * <li>nothing in the tree would pop off on the next block update (branches, twigs, propagules, vines...);</li>
+ * <li>a branch standing on the ground at the foot of a tree reaches down to it;</li>
  * <li>after the full logs are removed, no unsupported branch is left standing.</li>
  * </ul>
  * Counts per tree (twigs per 100 leaves, full logs resting on branches, touching branches that are not joined, i.e.
@@ -63,6 +64,8 @@ public final class TreeGameTests {
     /** Name suffix of the variants grown in two blocks of water. */
     private static final String WADING = "_in_water";
     private static final int WATER_DEPTH = 2;
+    /** Their stems are thin branches all the way down. */
+    private static final List<String> SHRUBS = List.of("hazel", "blackthorn");
 
     private static final List<String> VANILLA = List.of(
         "oak", "fancy_oak", "birch", "birch_tall", "spruce", "pine", "mega_spruce", "mega_pine", "jungle_tree", "mega_jungle_tree",
@@ -296,6 +299,9 @@ public final class TreeGameTests {
                 } else {
                     stats.branches++;
                 }
+                if (SHRUBS.contains(where.split(" ")[0]) && BranchBlock.isGround(level, pos.below()) && !state.getValue(PipeBlock.DOWN)) {
+                    problems.add("stem floats above the ground: " + at);
+                }
                 for (Direction direction : Direction.values()) {
                     if (!state.getValue(PipeBlock.PROPERTY_BY_DIRECTION.get(direction))) {
                         if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE
@@ -312,7 +318,7 @@ public final class TreeGameTests {
                         } else if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE && !union(parents, pos, other)) {
                             problems.add("loop through: " + at);
                         }
-                    } else if (!BranchBlock.isFullLog(otherState)) {
+                    } else if (!BranchBlock.isFullLog(otherState) && !(direction == Direction.DOWN && BranchBlock.isGround(level, other))) {
                         problems.add("joined to " + name(otherState) + " " + direction.getSerializedName() + ": " + at);
                     }
                 }

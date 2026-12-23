@@ -36,7 +36,8 @@ final class OddTreeTests {
         "odd_special_log_in_trunk", OddTreeTests::specialLogInTrunk,
         "odd_feature_class", OddTreeTests::otherFeatureClass,
         "odd_fallen_log", OddTreeTests::fallenLog,
-        "odd_tree_inside_feature", OddTreeTests::treeInsideFeature);
+        "odd_tree_inside_feature", OddTreeTests::treeInsideFeature,
+        "odd_felled_beside_another", OddTreeTests::felledBesideAnother);
 
     private static final Identifier OWN_TREE = Treemendous.id("test_own_tree");
     private static final Identifier FALLEN = Treemendous.id("test_fallen_log");
@@ -117,6 +118,38 @@ final class OddTreeTests {
             leaves.add(at.immutable());
         }
         return leaves;
+    }
+
+    /** Limbs of two trees touch end to end. Felling one takes all of its limb and none of the other's. */
+    private static void felledBesideAnother(final GameTestHelper test) {
+        ServerLevel level = test.getLevel();
+        BlockPos left = start(test);
+        BlockPos right = left.east(7);
+        for (BlockPos base : List.of(left, right)) {
+            Set<BlockPos> logs = new HashSet<>();
+            for (int y = 0; y < 7; y++) {
+                logs.add(base.above(y));
+            }
+            for (int x = 1; x <= 3; x++) {
+                logs.add(base.offset(base == left ? x : -x, 5, 0));
+            }
+            level.setBlock(base.below(), Blocks.DIRT.defaultBlockState(), Block.UPDATE_CLIENTS);
+            logs.forEach(pos -> level.setBlock(pos, LOG, Block.UPDATE_CLIENTS));
+            convert(test, logs, Set.of());
+        }
+        for (int x = 1; x <= 6; x++) {
+            test.assertTrue(level.getBlockState(left.offset(x, 5, 0)).getBlock() instanceof BranchBlock, "no limb at " + x);
+        }
+        for (int y = 0; y < 7; y++) {
+            level.setBlock(left.above(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        test.runAfterDelay(40, () -> {
+            for (int x = 1; x <= 6; x++) {
+                boolean there = level.getBlockState(left.offset(x, 5, 0)).getBlock() instanceof BranchBlock;
+                test.assertTrue(there == (x > 3), x > 3 ? "the standing tree lost its limb at " + x : "felled tree's limb still hangs at " + x);
+            }
+            test.succeed();
+        });
     }
 
     private static BlockPos start(final GameTestHelper test) {
