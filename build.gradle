@@ -50,6 +50,7 @@ neoForge {
             sourceSet = sourceSets.gametest
             systemProperty 'treemendous.survey', 'true'
             systemProperty 'treemendous.surveyOnly', providers.gradleProperty('survey_only').getOrElse('')
+            systemProperty 'treemendous.surveyRadius', providers.gradleProperty('survey_radius').getOrElse('2')   // chunks around the centre
             programArgument '--nogui'
             gameDirectory = file('run-survey')
         }

@@ -126,7 +126,7 @@ final class OddTreeTests {
         return leaves;
     }
 
-    /** Limbs of two trees touch end to end. Felling one takes all of its limb and none of the other's. */
+    /** Limbs of two trees touch end to end. Felling one lets all of its limb decay and none of the other's. */
     private static void felledBesideAnother(final GameTestHelper test) {
         ServerLevel level = test.getLevel();
         BlockPos left = start(test);
@@ -151,8 +151,10 @@ final class OddTreeTests {
         }
         test.runAfterDelay(40, () -> {
             for (int x = 1; x <= 6; x++) {
-                boolean there = level.getBlockState(left.offset(x, 5, 0)).getBlock() instanceof BranchBlock;
-                test.assertTrue(there == (x > 3), x > 3 ? "the standing tree lost its limb at " + x : "felled tree's limb still hangs at " + x);
+                BlockPos pos = left.offset(x, 5, 0);
+                BlockState state = level.getBlockState(pos);
+                boolean held = state.getBlock() instanceof BranchBlock && !DecayTests.isDecaying(level, pos, state);
+                test.assertTrue(held == (x > 3), x > 3 ? "the standing tree lost its limb at " + x : "felled tree's limb still hangs at " + x);
             }
             test.succeed();
         });

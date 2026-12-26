@@ -12,7 +12,9 @@ import com.kragnoth.treemendous.worldgen.ClimateTreesFeature;
 import com.kragnoth.treemendous.worldgen.EllipsoidFoliagePlacer;
 import com.kragnoth.treemendous.worldgen.FallenOrStandingFeature;
 import com.kragnoth.treemendous.worldgen.LimbedTrunkPlacer;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerTy
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -38,6 +41,10 @@ public final class ModRegistries {
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Treemendous.MOD_ID);
     private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS = DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, Treemendous.MOD_ID);
     private static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_CONDITIONS = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, Treemendous.MOD_ID);
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Treemendous.MOD_ID);
+    /** On a chunk from when it has generated until it first ticks; saved, as that can be in a later session. */
+    public static final Supplier<AttachmentType<Boolean>> NEW_CHUNK = ATTACHMENTS.register("new_chunk",
+        () -> AttachmentType.builder(() -> true).serialize(Codec.BOOL.fieldOf("new")).build());
     private static final DeferredRegister<TrunkPlacerType<?>> TRUNKS = DeferredRegister.create(Registries.TRUNK_PLACER_TYPE, Treemendous.MOD_ID);
     private static final DeferredRegister<FoliagePlacerType<?>> FOLIAGE = DeferredRegister.create(Registries.FOLIAGE_PLACER_TYPE, Treemendous.MOD_ID);
 
@@ -107,6 +114,7 @@ public final class ModRegistries {
         ModBlocks.init();
         StyledBlocks.init();
         ModFoods.init();
+        ATTACHMENTS.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

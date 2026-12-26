@@ -7,14 +7,15 @@ Build: JDK 25, `./gradlew build` (or `./gradlew runClient`). Dev runs also load 
 for playtesting; they are `runtimeOnly` and never dependencies of the mod.
 
 Tests: `./gradlew runGameTestServer` grows every vanilla tree and every one of ours from 6 seeds each and fails on branch
-loops, one-sided joins, anything that would pop off, or limbs left standing after felling. It logs twigs per 100 leaves
+loops, one-sided joins, anything that would pop off, or limbs that do not start to decay after felling. It logs twigs per 100 leaves
 for review. Willow, alder and swamp oak are also grown in two blocks of water, and creaking hearts must keep their
 logs. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
 
 Other mods' trees: `./gradlew runGameTestServer -Pcompat` adds Biomes O' Plenty (from Modrinth) and every jar in the
 git-ignored `compat-mods` folder, and grows each of their trees the same way. It also checks the drops, tags, recipes and
 model files of the blocks made for them. `./gradlew runSurvey -Pcompat` starts a real dedicated server, generates part of
-every modded biome, logs what grew there and stops (`-Psurvey_only=<regex>` for some biomes).
+every modded biome, logs what grew there, lets it tick, counts wood lying on the ground and branches in the air, and stops
+(`-Psurvey_only=<regex>` for some biomes, vanilla's too; `-Psurvey_radius=<chunks>` for a larger patch than 5x5 chunks).
 
 Tour: `tools/tour.sh` opens the game on a hidden display (KWin's virtual backend, in its own D-Bus session), grows every
 tree on a sky platform, visits each overworld biome and counts its trees by species, then quits. It writes
@@ -83,11 +84,20 @@ corner are bridged, and nothing a face path reaches is. If a step cannot be brid
 never every branch they touch, so limbs side by side stay separate. Leaves that hold something (propagules, vines)
 are never turned into branches, and decorations left without a full face on a thinned limb are removed.
 
-**Drops and felling.** Branches and leafy branches drop the wood's normal log. They are in the block tag
+**Drops and felling.** Branches and leafy branches drop the wood's normal log 25% of the time (`branchLogChance`), as there
+is less wood in them. They are in the block tag
 `#minecraft:logs`, not the item tag, so tree fellers see them and recipes do not. Leafy branches are deliberately not in
-`#minecraft:leaves` (use `#treemendous:leafy_branches`): a block in both tags crashes Thaumaturge's worldgen. Losing the trunk drops the limbs.
+`#minecraft:leaves` (use `#treemendous:leafy_branches`): a block in both tags crashes Thaumaturge's worldgen.
+Branches that lose the trunk decay like leaves: each goes at random after about a minute on average (`randomTickSpeed` counts), and
+a log put back in time saves the rest. The mods that make leaves decay fast only know leaf blocks, so `branchDecay` has a list of
+them and goes fast when one is installed; it can also be set by hand.
 Twigs drop nothing without shears, and keep a block of space from each other. They are in
 `#minecraft:replaceable_by_trees`, like leaves: otherwise a twig in the way stops any tree growing there.
+
+**Trees growing into each other.** Leafy branches are in `#minecraft:replaceable_by_trees` so a trunk can pass through a crown, but
+leaves of a `TreeFeature` tree do not take their place (`FoliagePlacerMixin`): that cut limbs all over dense forests. What is still cut
+while chunks generate, by trunks, other mods' trees or structures, is removed without drops just before the chunk first ticks
+(`LevelChunkMixin`, `BranchBlock.clearCutOff`).
 
 **Creaking hearts.** Pale oak branches are not in `#minecraft:pale_oak_logs`: a heart reads the axis of every block in
 that tag next to it and crashes on a branch. The heart and the logs along its axis always stay whole.
@@ -117,8 +127,8 @@ config, default 0.65; olive takes under a third of that, to stay silver); flower
 
 Tree feller notes (read from source, not tested in game): FallingTree, Tree Harvester, TreeChop, FTB Ultimine, Vein
 Mining, Veinminer (with its Logs preset) and Falling Trees should fell converted trees. Some charge 1 durability per
-branch. In FallingTree, hit the trunk: hitting a branch only takes the connected branches. Profet's Timber drops limbs
-of vanilla trees a moment later instead of with the trunk.
+branch. In FallingTree, hit the trunk: hitting a branch only takes the connected branches. Limbs a feller
+leaves behind decay.
 
 ## Wood products
 House rules: **only add**. Never change, replace or remove a vanilla or other mod's recipe, and never hide their items.

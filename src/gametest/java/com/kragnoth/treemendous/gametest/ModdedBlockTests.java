@@ -3,6 +3,7 @@ package com.kragnoth.treemendous.gametest;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.kragnoth.treemendous.Config;
 import com.kragnoth.treemendous.block.BranchBlock;
 import com.kragnoth.treemendous.compat.trees.GeneratedPack;
 import com.kragnoth.treemendous.registry.BranchSet;
@@ -59,12 +60,18 @@ final class ModdedBlockTests {
         ServerLevel level = test.getLevel();
         List<String> problems = new ArrayList<>();
         BlockPos pos = test.absolutePos(new BlockPos(1, 2, 1));
+        double chance = Config.BRANCH_LOG_CHANCE.get();
         for (BranchSet set : BranchSet.MODDED) {
             Identifier log = BuiltInRegistries.BLOCK.getKey(set.log.get());
             LOGGER.info("[treemendous] pair {} + {}: {}, {}, {}", log, BuiltInRegistries.BLOCK.getKey(set.leaves.get()),
                 BuiltInRegistries.BLOCK.getKey(set.branch.get()), BuiltInRegistries.BLOCK.getKey(set.leafyBranch.get()), BuiltInRegistries.BLOCK.getKey(set.twigs.get()));
             for (BranchBlock branch : List.of(set.branch.get(), set.leafyBranch.get())) {
                 Identifier id = BuiltInRegistries.BLOCK.getKey(branch);
+                Config.BRANCH_LOG_CHANCE.set(0.0);
+                if (!Block.getDrops(branch.defaultBlockState(), level, pos, null).isEmpty()) {
+                    problems.add(id + " ignores branchLogChance");
+                }
+                Config.BRANCH_LOG_CHANCE.set(1.0);
                 List<ItemStack> drops = Block.getDrops(branch.defaultBlockState(), level, pos, null);
                 if (drops.size() != 1 || drops.getFirst().getItem() != set.log.get().asItem()) {
                     problems.add(id + " drops " + drops + " instead of one " + log);
@@ -86,6 +93,7 @@ final class ModdedBlockTests {
                 problems.add(log + ": blocks without items");
             }
         }
+        Config.BRANCH_LOG_CHANCE.set(chance);
         checkAssets(problems);
         LOGGER.info("[treemendous] {} modded pairs checked, {} problems", BranchSet.MODDED.size(), problems.size());
         problems.forEach(problem -> LOGGER.warn("[treemendous] problem: {}", problem));

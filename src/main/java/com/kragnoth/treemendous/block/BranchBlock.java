@@ -24,13 +24,18 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.ticks.SavedTick;
 
 /**
  * Thin six-way branch, used for both the bare and the leafy variant.
  * It is in the block tag #minecraft:logs so tree-felling mods treat it as part of the tree.
- * It never random-ticks: support is only re-checked when a neighbour changes, so felling a trunk drops its limbs.
+ * It decays like leaves once nothing holds it up, but it never random-ticks: support is only checked when a neighbour
+ * changes, and a branch that lost it ticks now and then until it goes. Scheduled ticks are saved with the chunk.
  */
 public class BranchBlock extends PipeBlock {
     public static final MapCodec<BranchBlock> CODEC = simpleCodec(BranchBlock::new);
@@ -46,6 +51,10 @@ public class BranchBlock extends PipeBlock {
      * player builds, and when it is hit the branch stays up.
      */
     private static final int MAX_VISITED = 512;
+    /** Average ticks between two chances of a loose branch to go, normally and when leaves decay fast. */
+    private static final int DECAY_STEP = 100;
+    private static final int FAST_DECAY_STEP = 5;
+    private static final float FAST_DECAY_CHANCE = 0.4F;
 
     public BranchBlock(final BlockBehaviour.Properties properties) {
         super(6.0F, properties);
@@ -99,9 +108,9 @@ public class BranchBlock extends PipeBlock {
     }
 
     /**
-     * Keeps the joins it has while their wood is still there. The only new join it takes is from a branch that
-     * points at it, so placing a branch against another joins both ends. The foot of a shrub's stem also stays joined
-     * to the ground it stands on.
+     * Keeps the joins it has while their wood is still there. The only new joins it takes are from a branch that
+     * points at it, so placing a branch against another joins both ends, and to a log put beside it while nothing holds
+     * it up, so that saves it. The foot of a shrub's stem also stays joined to the ground it stands on.
      */
     @Override
     protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos,
@@ -111,19 +120,62 @@ public class BranchBlock extends PipeBlock {
         boolean joined;
         if (neighbourState.getBlock() instanceof BranchBlock) {
             joined = neighbourState.getValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour.getOpposite()));
+        } else if (state.getValue(property)) {
+            joined = wood || directionToNeighbour == Direction.DOWN && isGround(level, neighbourPos);
         } else {
-            joined = state.getValue(property) && (wood || directionToNeighbour == Direction.DOWN && isGround(level, neighbourPos));
+            joined = wood && level instanceof ServerLevel && !state.canSurvive(level, pos);
         }
-        if (state.getValue(property) && !wood || directionToNeighbour == Direction.DOWN && !wood) {
+        if (state.getValue(property) && !(joined && wood) || directionToNeighbour == Direction.DOWN && !wood) {
             ticks.scheduleTick(pos, this, 1);
         }
         return state.setValue(property, joined);
     }
 
+    /**
+     * A loose branch goes at random, on average as soon as a random tick would take a decaying leaf, so a limb crumbles
+     * piece by piece. Until then it passes the news on along the limb. A log put back in time saves what is left.
+     */
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        if (!state.canSurvive(level, pos)) {
+        if (state.canSurvive(level, pos)) {
+            return;
+        }
+        boolean fast = Config.branchesDecayFast();
+        int step = fast ? FAST_DECAY_STEP : DECAY_STEP;
+        float chance = fast ? FAST_DECAY_CHANCE : step * level.getGameRules().get(GameRules.RANDOM_TICK_SPEED) / (float) LevelChunkSection.SECTION_SIZE;
+        if (random.nextFloat() < chance) {
             level.destroyBlock(pos, true);
+            return;
+        }
+        level.scheduleTick(pos, this, step / 2 + random.nextInt(step) + 1);
+        for (Direction direction : Direction.values()) {
+            BlockPos next = pos.relative(direction);
+            if (state.getValue(PROPERTY_BY_DIRECTION.get(direction)) && level.getBlockState(next).getBlock() instanceof BranchBlock branch) {
+                level.scheduleTick(next, branch, 1); // does nothing if it is waiting for a tick already
+            }
+        }
+    }
+
+    /**
+     * For a new chunk just before its first tick. Where trees and other features grew through a limb
+     * while chunks generated, the piece they cut off goes here, all at once and without drops, instead of raining logs.
+     */
+    public static void clearCutOff(final ServerLevel level, final LevelChunk chunk) {
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (SavedTick<Block> tick : chunk.getTicksForSerialization(level.getGameTime()).blocks()) {
+            if (tick.type() instanceof BranchBlock) {
+                queue.add(tick.pos());
+            }
+        }
+        while (!queue.isEmpty()) {
+            BlockPos pos = queue.remove();
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof BranchBlock && !state.canSurvive(level, pos)) {
+                level.removeBlock(pos, false);
+                for (Direction direction : Direction.values()) {
+                    queue.add(pos.relative(direction));
+                }
+            }
         }
     }
 
@@ -163,10 +215,16 @@ public class BranchBlock extends PipeBlock {
         return false;
     }
 
-    /** The loot table drops the plain log; the config can switch that to the branch itself. */
+    /**
+     * The loot table drops the plain log. There is far less wood in a branch, so it only does so some of the time. The
+     * config can switch that to the branch itself, every time.
+     */
     @Override
     protected List<ItemStack> getDrops(final BlockState state, final LootParams.Builder params) {
-        return Config.BRANCHES_DROP_LOGS.get() ? super.getDrops(state, params) : List.of(new ItemStack(this));
+        if (!Config.BRANCHES_DROP_LOGS.get()) {
+            return List.of(new ItemStack(this));
+        }
+        return params.getLevel().getRandom().nextDouble() < Config.BRANCH_LOG_CHANCE.get() ? super.getDrops(state, params) : List.of();
     }
 
     @Override

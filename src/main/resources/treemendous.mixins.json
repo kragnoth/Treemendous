@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.kragnoth.treemendous.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ConfiguredFeatureMixin", "LevelMixin", "TreeFeatureMixin", "WorldGenRegionMixin"],
+  "mixins": ["ConfiguredFeatureMixin", "FoliagePlacerMixin", "LevelChunkMixin", "LevelMixin", "TreeFeatureMixin", "WorldGenRegionMixin"],
   "injectors": { "defaultRequire": 1 }
 }

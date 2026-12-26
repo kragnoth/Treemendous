@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
@@ -43,7 +44,7 @@ import org.slf4j.Logger;
  * <li>no closed loops of joined branches, and every join is matched by the block it points at;</li>
  * <li>nothing in the tree would pop off on the next block update (branches, twigs, propagules, vines...);</li>
  * <li>a branch standing on the ground at the foot of a tree reaches down to it;</li>
- * <li>after the full logs are removed, no unsupported branch is left standing.</li>
+ * <li>after the full logs are removed, every branch that lost its support is decaying.</li>
  * </ul>
  * Counts per tree (twigs per 100 leaves, full logs resting on branches, touching branches that are not joined, i.e.
  * limbs lying side by side) are logged for review rather than asserted.
@@ -59,7 +60,7 @@ public final class TreeGameTests {
     private static final int SEEDS = 6;
     /** How many tests share the trees of other mods. */
     private static final int MODDED_LANES = 12;
-    /** Ticks to let felled limbs cascade down before checking. */
+    /** Ticks for the news to reach the ends of the felled limbs. */
     private static final int FELL_TICKS = 60;
     /** Name suffix of the variants grown in two blocks of water. */
     private static final String WADING = "_in_water";
@@ -102,6 +103,7 @@ public final class TreeGameTests {
             }
             helper.register(Treemendous.id("modded_blocks"), (Consumer<GameTestHelper>) ModdedBlockTests::check);
             OddTreeTests.TESTS.forEach((name, test) -> helper.register(Treemendous.id(name), test));
+            DecayTests.TESTS.forEach((name, test) -> helper.register(Treemendous.id(name), test));
             SwitchTests.TESTS.forEach((name, test) -> helper.register(Treemendous.id(name), test));
         });
     }
@@ -115,6 +117,7 @@ public final class TreeGameTests {
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
         }
         List<String> others = new ArrayList<>(OddTreeTests.TESTS.keySet());
+        others.addAll(DecayTests.TESTS.keySet());
         others.addAll(SwitchTests.TESTS.keySet());
         others.add("modded_blocks");
         for (int i = 0; i < MODDED_LANES; i++) {
@@ -236,6 +239,8 @@ public final class TreeGameTests {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
+        // branches of the last tree may still be waiting to decay; the next tree would hear of its felling late
+        level.getBlockTicks().clearArea(BoundingBox.fromCorners(test.absolutePos(BlockPos.ZERO), test.absolutePos(new BlockPos(SIZE - 1, HEIGHT, SIZE - 1))));
         // the trunk placer turns the grass under the trunk into dirt; put the floor back
         BlockPos floor = test.absolutePos(new BlockPos(0, 0, 0));
         for (int x = 0; x < SIZE; x++) {
@@ -349,7 +354,7 @@ public final class TreeGameTests {
     private static void checkFelled(final GameTestHelper test, final ServerLevel level, final String where, final List<String> problems) {
         for (BlockPos pos : volume(test)) {
             BlockState state = level.getBlockState(pos);
-            if (state.getBlock() instanceof BranchBlock && !state.canSurvive(level, pos)) {
+            if (state.getBlock() instanceof BranchBlock && !state.canSurvive(level, pos) && !DecayTests.isDecaying(level, pos, state)) {
                 problems.add("left standing after felling: " + where + " at " + test.relativePos(pos).toShortString());
             }
         }

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
@@ -12,6 +13,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * Recipes read this through data/ConfigCondition, loot through data/ConfigLootCondition, both by the switch's name.
  */
 public final class Config {
+    public enum Decay { AUTO, LEAVES, FAST }
+
+    /**
+     * Mods that make leaves decay fast. Each does it for leaf blocks alone (#minecraft:leaves, or LeavesBlock and its
+     * distance), so there is nothing of theirs that branches could join in with.
+     */
+    private static final List<String> FAST_DECAY_MODS = List.of("leavesbegone", "accelerateddecay", "rapid_leaf_decay", "instant_leaf_decay",
+        "fastleafdecay", "treeharvester");
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     /** Switches that data files may name. */
     private static final Map<String, ModConfigSpec.BooleanValue> SWITCHES = new HashMap<>();
@@ -23,6 +32,13 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue BRANCHES_DROP_LOGS = BUILDER
         .comment("Branches and leafy branches drop their wood's normal log. Set false to make them drop the branch block instead.")
         .define("branchesDropLogs", true);
+    public static final ModConfigSpec.DoubleValue BRANCH_LOG_CHANCE = BUILDER
+        .comment("How often a branch drops that log, as there is less wood in it. 1 is always. Not used when branchesDropLogs is false.")
+        .defineInRange("branchLogChance", 0.25, 0.0, 1.0);
+    public static final ModConfigSpec.EnumValue<Decay> BRANCH_DECAY = BUILDER
+        .comment("How fast branches go once nothing holds them up. LEAVES: like leaves, about a minute each, and randomTickSpeed counts.",
+            "FAST: in a second or two. AUTO: FAST if a mod that makes leaves decay fast is installed, otherwise LEAVES.")
+        .defineEnum("branchDecay", Decay.AUTO);
     public static final ModConfigSpec.BooleanValue CONVERT_OWN = BUILDER
         .comment("Give this mod's trees thin branches, offshoots and twigs when they generate or grow.",
             "The parts can be switched off one by one under [branches].")
@@ -106,6 +122,11 @@ public final class Config {
         ModConfigSpec.BooleanValue value = builder.define(name, true);
         SWITCHES.put(name, value);
         return value;
+    }
+
+    public static boolean branchesDecayFast() {
+        Decay decay = BRANCH_DECAY.get();
+        return decay == Decay.FAST || decay == Decay.AUTO && FAST_DECAY_MODS.stream().anyMatch(ModList.get()::isLoaded);
     }
 
     /** Whether data files may name this switch. */
