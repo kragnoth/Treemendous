@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.bus.api.IEventBus;
@@ -124,7 +126,8 @@ public final class TreeGameTests {
         List<String> names = new ArrayList<>();
         int[] at = {0};
         test.getLevel().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).listElements()
-            .filter(holder -> !List.of("minecraft", "treemendous").contains(holder.key().location().getNamespace()))
+            .filter(holder -> !List.of("minecraft", "treemendous").contains(holder.key().location().getNamespace())
+                || holder.key().location().getPath().matches("(pale_oak|poplar|.*_poplar).*") && holder.key().location().getNamespace().equals("minecraft"))
             .filter(holder -> holder.value().getFeatures().count() <= 1 && ModdedBlockTests.namesTree(test.getLevel(), holder.value()))
             .sorted(java.util.Comparator.comparing(holder -> holder.key().location()))
             .forEach(holder -> {
@@ -261,6 +264,14 @@ public final class TreeGameTests {
                 kinds.merge(state.getBlock().builtInRegistryHolder().key().location().toString(), 1, Integer::sum);
             }
             String at = where + " at " + test.relativePos(pos).toShortString() + " " + name(state);
+            if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().equals("creaking_heart")) {
+                Direction.Axis axis = state.getValue(BlockStateProperties.AXIS);
+                for (Direction.AxisDirection side : Direction.AxisDirection.values()) {
+                    if (!BranchBlock.isFullLog(level.getBlockState(pos.relative(Direction.fromAxisAndDirection(axis, side))))) {
+                        problems.add("creaking heart without its logs: " + at);
+                    }
+                }
+            }
             if (!state.canSurvive(level, pos)) {
                 problems.add("would pop off: " + at + " (above " + name(level.getBlockState(pos.above())) + ", below "
                     + name(level.getBlockState(pos.below())) + ")");

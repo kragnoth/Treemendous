@@ -135,7 +135,9 @@ public final class ModdedTrees {
                     variants.put(bark, log);
                 });
         }
-        pairs.keySet().removeIf(pair -> isKnown(pair.log) && isKnown(pair.leaves)); // vanilla and our own woods are done by hand
+        // vanilla and our own woods are done by hand; a log under vanilla's name that we do not know comes from a mod that
+        // backports newer versions (Vanilla Backport's pale oak and poplar)
+        pairs.keySet().removeIf(pair -> isKnown(pair.log) && isKnown(pair.leaves) && BranchSet.forLog(logs.get(pair.log)) != null);
 
         Map<String, List<Pair>> byMod = new TreeMap<>();
         for (Pair pair : pairs.keySet()) {

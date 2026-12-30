@@ -29,6 +29,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -42,6 +43,7 @@ public final class TreeConverter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<Block> UNKNOWN = ConcurrentHashMap.newKeySet();
     private static final Direction[] DIRECTIONS = Direction.values();
+    private static final ResourceLocation CREAKING_HEART = ResourceLocation.withDefaultNamespace("creaking_heart");
     /** Trunks shorter than this have no meaningful trunk/limb split. */
     private static final int MIN_LOGS = 3;
     /** How far below the trunk's base roots may reach. */
@@ -74,6 +76,8 @@ public final class TreeConverter {
     private final Map<BlockPos, BranchSet> leafyAt = new HashMap<>();
     /** New branch positions. */
     private final Set<BlockPos> branches = new HashSet<>();
+    /** Creaking hearts the decorators put in the trunk. */
+    private final Set<BlockPos> hearts = new HashSet<>();
     /**
      * The faces each branch is joined on: only the way it grew, never every touching neighbour, so limbs that run
      * side by side stay separate instead of closing into rings.
@@ -96,13 +100,16 @@ public final class TreeConverter {
         Map<BlockPos, Block> woods = new HashMap<>();
         Map<BranchBlock, Integer> counts = new HashMap<>();
         Map<BranchBlock, BranchSet> sets = new HashMap<>();
+        Set<BlockPos> hearts = new HashSet<>();
         Set<BlockPos> special = new HashSet<>();
         Map<BlockPos, Block> leaves = new HashMap<>();
         for (Collection<BlockPos> positions : List.of(trunkPositions, foliage)) {
             for (BlockPos at : positions) {
                 BlockPos pos = at.immutable();
                 BlockState state = level.getBlockState(pos);
-                if (state.getBlock() instanceof BranchBlock) {
+                if (isCreakingHeart(state)) {
+                    hearts.add(pos);
+                } else if (state.getBlock() instanceof BranchBlock) {
                     return; // done already
                 } else if (state.is(BlockTags.LEAVES)) {
                     leaves.put(pos, state.getBlock());
@@ -152,6 +159,8 @@ public final class TreeConverter {
         });
         Set<BlockPos> logs = new HashSet<>(woods.keySet());
         logs.addAll(special);
+        logs.addAll(hearts);
+        converter.hearts.addAll(hearts);
         converter.run(logs);
     }
 
@@ -163,6 +172,11 @@ public final class TreeConverter {
         }
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(leaves ? set.leaves.get() : set.log.get());
         return excluded.contains(id.toString()) || excluded.contains(id.getNamespace()) || set.origin != BranchSet.Origin.MODDED && excluded.contains(set.name);
+    }
+
+    /** 1.21.1 has no creaking hearts of its own, but Vanilla Backport adds them under vanilla's name. */
+    private static boolean isCreakingHeart(final BlockState state) {
+        return state.hasProperty(BlockStateProperties.AXIS) && BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(CREAKING_HEART);
     }
 
     /** Says once per block why trees of it have no branches. */
@@ -180,6 +194,17 @@ public final class TreeConverter {
         Set<BlockPos> trunk = findTrunk(all);
         if (this.set.origin == BranchSet.Origin.MODDED) {
             followLeader(all, trunk);
+        }
+        // a creaking heart sits in the trunk and only works between two logs along its axis: keep all three whole
+        for (BlockPos heart : this.hearts) {
+            trunk.add(heart);
+            Direction.Axis axis = this.level.getBlockState(heart).getValue(BlockStateProperties.AXIS);
+            for (Direction.AxisDirection side : Direction.AxisDirection.values()) {
+                BlockPos log = heart.relative(Direction.fromAxisAndDirection(axis, side));
+                if (all.contains(log)) {
+                    trunk.add(log);
+                }
+            }
         }
         boolean thin = Config.THIN_LIMBS.get();
         if (!thin) {
@@ -417,6 +442,9 @@ public final class TreeConverter {
         while (true) {
             while (!queue.isEmpty()) {
                 BlockPos from = queue.remove();
+                if (this.hearts.contains(from)) {
+                    continue; // not wood: limbs grow from the logs around it
+                }
                 reached.add(from);
                 for (Direction direction : DIRECTIONS) {
                     BlockPos to = from.relative(direction);

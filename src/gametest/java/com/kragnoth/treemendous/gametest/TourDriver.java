@@ -31,6 +31,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
@@ -880,7 +881,8 @@ public final class TourDriver {
             var chunks = Minecraft.getInstance().level.getChunkSource();
             for (int cx = (at.getX() - radius) >> 4; cx <= (at.getX() + radius) >> 4; cx++) {
                 for (int cz = (at.getZ() - radius) >> 4; cz <= (at.getZ() + radius) >> 4; cz++) {
-                    if (!chunks.hasChunk(cx, cz)) {
+                    boolean near = Mth.square(cx * 16 + 8 - at.getX()) + Mth.square(cz * 16 + 8 - at.getZ()) <= radius * radius;
+                    if (near && !chunks.hasChunk(cx, cz)) { // the server sends a round area, corners never come
                         age[1] = 0;
                         return false;
                     }
