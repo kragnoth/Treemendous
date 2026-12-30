@@ -1,4 +1,4 @@
-# Treemendous (WIP title)
+# Treemendous
 
 NeoForge mod for Minecraft 26.1.2 by Kragnoth. 17 new woods, trees placed by climate instead of by biome list, and
 thin branches, leafy branches and twigs for every tree: ours, vanilla's and other mods'.
@@ -29,6 +29,10 @@ biome that suits it and photographs it from a few sides. It also works without a
 Mod page pictures: `TOUR_GLAMOUR=portraits TOUR_SIZE=3840x2160 tools/tour.sh` photographs every species in a biome that suits it, sunsets,
 wild forests and the wood and door designs on the hidden display, from several sides to choose from. `TOUR_GLAMOUR=portraits:olive,willow`
 takes only some, and `TOUR_PACK=<zip in run/resourcepacks>` puts a resource pack on. Shrink the results to 1920x1080 for smooth leaves.
+
+## License
+MIT, see [LICENSE](LICENSE). It covers this mod's code and its own art. The vanilla patterns behind the recoloured textures
+belong to Mojang and are not ours to license.
 
 ## How it fits together
 | Part | Where |
@@ -78,8 +82,7 @@ Banyan and ebony grow from jungle to savanna, olive in savanna and warm dry wood
 
 Tested on 26.1.2: Biomes O' Plenty 26.1.2.0.22 and Thaumaturge 1.1.0, every tree in the game tests and all 74 of their
 biomes in a generated world. Environmental,
-Atmospheric, Autumnity and Upgrade Aquatic have no 26.1.2 version yet; the tree code of their 1.21.1 versions was tested in
-a private port that is not in this repo.
+Atmospheric, Autumnity and Upgrade Aquatic have no 26.1.2 version yet, so they are untested there.
 
 **Conversion.** Columns rising from the lowest log layer, and 2x2 sections that continue as 2x2 above or below, are
 trunk (two limbs lying side by side are not). Roots up to two blocks below the trunk do not count as its lowest layer, and in
@@ -119,7 +122,8 @@ on the ground would hold the crown up once the trunk is cut.
 **Roots.** Roots slope from the foot of willow and alder trunks into the ground or the bed of the water they stand in
 (`block/RootBlock`). They have no item, drop a log, and fall with the trunk.
 
-**Art.** All textures are drawn for this mod. Homespun (its author asks that the assets not be reused) and Rustic (no
+**Art.** The barks, leaves, fruit, catkins, cones and bells are drawn for this mod. Planks, saplings, doors, trapdoors, signs, boats and
+shelves are vanilla's patterns recoloured by `tools/art/gen_woods.py`, except the ash and yew planks. Homespun (its author asks that the assets not be reused) and Rustic (no
 licence in its repo) were looked at while choosing woods; nothing of theirs is in here.
 
 **Random faces.** Every bark and all leaves of ours come in three textures (`<wood>_log_b.png`, `<wood>_leaves_c.png`; aspen's are
