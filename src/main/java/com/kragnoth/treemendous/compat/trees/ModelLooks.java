@@ -9,7 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,9 +21,9 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
     private static final int MAX_PARENTS = 16;
 
     /** A texture of a leaves block, and whether the game tints it. */
-    public record Layer(Identifier texture, boolean tinted) {}
+    public record Layer(ResourceLocation texture, boolean tinted) {}
 
-    private static String path(final Identifier id, final String folder) {
+    private static String path(final ResourceLocation id, final String folder) {
         return "assets/" + id.getNamespace() + "/" + folder + "/" + id.getPath() + ".json";
     }
 
@@ -32,10 +32,10 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
     }
 
     /** The first model the block state file names, or the usual place if there is none. */
-    public Identifier model(final Identifier block) {
+    public ResourceLocation model(final ResourceLocation block) {
         JsonObject state = this.object(path(block, "blockstates"));
         String model = state == null ? null : firstModel(state);
-        Identifier id = model == null ? null : Identifier.tryParse(model);
+        ResourceLocation id = model == null ? null : ResourceLocation.tryParse(model);
         return id != null ? id : block.withPrefix("block/");
     }
 
@@ -62,12 +62,12 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
     }
 
     /** The bark, i.e. the side of a log standing on its own. */
-    public Identifier bark(final Identifier log) {
+    public ResourceLocation bark(final ResourceLocation log) {
         // a model named like the block is its plain look; the first state can be a special one (a quarter of a 2x2 trunk)
-        Identifier plain = log.withPrefix("block/");
+        ResourceLocation plain = log.withPrefix("block/");
         Map<String, String> textures = this.textures(this.object(path(plain, "models")) != null ? plain : this.model(log));
         for (String key : new String[] {"side", "all", "bark", "texture", "particle"}) {
-            Identifier texture = resolve(textures, key);
+            ResourceLocation texture = resolve(textures, key);
             if (texture != null) {
                 return texture;
             }
@@ -76,17 +76,17 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
     }
 
     /** Every texture on the faces of a leaves block, in the order the model draws them. */
-    public List<Layer> leaves(final Identifier leaves) {
-        Identifier model = this.model(leaves);
+    public List<Layer> leaves(final ResourceLocation leaves) {
+        ResourceLocation model = this.model(leaves);
         Map<String, String> textures = this.textures(model);
-        Map<Identifier, Boolean> layers = new LinkedHashMap<>();
+        Map<ResourceLocation, Boolean> layers = new LinkedHashMap<>();
         JsonArray elements = this.elements(model);
         if (elements != null) {
             for (JsonElement element : elements) {
                 if (element instanceof JsonObject object && object.get("faces") instanceof JsonObject faces) {
                     for (JsonElement face : faces.asMap().values()) {
                         if (face instanceof JsonObject side && side.has("texture")) {
-                            Identifier texture = resolve(textures, side.get("texture").getAsString());
+                            ResourceLocation texture = resolve(textures, side.get("texture").getAsString());
                             if (texture != null) {
                                 layers.merge(texture, side.has("tintindex") && side.get("tintindex").getAsInt() >= 0, Boolean::logicalOr);
                             }
@@ -96,7 +96,7 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
             }
         }
         if (layers.isEmpty()) {
-            Identifier texture = resolve(textures, textures.containsKey("all") ? "all" : "particle");
+            ResourceLocation texture = resolve(textures, textures.containsKey("all") ? "all" : "particle");
             layers.put(texture != null ? texture : leaves.withPrefix("block/"), true);
         }
         List<Layer> list = new ArrayList<>();
@@ -104,7 +104,7 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
         return list;
     }
 
-    private Map<String, String> textures(final Identifier model) {
+    private Map<String, String> textures(final ResourceLocation model) {
         Map<String, String> textures = new HashMap<>();
         for (JsonObject json : this.chain(model)) {
             if (json.get("textures") instanceof JsonObject object) {
@@ -119,7 +119,7 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
         return textures;
     }
 
-    private @Nullable JsonArray elements(final Identifier model) {
+    private @Nullable JsonArray elements(final ResourceLocation model) {
         for (JsonObject json : this.chain(model)) {
             if (json.get("elements") instanceof JsonArray elements) {
                 return elements;
@@ -129,25 +129,25 @@ public record ModelLooks(Function<String, @Nullable JsonElement> files) {
     }
 
     /** The model, then its parent, and so on. */
-    private List<JsonObject> chain(final Identifier model) {
+    private List<JsonObject> chain(final ResourceLocation model) {
         List<JsonObject> chain = new ArrayList<>();
-        Identifier at = model;
+        ResourceLocation at = model;
         while (at != null && chain.size() < MAX_PARENTS) {
             JsonObject json = this.object(path(at, "models"));
             if (json == null) {
                 break;
             }
             chain.add(json);
-            at = json.has("parent") ? Identifier.tryParse(json.get("parent").getAsString()) : null;
+            at = json.has("parent") ? ResourceLocation.tryParse(json.get("parent").getAsString()) : null;
         }
         return chain;
     }
 
-    private static @Nullable Identifier resolve(final Map<String, String> textures, final String key) {
+    private static @Nullable ResourceLocation resolve(final Map<String, String> textures, final String key) {
         String at = key.startsWith("#") ? key : "#" + key;
         for (int i = 0; i < MAX_PARENTS && at != null && at.startsWith("#"); i++) {
             at = textures.get(at.substring(1));
         }
-        return at == null || at.startsWith("#") ? null : Identifier.tryParse(at);
+        return at == null || at.startsWith("#") ? null : ResourceLocation.tryParse(at);
     }
 }

@@ -18,7 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -45,9 +45,9 @@ final class OddTreeTests {
         "odd_felled_by_timber", OddTreeTests::felledByTimber,
         "odd_timber_spares_neighbour", OddTreeTests::timberSparesNeighbour);
 
-    private static final Identifier OWN_TREE = Treemendous.id("test_own_tree");
-    private static final Identifier FALLEN = Treemendous.id("test_fallen_log");
-    private static final Identifier WRAPPER = Treemendous.id("test_wrapper");
+    private static final ResourceLocation OWN_TREE = Treemendous.id("test_own_tree");
+    private static final ResourceLocation FALLEN = Treemendous.id("test_fallen_log");
+    private static final ResourceLocation WRAPPER = Treemendous.id("test_wrapper");
     private static final BlockState LOG = Blocks.OAK_LOG.defaultBlockState();
     private static final BlockState LEAVES = Blocks.OAK_LEAVES.defaultBlockState();
 
@@ -112,7 +112,7 @@ final class OddTreeTests {
 
     private static ConfiguredFeature<?, ?> fancyOak(final WorldGenLevel level) {
         return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
-            .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace("fancy_oak"))).value();
+            .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace("fancy_oak"))).value();
     }
 
     // ---------------------------------------------------------------------------------------------- tests
@@ -219,11 +219,11 @@ final class OddTreeTests {
             method.setAccessible(true);
             List<String> wrong = new ArrayList<>();
             for (BranchSet tree : BranchSet.ALL) {
-                Identifier log = BuiltInRegistries.BLOCK.getKey(tree.log.get());
+                ResourceLocation log = BuiltInRegistries.BLOCK.getKey(tree.log.get());
                 for (String path : List.of(log.getPath(), "stripped_" + log.getPath(), log.getPath().replace("_log", "_wood"), tree.name + "_branch", tree.name + "_leafy_branch")) {
-                    Identifier id = path.endsWith("_branch") ? Treemendous.id(path) : log.withPath(path);
+                    ResourceLocation id = path.endsWith("_branch") ? Treemendous.id(path) : log.withPath(path);
                     test.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), "no block " + id);
-                    Block trunk = BuiltInRegistries.BLOCK.getValue(id);
+                    Block trunk = BuiltInRegistries.BLOCK.get(id);
                     for (BranchSet other : BranchSet.ALL) {
                         for (BranchBlock branch : List.of(other.branch.get(), other.leafyBranch.get())) {
                             if ((boolean) method.invoke(null, trunk, branch.defaultBlockState()) != (tree == other)) {
@@ -307,10 +307,10 @@ final class OddTreeTests {
         test.succeed();
     }
 
-    private static boolean place(final GameTestHelper test, final Identifier feature) {
+    private static boolean place(final GameTestHelper test, final ResourceLocation feature) {
         ServerLevel level = test.getLevel();
         @SuppressWarnings("unchecked")
-        Feature<NoneFeatureConfiguration> type = (Feature<NoneFeatureConfiguration>) net.minecraft.core.registries.BuiltInRegistries.FEATURE.getValue(feature);
+        Feature<NoneFeatureConfiguration> type = (Feature<NoneFeatureConfiguration>) net.minecraft.core.registries.BuiltInRegistries.FEATURE.get(feature);
         level.setBlock(start(test).below(), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         return new ConfiguredFeature<>(type, NoneFeatureConfiguration.INSTANCE)
             .place(level, level.getChunkSource().getGenerator(), RandomSource.create(11), start(test));

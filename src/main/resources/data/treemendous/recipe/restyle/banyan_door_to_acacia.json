@@ -1,1 +1,16 @@
-{"neoforge:conditions":[{"type":"treemendous:config","switch":"doorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:banyan_doors","result":{"id":"treemendous:banyan_acacia_style_door","count":1}}
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "doorStyles"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "treemendous:banyan_doors"
+  },
+  "result": {
+    "id": "treemendous:banyan_acacia_style_door",
+    "count": 1
+  }
+}

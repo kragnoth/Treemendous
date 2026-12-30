@@ -21,11 +21,14 @@ import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceMetadata;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -39,9 +42,12 @@ public record ModdedTwigSprites() implements SpriteSource {
     public static final MapCodec<ModdedTwigSprites> CODEC = MapCodec.unit(new ModdedTwigSprites());
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    /** Set when the type is registered. */
+    static SpriteSourceType type;
+
     @Override
-    public MapCodec<? extends SpriteSource> codec() {
-        return CODEC;
+    public SpriteSourceType type() {
+        return type;
     }
 
     @Override
@@ -49,13 +55,13 @@ public record ModdedTwigSprites() implements SpriteSource {
         ModelLooks looks = new ModelLooks(path -> readJson(resources, path));
         Set<Block> done = new HashSet<>();
         for (BranchSet set : BranchSet.MODDED) {
-            Identifier twigs = BuiltInRegistries.BLOCK.getKey(set.twigs.get());
+            ResourceLocation twigs = BuiltInRegistries.BLOCK.getKey(set.twigs.get());
             if (twigs.getPath().indexOf('/') < 0 || !done.add(set.twigs.get())) {
                 continue; // vanilla's leaves already have twigs
             }
             Supplier<TwigPainter.Twig> twig = Suppliers.memoize(() -> paint(resources, looks, set));
-            Identifier stem = twigs.withPrefix("block/");
-            Identifier foliage = stem.withSuffix("_foliage");
+            ResourceLocation stem = twigs.withPrefix("block/");
+            ResourceLocation foliage = stem.withSuffix("_foliage");
             output.add(stem, loader -> sprite(stem, twig.get().stem()));
             output.add(foliage, loader -> sprite(foliage, twig.get().foliage()));
         }
@@ -72,18 +78,18 @@ public record ModdedTwigSprites() implements SpriteSource {
         return TwigPainter.paint(set.name, readImage(resources, looks.bark(BuiltInRegistries.BLOCK.getKey(set.log.get()))), leaves);
     }
 
-    private static SpriteContents sprite(final Identifier id, final int[] pixels) {
+    private static SpriteContents sprite(final ResourceLocation id, final int[] pixels) {
         NativeImage image = new NativeImage(TwigPainter.SIZE, TwigPainter.SIZE, false);
         for (int i = 0; i < pixels.length; i++) {
-            image.setPixel(i % TwigPainter.SIZE, i / TwigPainter.SIZE, pixels[i]);
+            image.setPixelRGBA(i % TwigPainter.SIZE, i / TwigPainter.SIZE, FastColor.ABGR32.fromArgb32(pixels[i]));
         }
-        return new SpriteContents(id, new FrameSize(TwigPainter.SIZE, TwigPainter.SIZE), image);
+        return new SpriteContents(id, new FrameSize(TwigPainter.SIZE, TwigPainter.SIZE), image, ResourceMetadata.EMPTY);
     }
 
     /** @param path as in a pack, {@code assets/<namespace>/<path>} */
     private static @Nullable JsonElement readJson(final ResourceManager resources, final String path) {
         String[] parts = path.split("/", 3);
-        Optional<Resource> resource = resources.getResource(Identifier.fromNamespaceAndPath(parts[1], parts[2]));
+        Optional<Resource> resource = resources.getResource(ResourceLocation.fromNamespaceAndPath(parts[1], parts[2]));
         if (resource.isEmpty()) {
             return null;
         }
@@ -96,8 +102,8 @@ public record ModdedTwigSprites() implements SpriteSource {
     }
 
     /** The first frame of a texture. */
-    private static TwigPainter.@Nullable Image readImage(final ResourceManager resources, final Identifier texture) {
-        Identifier file = TEXTURE_ID_CONVERTER.idToFile(texture);
+    private static TwigPainter.@Nullable Image readImage(final ResourceManager resources, final ResourceLocation texture) {
+        ResourceLocation file = TEXTURE_ID_CONVERTER.idToFile(texture);
         Optional<Resource> resource = resources.getResource(file);
         if (resource.isEmpty()) {
             LOGGER.warn("Cannot draw twigs from missing texture {}", file);
@@ -108,7 +114,7 @@ public record ModdedTwigSprites() implements SpriteSource {
             int height = Math.min(image.getHeight(), width);
             int[] argb = new int[width * height];
             for (int i = 0; i < argb.length; i++) {
-                argb[i] = image.getPixel(i % width, i / width);
+                argb[i] = FastColor.ABGR32.fromArgb32(image.getPixelRGBA(i % width, i / width));
             }
             return new TwigPainter.Image(width, height, argb);
         } catch (IOException e) {

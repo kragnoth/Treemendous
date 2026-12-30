@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:blackthorn_planks"
+    "#": {
+      "item": "treemendous:blackthorn_planks"
+    }
   },
   "pattern": [
     "# #",

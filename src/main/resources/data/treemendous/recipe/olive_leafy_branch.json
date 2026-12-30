@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:olive_branch",
-    "treemendous:olive_leaves"
+    {
+      "item": "treemendous:olive_branch"
+    },
+    {
+      "item": "treemendous:olive_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:olive_leafy_branch",

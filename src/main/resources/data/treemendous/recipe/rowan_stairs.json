@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:rowan_planks"
+    "#": {
+      "item": "treemendous:rowan_planks"
+    }
   },
   "pattern": [
     "#  ",

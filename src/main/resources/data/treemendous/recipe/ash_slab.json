@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "treemendous:ash_planks"
+    "#": {
+      "item": "treemendous:ash_planks"
+    }
   },
   "pattern": [
     "###"

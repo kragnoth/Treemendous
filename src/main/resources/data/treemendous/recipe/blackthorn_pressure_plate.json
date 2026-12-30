@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_pressure_plate",
   "key": {
-    "#": "treemendous:blackthorn_planks"
+    "#": {
+      "item": "treemendous:blackthorn_planks"
+    }
   },
   "pattern": [
     "##"

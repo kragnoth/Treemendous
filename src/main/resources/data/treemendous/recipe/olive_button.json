@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:olive_planks"
+    {
+      "item": "treemendous:olive_planks"
+    }
   ],
   "result": {
     "id": "treemendous:olive_button"

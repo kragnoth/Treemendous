@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:elder_planks"
+    "#": {
+      "item": "treemendous:elder_planks"
+    }
   },
   "pattern": [
     "# #",

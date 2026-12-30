@@ -1,1 +1,16 @@
-{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:silverbell_trapdoors","result":{"id":"treemendous:silverbell_mangrove_style_trapdoor","count":1}}
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "trapdoorStyles"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "treemendous:silverbell_trapdoors"
+  },
+  "result": {
+    "id": "treemendous:silverbell_mangrove_style_trapdoor",
+    "count": 1
+  }
+}

@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:ironwood_log",
+  "ingredient": {
+    "item": "treemendous:ironwood_log"
+  },
   "result": {
     "id": "treemendous:ironwood_branch",
     "count": 1

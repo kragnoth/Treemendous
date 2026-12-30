@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:hemlock_logs"
+    {
+      "tag": "treemendous:hemlock_logs"
+    }
   ],
   "result": {
     "count": 4,

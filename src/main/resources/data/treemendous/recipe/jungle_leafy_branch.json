@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:jungle_branch",
-    "minecraft:jungle_leaves"
+    {
+      "item": "treemendous:jungle_branch"
+    },
+    {
+      "item": "minecraft:jungle_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:jungle_leafy_branch",

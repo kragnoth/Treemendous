@@ -1,1 +1,16 @@
-{"neoforge:conditions":[{"type":"treemendous:config","switch":"doorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:yew_doors","result":{"id":"treemendous:yew_cherry_style_door","count":1}}
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "doorStyles"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "treemendous:yew_doors"
+  },
+  "result": {
+    "id": "treemendous:yew_cherry_style_door",
+    "count": 1
+  }
+}

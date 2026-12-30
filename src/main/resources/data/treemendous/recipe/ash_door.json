@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "treemendous:ash_planks"
+    "#": {
+      "item": "treemendous:ash_planks"
+    }
   },
   "pattern": [
     "##",

@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:willow_planks"
+    "#": {
+      "item": "treemendous:willow_planks"
+    }
   },
   "pattern": [
     "#  ",

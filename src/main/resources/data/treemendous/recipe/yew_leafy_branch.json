@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:yew_branch",
-    "treemendous:yew_leaves"
+    {
+      "item": "treemendous:yew_branch"
+    },
+    {
+      "item": "treemendous:yew_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:yew_leafy_branch",

@@ -28,6 +28,6 @@ public final class ModFoods {
 
     private static DeferredItem<Item> food(final String name, final int nutrition, final float saturation) {
         FoodProperties food = new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build();
-        return ModRegistries.ITEMS.registerSimpleItem(name, () -> new Item.Properties().food(food));
+        return ModRegistries.ITEMS.registerSimpleItem(name, new Item.Properties().food(food));
     }
 }

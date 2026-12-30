@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:olive_planks"
+    "#": {
+      "item": "treemendous:olive_planks"
+    }
   },
   "pattern": [
     "#  ",

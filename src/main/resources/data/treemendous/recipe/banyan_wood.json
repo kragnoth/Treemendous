@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:banyan_log"
+    "#": {
+      "item": "treemendous:banyan_log"
+    }
   },
   "pattern": [
     "##",

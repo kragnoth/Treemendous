@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:rowan_log",
+  "ingredient": {
+    "item": "treemendous:rowan_log"
+  },
   "result": {
     "id": "treemendous:rowan_branch",
     "count": 1

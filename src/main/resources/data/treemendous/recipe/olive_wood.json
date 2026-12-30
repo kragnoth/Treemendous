@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:olive_log"
+    "#": {
+      "item": "treemendous:olive_log"
+    }
   },
   "pattern": [
     "##",

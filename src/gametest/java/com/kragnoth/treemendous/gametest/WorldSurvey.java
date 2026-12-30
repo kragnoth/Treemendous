@@ -79,8 +79,8 @@ public final class WorldSurvey {
         if (this.biomes == null) {
             String only = System.getProperty("treemendous.surveyOnly", "");
             this.biomes = new ArrayDeque<>(server.registryAccess().lookupOrThrow(Registries.BIOME).listElements().map(Holder.Reference::key)
-                .filter(key -> (!only.isEmpty() || !key.identifier().getNamespace().equals("minecraft")) && key.identifier().toString().matches(".*(" + only + ").*"))
-                .sorted(Comparator.comparing(ResourceKey::identifier)).toList());
+                .filter(key -> (!only.isEmpty() || !key.location().getNamespace().equals("minecraft")) && key.location().toString().matches(".*(" + only + ").*"))
+                .sorted(Comparator.comparing(ResourceKey::location)).toList());
             LOGGER.info("[survey] {} biomes", this.biomes.size());
         }
         ResourceKey<Biome> biome = this.biomes.poll();
@@ -100,13 +100,13 @@ public final class WorldSurvey {
                 }
             }
         }
-        this.notFound.add(biome.identifier().toString());
+        this.notFound.add(biome.location().toString());
     }
 
     /** Lets the patch tick, then counts what fell and what should have. */
     private void settle(final ServerLevel level, final ResourceKey<Biome> biome, final BlockPos at) {
-        List<ChunkPos> patch = ChunkPos.rangeClosed(ChunkPos.containing(at), CHUNK_RADIUS).toList();
-        patch.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
+        List<ChunkPos> patch = ChunkPos.rangeClosed(new ChunkPos(at), CHUNK_RADIUS).toList();
+        patch.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
         this.wait = SETTLE;
         this.afterSettling = () -> {
             Map<String, Integer> items = new TreeMap<>();
@@ -119,12 +119,12 @@ public final class WorldSurvey {
             }
             int[] branches = new int[2];
             for (ChunkPos chunk : patch) {
-                level.getChunk(chunk.x(), chunk.z()).findBlocks(state -> state.getBlock() instanceof BranchBlock,
+                level.getChunk(chunk.x, chunk.z).findBlocks(state -> state.getBlock() instanceof BranchBlock,
                     (pos, state) -> branches[state.canSurvive(level, pos) ? 0 : 1]++);
-                level.setChunkForced(chunk.x(), chunk.z(), false);
+                level.setChunkForced(chunk.x, chunk.z, false);
             }
             this.hanging += branches[1];
-            LOGGER.info("[survey] {} settled | branches held {}, in the air {} | items on the ground {}", biome.identifier(), branches[0], branches[1], items);
+            LOGGER.info("[survey] {} settled | branches held {}, in the air {} | items on the ground {}", biome.location(), branches[0], branches[1], items);
         };
     }
 
@@ -154,7 +154,7 @@ public final class WorldSurvey {
                 }
             }
         }
-        LOGGER.info("[survey] {} at {} | leaves {} | logs {} | ours {}", biome.identifier(), at.toShortString(), leaves, logs, ours);
+        LOGGER.info("[survey] {} at {} | leaves {} | logs {} | ours {}", biome.location(), at.toShortString(), leaves, logs, ours);
         int modded = logs.entrySet().stream().filter(entry -> !entry.getKey().startsWith("minecraft:") && !entry.getKey().startsWith("treemendous:"))
             .mapToInt(Map.Entry::getValue).sum();
         return modded > 40 && leaves > 200 && ours.keySet().stream().noneMatch(name -> name.contains("/")) ? 1 : 0;

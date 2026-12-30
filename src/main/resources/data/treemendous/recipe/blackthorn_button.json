@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:blackthorn_planks"
+    {
+      "item": "treemendous:blackthorn_planks"
+    }
   ],
   "result": {
     "id": "treemendous:blackthorn_button"

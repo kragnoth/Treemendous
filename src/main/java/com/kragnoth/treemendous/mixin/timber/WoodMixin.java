@@ -3,7 +3,7 @@ package com.kragnoth.treemendous.mixin.timber;
 import com.kragnoth.treemendous.block.BranchBlock;
 import com.kragnoth.treemendous.registry.BranchSet;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class WoodMixin {
     /** Timber's own list of blocks that are never part of a tree. */
     @Unique
-    private static final TagKey<Block> NEVER = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("timber", "never"));
+    private static final TagKey<Block> NEVER = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("timber", "never"));
 
     @Inject(method = "sameWood", at = @At("HEAD"), cancellable = true)
     private static void treemendous$ourBranches(final Block trunk, final BlockState state, final CallbackInfoReturnable<Boolean> cir) {

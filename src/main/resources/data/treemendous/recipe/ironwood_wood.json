@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:ironwood_log"
+    "#": {
+      "item": "treemendous:ironwood_log"
+    }
   },
   "pattern": [
     "##",

@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:rowan_branch",
-    "treemendous:rowan_leaves"
+    {
+      "item": "treemendous:rowan_branch"
+    },
+    {
+      "item": "treemendous:rowan_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:rowan_leafy_branch",

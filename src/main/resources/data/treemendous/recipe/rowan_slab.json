@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "treemendous:rowan_planks"
+    "#": {
+      "item": "treemendous:rowan_planks"
+    }
   },
   "pattern": [
     "###"

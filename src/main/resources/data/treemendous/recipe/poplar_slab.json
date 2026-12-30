@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "treemendous:poplar_planks"
+    "#": {
+      "item": "treemendous:poplar_planks"
+    }
   },
   "pattern": [
     "###"

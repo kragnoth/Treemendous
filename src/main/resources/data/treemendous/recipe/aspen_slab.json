@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "treemendous:aspen_planks"
+    "#": {
+      "item": "treemendous:aspen_planks"
+    }
   },
   "pattern": [
     "###"

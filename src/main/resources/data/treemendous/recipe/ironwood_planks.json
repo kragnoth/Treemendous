@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:ironwood_logs"
+    {
+      "tag": "treemendous:ironwood_logs"
+    }
   ],
   "result": {
     "count": 4,

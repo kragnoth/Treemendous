@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:aspen_log",
+  "ingredient": {
+    "item": "treemendous:aspen_log"
+  },
   "result": {
     "id": "treemendous:aspen_branch",
     "count": 1

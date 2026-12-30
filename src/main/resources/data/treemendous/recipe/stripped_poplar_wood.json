@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:stripped_poplar_log"
+    "#": {
+      "item": "treemendous:stripped_poplar_log"
+    }
   },
   "pattern": [
     "##",

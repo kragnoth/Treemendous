@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:banyan_log",
+  "ingredient": {
+    "item": "treemendous:banyan_log"
+  },
   "result": {
     "id": "treemendous:banyan_branch",
     "count": 1

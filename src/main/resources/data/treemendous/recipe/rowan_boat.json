@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:rowan_planks"
+    "#": {
+      "item": "treemendous:rowan_planks"
+    }
   },
   "pattern": [
     "# #",

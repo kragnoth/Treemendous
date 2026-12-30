@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:poplar_log",
+  "ingredient": {
+    "item": "treemendous:poplar_log"
+  },
   "result": {
     "id": "treemendous:poplar_branch",
     "count": 1

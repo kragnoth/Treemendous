@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "treemendous:yew_planks"
+    "#": {
+      "item": "treemendous:yew_planks"
+    }
   },
   "pattern": [
     "###"

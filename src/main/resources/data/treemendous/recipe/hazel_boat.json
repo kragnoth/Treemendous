@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:hazel_planks"
+    "#": {
+      "item": "treemendous:hazel_planks"
+    }
   },
   "pattern": [
     "# #",

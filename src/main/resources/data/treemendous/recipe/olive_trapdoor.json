@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_trapdoor",
   "key": {
-    "#": "treemendous:olive_planks"
+    "#": {
+      "item": "treemendous:olive_planks"
+    }
   },
   "pattern": [
     "###",

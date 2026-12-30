@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_fence",
   "key": {
-    "#": "minecraft:stick",
-    "W": "treemendous:rowan_planks"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "treemendous:rowan_planks"
+    }
   },
   "pattern": [
     "W#W",

@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
@@ -17,16 +17,18 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Small sprig on any face of a log, leaf or leafy-branch block. FACING points away from what it grows on. */
 public class TwigsBlock extends Block {
     public static final MapCodec<TwigsBlock> CODEC = simpleCodec(TwigsBlock::new);
-    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
-    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateAll(Block.boxZ(12.0, 3.0, 16.0));
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    private static final Map<Direction, VoxelShape> SHAPES = Map.of(
+        Direction.NORTH, Block.box(2.0, 2.0, 3.0, 14.0, 14.0, 16.0), Direction.SOUTH, Block.box(2.0, 2.0, 0.0, 14.0, 14.0, 13.0),
+        Direction.WEST, Block.box(3.0, 2.0, 2.0, 16.0, 14.0, 14.0), Direction.EAST, Block.box(0.0, 2.0, 2.0, 13.0, 14.0, 14.0),
+        Direction.UP, Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0), Direction.DOWN, Block.box(2.0, 3.0, 2.0, 14.0, 16.0, 14.0));
 
     public TwigsBlock(final BlockBehaviour.Properties properties) {
         super(properties);
@@ -50,11 +52,11 @@ public class TwigsBlock extends Block {
     }
 
     @Override
-    protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos,
-        final Direction directionToNeighbour, final BlockPos neighbourPos, final BlockState neighbourState, final RandomSource random) {
+    protected BlockState updateShape(final BlockState state, final Direction directionToNeighbour, final BlockState neighbourState, final LevelAccessor level,
+        final BlockPos pos, final BlockPos neighbourPos) {
         return directionToNeighbour == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+            : super.updateShape(state, directionToNeighbour, neighbourState, level, pos, neighbourPos);
     }
 
     @Override

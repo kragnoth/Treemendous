@@ -5,8 +5,10 @@ import com.kragnoth.treemendous.registry.StyledBlocks;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IIngredientAliasRegistration;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Our variants are hidden from JEI's list by the c:hidden_from_recipe_viewers item tag, so the vanilla original has to
@@ -15,7 +17,7 @@ import net.minecraft.resources.Identifier;
 @JeiPlugin
 public final class TreemendousJeiPlugin implements IModPlugin {
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return Treemendous.id("jei");
     }
 
@@ -26,7 +28,7 @@ public final class TreemendousJeiPlugin implements IModPlugin {
                 continue;
             }
             List<String> names = group.variants().stream().map(variant -> variant.get().getDescriptionId()).toList();
-            registration.addAliases(group.base.get().asItem(), names);
+            registration.addAliases(VanillaTypes.ITEM_STACK, new ItemStack(group.base.get()), names);
         }
     }
 }

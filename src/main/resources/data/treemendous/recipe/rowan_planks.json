@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:rowan_logs"
+    {
+      "tag": "treemendous:rowan_logs"
+    }
   ],
   "result": {
     "count": 4,

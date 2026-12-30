@@ -64,7 +64,6 @@ public final class StyledBlocks {
         vanilla("dark_oak", BlockSetType.DARK_OAK, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_TRAPDOOR);
         vanilla("mangrove", BlockSetType.MANGROVE, Blocks.MANGROVE_DOOR, Blocks.MANGROVE_TRAPDOOR);
         vanilla("cherry", BlockSetType.CHERRY, Blocks.CHERRY_DOOR, Blocks.CHERRY_TRAPDOOR);
-        vanilla("pale_oak", BlockSetType.PALE_OAK, Blocks.PALE_OAK_DOOR, Blocks.PALE_OAK_TRAPDOOR);
         vanilla("bamboo", BlockSetType.BAMBOO, Blocks.BAMBOO_DOOR, Blocks.BAMBOO_TRAPDOOR);
         vanilla("crimson", BlockSetType.CRIMSON, Blocks.CRIMSON_DOOR, Blocks.CRIMSON_TRAPDOOR);
         vanilla("warped", BlockSetType.WARPED, Blocks.WARPED_DOOR, Blocks.WARPED_TRAPDOOR);
@@ -85,9 +84,9 @@ public final class StyledBlocks {
                     continue;
                 }
                 String id = wood.name + "_" + design.name + "_style_";
-                DeferredBlock<DoorBlock> door = ModRegistries.BLOCKS.registerBlock(id + "door",
-                    p -> new DoorBlock(wood.set, p) {}, () -> BlockBehaviour.Properties.ofFullCopy(wood.door.get()));
-                ModRegistries.ITEMS.registerItem(id + "door", p -> new DoubleHighBlockItem(door.get(), p.useBlockDescriptionPrefix()));
+                DeferredBlock<DoorBlock> door = ModRegistries.BLOCKS.register(id + "door",
+                    () -> new DoorBlock(wood.set, BlockBehaviour.Properties.ofFullCopy(wood.door.get())) {});
+                ModRegistries.ITEMS.registerItem(id + "door", p -> new DoubleHighBlockItem(door.get(), p));
                 doors.variants.add(door);
                 trapdoors.variants.add(ModBlocks.withItem(id + "trapdoor",
                     p -> new TrapDoorBlock(wood.set, p) {}, () -> BlockBehaviour.Properties.ofFullCopy(wood.trapdoor.get())));

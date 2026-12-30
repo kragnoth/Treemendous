@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:yew_logs"
+    {
+      "tag": "treemendous:yew_logs"
+    }
   ],
   "result": {
     "count": 4,

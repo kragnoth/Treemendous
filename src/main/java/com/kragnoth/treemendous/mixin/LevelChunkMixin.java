@@ -27,9 +27,9 @@ public abstract class LevelChunkMixin {
     }
 
     @Inject(method = "postProcessGeneration", at = @At("TAIL"))
-    private void treemendous$clearCutOff(final ServerLevel level, final CallbackInfo ci) {
+    private void treemendous$clearCutOff(final CallbackInfo ci) {
         LevelChunk chunk = (LevelChunk) (Object) this;
-        if (chunk.removeData(ModRegistries.NEW_CHUNK) != null) {
+        if (chunk.getLevel() instanceof ServerLevel level && chunk.removeData(ModRegistries.NEW_CHUNK) != null) {
             BranchBlock.clearCutOff(level, chunk);
         }
     }

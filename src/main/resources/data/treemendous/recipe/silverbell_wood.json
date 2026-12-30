@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:silverbell_log"
+    "#": {
+      "item": "treemendous:silverbell_log"
+    }
   },
   "pattern": [
     "##",

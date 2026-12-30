@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:ash_planks"
+    "#": {
+      "item": "treemendous:ash_planks"
+    }
   },
   "pattern": [
     "#  ",

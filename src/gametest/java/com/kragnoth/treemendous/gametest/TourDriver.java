@@ -26,7 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -64,11 +64,11 @@ public final class TourDriver {
     private static final Set<String> OUR_WOODS = new HashSet<>();
 
     private static final List<String> VANILLA_TREES = List.of(
-        "oak", "fancy_oak", "birch", "spruce", "mega_spruce", "jungle_tree", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "swamp_oak");
+        "oak", "fancy_oak", "birch", "spruce", "mega_spruce", "jungle_tree", "acacia", "dark_oak", "mangrove", "cherry", "swamp_oak");
 
     private static final List<ResourceKey<Biome>> BIOMES = List.of(
         Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS, Biomes.MEADOW, Biomes.FOREST, Biomes.FLOWER_FOREST, Biomes.BIRCH_FOREST,
-        Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DARK_FOREST, Biomes.PALE_GARDEN, Biomes.CHERRY_GROVE, Biomes.TAIGA,
+        Biomes.OLD_GROWTH_BIRCH_FOREST, Biomes.DARK_FOREST, Biomes.CHERRY_GROVE, Biomes.TAIGA,
         Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA, Biomes.SNOWY_TAIGA, Biomes.SNOWY_PLAINS, Biomes.GROVE,
         Biomes.WINDSWEPT_HILLS, Biomes.WINDSWEPT_FOREST, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.RIVER, Biomes.JUNGLE,
         Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE, Biomes.SAVANNA, Biomes.SAVANNA_PLATEAU, Biomes.DESERT, Biomes.WOODED_BADLANDS);
@@ -208,7 +208,7 @@ public final class TourDriver {
         return () -> {
             Minecraft mc = Minecraft.getInstance();
             String file = String.format(Locale.ROOT, "tour_%03d_%s.png", ++this.shotNumber, name);
-            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), 1, message -> {});
+            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), message -> {});
             LOGGER.info("[tour] screenshot {}", file);
             return true;
         };
@@ -277,7 +277,7 @@ public final class TourDriver {
     private void glamour(final String wanted) {
         this.steps.add(command("gamemode spectator @p"));
         this.steps.add(command("weather clear 1000000"));
-        this.steps.add(command("gamerule minecraft:advance_time false"));
+        this.steps.add(command("gamerule doDaylightCycle false"));
         for (Scene scene : SCENES) {
             if (!wanted.equals("all") && !List.of(wanted.split(",")).contains(scene.name)) {
                 continue;
@@ -473,7 +473,7 @@ public final class TourDriver {
         Minecraft.getInstance().options.gamma().set(0.7);
         this.steps.add(command("gamemode spectator @p"));
         this.steps.add(command("weather clear 1000000"));
-        this.steps.add(command("gamerule minecraft:advance_time false"));
+        this.steps.add(command("gamerule doDaylightCycle false"));
         String pack = System.getProperty("treemendous.tourPack", "");
         if (!pack.isEmpty()) {
             this.steps.add(withPack("file/" + pack));
@@ -675,8 +675,8 @@ public final class TourDriver {
                 int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
                 for (int y = top; y > top - 16; y--) {
                     BlockState state = level.getBlockState(p.set(x, y, z));
-                    if (state.is(BlockTags.LEAVES) && state.getBlock().builtInRegistryHolder().key().identifier().getNamespace().equals(Treemendous.MOD_ID)) {
-                        long cell = net.minecraft.world.level.ChunkPos.pack(Math.floorDiv(x, 20), Math.floorDiv(z, 20));
+                    if (state.is(BlockTags.LEAVES) && state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals(Treemendous.MOD_ID)) {
+                        long cell = net.minecraft.world.level.ChunkPos.asLong(Math.floorDiv(x, 20), Math.floorDiv(z, 20));
                         count.merge(cell, 1, Integer::sum);
                         kinds.computeIfAbsent(cell, c -> new HashSet<>()).add(state.getBlock().toString());
                         break;
@@ -734,7 +734,7 @@ public final class TourDriver {
         out.add(waitRendered(60, 1200));
         out.add(this.shot("woods_wall"));
         // twelve designs across, six woods down
-        List<String> designs = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped");
+        List<String> designs = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped");
         List<String> woods = List.of("cedar", "olive", "ebony", "silverbell");
         out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", x0 - 6, y + 1, z - 3, x0 + 2 * n + 5, y + 20, z + 28)));
         for (int row = 0; row < woods.size(); row++) {
@@ -805,7 +805,7 @@ public final class TourDriver {
     // ---- 2. each biome
 
     private List<Step> visit(final ResourceKey<Biome> biome, final BlockPos at) {
-        String name = biome.identifier().getPath();
+        String name = biome.location().getPath();
         if (at == null) {
             this.report.append("## ").append(name).append("\n\nNot found within 6400 blocks.\n\n");
             LOGGER.info("[tour] {} not found", name);
@@ -958,11 +958,11 @@ public final class TourDriver {
                 }
             }
         }
-        Biome b = level.registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(biome);
+        Biome b = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(biome).value();
         int ourTotal = ours.values().stream().mapToInt(Integer::intValue).sum();
         int vanillaTotal = vanilla.values().stream().mapToInt(Integer::intValue).sum();
         StringBuilder md = new StringBuilder();
-        md.append("## ").append(biome.identifier().getPath()).append("\n\n");
+        md.append("## ").append(biome.location().getPath()).append("\n\n");
         md.append(String.format(Locale.ROOT, "At %s; temperature %.2f, downfall %.2f; %d of %d surveyed columns in the biome.%n%n",
             at.toShortString(), b.getBaseTemperature(), b.getModifiedClimateSettings().downfall(), inBiome, columns));
         md.append(String.format(Locale.ROOT, "Trees: %d ours, %d vanilla (ours are %.0f%%).%n%n", ourTotal, vanillaTotal,
@@ -986,7 +986,7 @@ public final class TourDriver {
         if (!state.is(BlockTags.LOGS)) {
             return null;
         }
-        Identifier id = state.getBlock().builtInRegistryHolder().key().identifier();
+        ResourceLocation id = state.getBlock().builtInRegistryHolder().key().location();
         String path = id.getPath().replaceFirst("^stripped_", "");
         for (String suffix : new String[] {"_leafy_branch", "_branch", "_log", "_wood", "_stem", "_hyphae"}) {
             if (path.endsWith(suffix)) {

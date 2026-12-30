@@ -1,1 +1,16 @@
-{"neoforge:conditions":[{"type":"treemendous:config","switch":"doorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:cedar_doors","result":{"id":"treemendous:cedar_door","count":1}}
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "doorStyles"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "treemendous:cedar_doors"
+  },
+  "result": {
+    "id": "treemendous:cedar_door",
+    "count": 1
+  }
+}

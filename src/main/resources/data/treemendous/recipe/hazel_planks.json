@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:hazel_logs"
+    {
+      "tag": "treemendous:hazel_logs"
+    }
   ],
   "result": {
     "count": 4,

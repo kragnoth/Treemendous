@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:aspen_log"
+    "#": {
+      "item": "treemendous:aspen_log"
+    }
   },
   "pattern": [
     "##",

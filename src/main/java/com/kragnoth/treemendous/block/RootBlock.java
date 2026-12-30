@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -30,8 +30,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class RootBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<RootBlock> CODEC = simpleCodec(RootBlock::new);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(
-        Shapes.or(Block.box(5.0, 0.0, 0.0, 11.0, 9.0, 4.0), Block.box(5.0, 0.0, 4.0, 11.0, 5.0, 9.0)));
+    private static final Map<Direction, VoxelShape> SHAPES = Map.of(
+        Direction.NORTH, Shapes.or(Block.box(5.0, 0.0, 0.0, 11.0, 9.0, 4.0), Block.box(5.0, 0.0, 4.0, 11.0, 5.0, 9.0)),
+        Direction.SOUTH, Shapes.or(Block.box(5.0, 0.0, 12.0, 11.0, 9.0, 16.0), Block.box(5.0, 0.0, 7.0, 11.0, 5.0, 12.0)),
+        Direction.WEST, Shapes.or(Block.box(0.0, 0.0, 5.0, 4.0, 9.0, 11.0), Block.box(4.0, 0.0, 5.0, 9.0, 5.0, 11.0)),
+        Direction.EAST, Shapes.or(Block.box(12.0, 0.0, 5.0, 16.0, 9.0, 11.0), Block.box(7.0, 0.0, 5.0, 12.0, 5.0, 11.0)));
 
     public RootBlock(final BlockBehaviour.Properties properties) {
         super(properties);
@@ -55,14 +58,14 @@ public class RootBlock extends HorizontalDirectionalBlock implements SimpleWater
     }
 
     @Override
-    protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos,
-        final Direction directionToNeighbour, final BlockPos neighbourPos, final BlockState neighbourState, final RandomSource random) {
+    protected BlockState updateShape(final BlockState state, final Direction directionToNeighbour, final BlockState neighbourState, final LevelAccessor level,
+        final BlockPos pos, final BlockPos neighbourPos) {
         if (state.getValue(WATERLOGGED)) {
-            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
         return (directionToNeighbour == state.getValue(FACING) || directionToNeighbour == Direction.DOWN) && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+            : super.updateShape(state, directionToNeighbour, neighbourState, level, pos, neighbourPos);
     }
 
     @Override

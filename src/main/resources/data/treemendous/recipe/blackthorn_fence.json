@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_fence",
   "key": {
-    "#": "minecraft:stick",
-    "W": "treemendous:blackthorn_planks"
+    "#": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "treemendous:blackthorn_planks"
+    }
   },
   "pattern": [
     "W#W",

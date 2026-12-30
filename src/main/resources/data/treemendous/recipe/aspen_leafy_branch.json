@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:aspen_branch",
-    "treemendous:aspen_leaves"
+    {
+      "item": "treemendous:aspen_branch"
+    },
+    {
+      "item": "treemendous:aspen_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:aspen_leafy_branch",

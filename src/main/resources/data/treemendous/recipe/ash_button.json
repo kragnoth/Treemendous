@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:ash_planks"
+    {
+      "item": "treemendous:ash_planks"
+    }
   ],
   "result": {
     "id": "treemendous:ash_button"

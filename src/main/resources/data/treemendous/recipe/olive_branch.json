@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:olive_log",
+  "ingredient": {
+    "item": "treemendous:olive_log"
+  },
   "result": {
     "id": "treemendous:olive_branch",
     "count": 1

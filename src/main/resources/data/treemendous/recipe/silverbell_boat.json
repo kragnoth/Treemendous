@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:silverbell_planks"
+    "#": {
+      "item": "treemendous:silverbell_planks"
+    }
   },
   "pattern": [
     "# #",

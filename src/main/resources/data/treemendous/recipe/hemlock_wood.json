@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:hemlock_log"
+    "#": {
+      "item": "treemendous:hemlock_log"
+    }
   },
   "pattern": [
     "##",

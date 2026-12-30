@@ -5,9 +5,9 @@ import com.mojang.datafixers.util.Either;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -21,7 +21,7 @@ public record VariantTooltip(List<ItemStack> stacks) implements TooltipComponent
         if (group == null || !group.isOn()) {
             return;
         }
-        if (!Minecraft.getInstance().hasShiftDown()) {
+        if (!Screen.hasShiftDown()) {
             Component hint = Component.translatable("tooltip.treemendous.variants", group.variants().size() + 1).withStyle(ChatFormatting.DARK_GRAY);
             event.getTooltipElements().add(Either.left(hint));
             return;
@@ -42,7 +42,7 @@ public record VariantTooltip(List<ItemStack> stacks) implements TooltipComponent
         }
 
         @Override
-        public int getHeight(final Font font) {
+        public int getHeight() {
             return (this.stacks.size() + COLUMNS - 1) / COLUMNS * CELL + 2;
         }
 
@@ -52,9 +52,9 @@ public record VariantTooltip(List<ItemStack> stacks) implements TooltipComponent
         }
 
         @Override
-        public void extractImage(final Font font, final int x, final int y, final int w, final int h, final GuiGraphicsExtractor graphics) {
+        public void renderImage(final Font font, final int x, final int y, final GuiGraphics graphics) {
             for (int i = 0; i < this.stacks.size(); i++) {
-                graphics.fakeItem(this.stacks.get(i), x + i % COLUMNS * CELL + 1, y + i / COLUMNS * CELL + 1);
+                graphics.renderFakeItem(this.stacks.get(i), x + i % COLUMNS * CELL + 1, y + i / COLUMNS * CELL + 1);
             }
         }
     }

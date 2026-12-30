@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:hazel_log",
+  "ingredient": {
+    "item": "treemendous:hazel_log"
+  },
   "result": {
     "id": "treemendous:hazel_branch",
     "count": 1

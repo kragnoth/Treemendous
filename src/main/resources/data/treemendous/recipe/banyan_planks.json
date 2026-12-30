@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:banyan_logs"
+    {
+      "tag": "treemendous:banyan_logs"
+    }
   ],
   "result": {
     "count": 4,

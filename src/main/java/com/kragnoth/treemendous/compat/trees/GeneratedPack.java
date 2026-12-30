@@ -22,12 +22,12 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
@@ -108,7 +108,7 @@ public final class GeneratedPack implements PackResources {
                 return new GeneratedPack(info, type, files.get());
             }
         };
-        Pack.Metadata metadata = new Pack.Metadata(title, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of());
+        Pack.Metadata metadata = new Pack.Metadata(title, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), false);
         PackSelectionConfig selection = new PackSelectionConfig(true, position, false);
         event.addRepositorySource(packs -> packs.accept(new Pack(location, supplier, metadata, selection)));
     }
@@ -130,7 +130,7 @@ public final class GeneratedPack implements PackResources {
 
     // ---------------------------------------------------------------------------------------------- content
 
-    private static Identifier id(final Block block) {
+    private static ResourceLocation id(final Block block) {
         return BuiltInRegistries.BLOCK.getKey(block);
     }
 
@@ -158,15 +158,15 @@ public final class GeneratedPack implements PackResources {
         ModelLooks looks = new ModelLooks(ModFiles::readJson);
         JsonObject names = new JsonObject();
         for (BranchSet set : BranchSet.MODDED) {
-            Identifier log = id(set.log.get());
-            Identifier leaves = id(set.leaves.get());
+            ResourceLocation log = id(set.log.get());
+            ResourceLocation leaves = id(set.leaves.get());
             String bark = looks.bark(log).toString();
             Block branch = set.branch.get();
             if (isNew(branch)) {
                 String path = id(branch).getPath();
                 branchModels(files, "oak_branch", path, bark);
                 rewrite(files, ASSETS + "blockstates/oak_branch.json", ASSETS + "blockstates/" + path + ".json", NS + ":block/oak_branch", NS + ":block/" + path);
-                rewrite(files, ASSETS + "items/oak_branch.json", ASSETS + "items/" + path + ".json", NS + ":block/oak_branch", NS + ":block/" + path);
+                rewrite(files, ASSETS + "models/item/oak_branch.json", ASSETS + "models/item/" + path + ".json", NS + ":block/oak_branch", NS + ":block/" + path);
                 names.addProperty(branch.getDescriptionId(), title(ModdedTrees.wood(log, "log")) + " Branch");
             }
 
@@ -176,20 +176,18 @@ public final class GeneratedPack implements PackResources {
             branchModels(files, "oak_thin_branch", path, bark);
             rewrite(files, ASSETS + "blockstates/oak_leafy_branch.json", ASSETS + "blockstates/" + path + ".json",
                 NS + ":block/oak_thin_branch", NS + ":block/" + path, "minecraft:block/oak_leaves", model);
-            JsonElement item = ModFiles.readJson("assets/" + leaves.getNamespace() + "/items/" + leaves.getPath() + ".json");
-            if (item == null) {
-                item = JsonParser.parseString("{\"model\":{\"type\":\"minecraft:model\",\"model\":\"" + model + "\"}}");
-            }
-            put(files, ASSETS + "items/" + path + ".json", item);
+            JsonObject item = new JsonObject();
+            boolean ownItem = ModFiles.exists("assets/" + leaves.getNamespace() + "/models/item/" + leaves.getPath() + ".json");
+            item.addProperty("parent", ownItem ? leaves.withPrefix("item/").toString() : model);
+            put(files, ASSETS + "models/item/" + path + ".json", item);
             names.addProperty(leafy.getDescriptionId(), title(set.name) + " Leafy Branch");
 
             Block twigs = set.twigs.get();
             if (isNew(twigs) && !files.containsKey(ASSETS + "blockstates/" + id(twigs).getPath() + ".json")) {
                 String twigPath = id(twigs).getPath();
-                for (String folder : new String[] {"models/block/", "models/item/", "blockstates/", "items/"}) {
+                for (String folder : new String[] {"models/block/", "models/item/", "blockstates/"}) {
                     rewrite(files, ASSETS + folder + "oak_twigs.json", ASSETS + folder + twigPath + ".json",
-                        NS + ":block/oak_twigs", NS + ":block/" + twigPath, NS + ":item/oak_twigs", NS + ":item/" + twigPath,
-                        "-12012264", Integer.toString(itemTint(item)));
+                        NS + ":block/oak_twigs", NS + ":block/" + twigPath, NS + ":item/oak_twigs", NS + ":item/" + twigPath);
                 }
                 names.addProperty(twigs.getDescriptionId(), title(set.name) + " Twigs");
             }
@@ -203,18 +201,6 @@ public final class GeneratedPack implements PackResources {
         }
     }
 
-    /** The colour the leaves' own item is tinted with, white if it is not. */
-    private static int itemTint(final JsonElement item) {
-        if (item instanceof JsonObject object && object.get("model") instanceof JsonObject model && model.get("tints") instanceof JsonArray tints
-            && !tints.isEmpty() && tints.get(0) instanceof JsonObject tint) {
-            JsonElement value = tint.has("value") ? tint.get("value") : tint.get("default");
-            if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
-                return value.getAsInt();
-            }
-        }
-        return -1;
-    }
-
     private static String title(final String wood) {
         return Arrays.stream(wood.split("_")).map(word -> word.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + word.substring(1)).collect(Collectors.joining(" "));
     }
@@ -224,15 +210,15 @@ public final class GeneratedPack implements PackResources {
         JsonObject compostables = new JsonObject();
         Set<Block> done = new HashSet<>();
         for (BranchSet set : BranchSet.MODDED) {
-            Identifier log = id(set.log.get());
-            Identifier leaves = id(set.leaves.get());
-            Identifier branch = id(set.branch.get());
+            ResourceLocation log = id(set.log.get());
+            ResourceLocation leaves = id(set.leaves.get());
+            ResourceLocation branch = id(set.branch.get());
             if (isNew(set.branch.get()) && done.add(set.branch.get())) {
                 rewrite(files, DATA + "loot_table/blocks/oak_branch.json", loot(branch), "minecraft:oak_log", log.toString());
                 rewrite(files, DATA + "recipe/oak_branch.json", recipe(branch), "minecraft:oak_log", log.toString(), NS + ":oak_branch", branch.toString());
                 tagBranch(tags, branch, log);
             }
-            Identifier leafy = id(set.leafyBranch.get());
+            ResourceLocation leafy = id(set.leafyBranch.get());
             rewrite(files, DATA + "loot_table/blocks/oak_leafy_branch.json", loot(leafy), "minecraft:oak_log", log.toString());
             rewrite(files, DATA + "recipe/oak_leafy_branch.json", recipe(leafy), NS + ":oak_branch", branch.toString(),
                 "minecraft:oak_leaves", leaves.toString(), NS + ":oak_leafy_branch", leafy.toString());
@@ -240,7 +226,7 @@ public final class GeneratedPack implements PackResources {
             tags.add("timber", "passable", leafy);
             tags.add(NS, "leafy_branches", leafy); // deliberately not in #minecraft:leaves, see BranchBlock.LEAFY_BRANCHES
 
-            Identifier twigs = id(set.twigs.get());
+            ResourceLocation twigs = id(set.twigs.get());
             if (isNew(set.twigs.get()) && done.add(set.twigs.get())) {
                 rewrite(files, DATA + "loot_table/blocks/oak_twigs.json", loot(twigs), NS + ":blocks/oak_twigs", NS + ":blocks/" + twigs.getPath(),
                     NS + ":oak_twigs", twigs.toString());
@@ -263,20 +249,20 @@ public final class GeneratedPack implements PackResources {
         put(files, "data/neoforge/data_maps/item/compostables.json", compost);
     }
 
-    private static String loot(final Identifier block) {
+    private static String loot(final ResourceLocation block) {
         return DATA + "loot_table/blocks/" + block.getPath() + ".json";
     }
 
-    private static String recipe(final Identifier block) {
+    private static String recipe(final ResourceLocation block) {
         return DATA + "recipe/" + block.getPath() + ".json";
     }
 
-    private static void tagBranch(final Tags tags, final Identifier branch, final Identifier log) {
+    private static void tagBranch(final Tags tags, final ResourceLocation branch, final ResourceLocation log) {
         tags.add(NS, "branches", branch); // which is in #minecraft:logs
         tags.add("timber", "branches", branch);
         // the wood's own tag too, for tree fellers that go by it
         String woodTag = ModdedTrees.wood(log, "log") + "_logs";
-        if (!Identifier.DEFAULT_NAMESPACE.equals(log.getNamespace()) && ModFiles.exists("data/" + log.getNamespace() + "/tags/block/" + woodTag + ".json")) {
+        if (!ResourceLocation.DEFAULT_NAMESPACE.equals(log.getNamespace()) && ModFiles.exists("data/" + log.getNamespace() + "/tags/block/" + woodTag + ".json")) {
             tags.add(log.getNamespace(), woodTag, branch);
         }
     }
@@ -285,7 +271,7 @@ public final class GeneratedPack implements PackResources {
     private static final class Tags {
         final Map<String, Set<String>> values = new TreeMap<>();
 
-        void add(final String namespace, final String tag, final Identifier block) {
+        void add(final String namespace, final String tag, final ResourceLocation block) {
             this.values.computeIfAbsent("data/" + namespace + "/tags/block/" + tag + ".json", path -> new java.util.TreeSet<>()).add(block.toString());
         }
     }
@@ -302,7 +288,7 @@ public final class GeneratedPack implements PackResources {
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getResource(final PackType packType, final Identifier id) {
+    public @Nullable IoSupplier<InputStream> getResource(final PackType packType, final ResourceLocation id) {
         byte[] bytes = packType == this.type ? this.files.get(packType.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath()) : null;
         return bytes == null ? null : supply(bytes);
     }
@@ -315,7 +301,7 @@ public final class GeneratedPack implements PackResources {
         String root = packType.getDirectory() + "/" + namespace + "/";
         this.files.forEach((path, bytes) -> {
             if (path.startsWith(root + directory + "/")) {
-                output.accept(Identifier.fromNamespaceAndPath(namespace, path.substring(root.length())), supply(bytes));
+                output.accept(ResourceLocation.fromNamespaceAndPath(namespace, path.substring(root.length())), supply(bytes));
             }
         });
     }
@@ -326,7 +312,7 @@ public final class GeneratedPack implements PackResources {
     }
 
     @Override
-    public <T> @Nullable T getMetadataSection(final MetadataSectionType<T> section) {
+    public <T> @Nullable T getMetadataSection(final MetadataSectionSerializer<T> section) {
         return null;
     }
 

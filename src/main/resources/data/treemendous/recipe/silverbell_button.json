@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:silverbell_planks"
+    {
+      "item": "treemendous:silverbell_planks"
+    }
   ],
   "result": {
     "id": "treemendous:silverbell_button"

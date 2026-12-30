@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:willow_log"
+    "#": {
+      "item": "treemendous:willow_log"
+    }
   },
   "pattern": [
     "##",

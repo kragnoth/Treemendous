@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_sign",
   "key": {
-    "#": "treemendous:ironwood_planks",
-    "X": "minecraft:stick"
+    "#": {
+      "item": "treemendous:ironwood_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "###",

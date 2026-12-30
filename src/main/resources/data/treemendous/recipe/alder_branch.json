@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "treemendous:alder_log",
+  "ingredient": {
+    "item": "treemendous:alder_log"
+  },
   "result": {
     "id": "treemendous:alder_branch",
     "count": 1

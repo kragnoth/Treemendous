@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
@@ -45,7 +45,7 @@ public class EllipsoidFoliagePlacer extends FoliagePlacer {
 
     /** {@code offset} is how far the cluster reaches above its attachment. */
     @Override
-    protected void createFoliage(final WorldGenLevel level, final FoliageSetter foliageSetter, final RandomSource random, final TreeConfiguration config,
+    protected void createFoliage(final LevelSimulatedReader level, final FoliageSetter foliageSetter, final RandomSource random, final TreeConfiguration config,
         final int treeHeight, final FoliageAttachment attachment, final int foliageHeight, final int leafRadius, final int offset) {
         float rx = leafRadius + attachment.radiusOffset() + 0.4F;
         float ry = this.height / 2.0F + 0.01F;

@@ -7,7 +7,7 @@ version = "${minecraft_version}-${mod_version}"
 group = mod_group_id
 base { archivesName = mod_id }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 // Game tests: grow every tree headlessly and check the result. Never part of the mod jar.
 sourceSets {
@@ -90,6 +90,9 @@ repositories {
 }
 
 dependencies {
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    gametestCompileOnly 'org.jspecify:jspecify:1.0.0'
+
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 

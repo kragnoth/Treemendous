@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:hazel_log"
+    "#": {
+      "item": "treemendous:hazel_log"
+    }
   },
   "pattern": [
     "##",

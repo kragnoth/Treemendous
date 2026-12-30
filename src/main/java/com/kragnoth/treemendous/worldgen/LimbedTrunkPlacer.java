@@ -14,8 +14,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.util.valueproviders.IntProviders;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -31,8 +31,8 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
     /** @param start fraction of the trunk height where the lowest limb leaves; @param rise blocks up per block out */
     public record Limbs(IntProvider count, IntProvider length, float start, float rise) {
         public static final Codec<Limbs> CODEC = RecordCodecBuilder.create(i -> i.group(
-            IntProviders.codec(0, 16).fieldOf("count").forGetter(Limbs::count),
-            IntProviders.codec(1, 6).fieldOf("length").forGetter(Limbs::length),
+            IntProvider.codec(0, 16).fieldOf("count").forGetter(Limbs::count),
+            IntProvider.codec(1, 6).fieldOf("length").forGetter(Limbs::length),
             Codec.floatRange(0.0F, 1.0F).fieldOf("start").forGetter(Limbs::start),
             Codec.floatRange(0.0F, 2.0F).fieldOf("rise").forGetter(Limbs::rise)
         ).apply(i, Limbs::new));
@@ -65,7 +65,7 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public List<FoliagePlacer.FoliageAttachment> placeTrunk(final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> trunkSetter,
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(final LevelSimulatedReader level, final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random, final int treeHeight, final BlockPos origin, final TreeConfiguration config) {
         List<FoliagePlacer.FoliageAttachment> attachments = new ArrayList<>();
         Set<BlockPos> limbWood = new HashSet<>();
@@ -79,7 +79,7 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
                 sz = t;
             }
             BlockPos base = origin.offset(sx, 0, sz);
-            if (stem > 0 && !level.getBlockState(base.below()).isFaceSturdy(level, base.below(), Direction.UP)) {
+            if (stem > 0 && !level.isStateAtPosition(base.below(), state -> state.isFaceSturdy(EmptyBlockGetter.INSTANCE, base.below(), Direction.UP))) {
                 continue; // never leave an extra stem hanging over a ledge
             }
             int height = Math.max(2, stem == 0 ? treeHeight : treeHeight - random.nextInt(2));
@@ -98,12 +98,12 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
         return attachments;
     }
 
-    private void column(final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> trunkSetter, final RandomSource random,
+    private void column(final LevelSimulatedReader level, final BiConsumer<BlockPos, BlockState> trunkSetter, final RandomSource random,
         final int height, final BlockPos base, final TreeConfiguration config) {
         for (int x = 0; x < this.width; x++) {
             for (int z = 0; z < this.width; z++) {
                 BlockPos foot = base.offset(x, 0, z);
-                placeBelowTrunkBlock(level, trunkSetter, random, foot.below(), config);
+                setDirtAt(level, trunkSetter, random, foot.below(), config);
                 for (int y = 0; y < height; y++) {
                     this.placeLog(level, trunkSetter, random, foot.above(y), config);
                 }
@@ -115,7 +115,7 @@ public class LimbedTrunkPlacer extends TrunkPlacer {
      * Walks out one axis at a time, stopping early if something is in the way or the next block would touch an earlier
      * limb: limbs running alongside each other read as combs once thinned.
      */
-    private FoliagePlacer.FoliageAttachment limb(final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> trunkSetter, final RandomSource random,
+    private FoliagePlacer.FoliageAttachment limb(final LevelSimulatedReader level, final BiConsumer<BlockPos, BlockState> trunkSetter, final RandomSource random,
         final BlockPos from, final float angle, final TreeConfiguration config, final Set<BlockPos> limbWood) {
         int length = this.limbs.length().sample(random);
         float dx = Mth.cos(angle);

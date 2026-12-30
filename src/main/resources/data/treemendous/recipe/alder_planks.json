@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:alder_logs"
+    {
+      "tag": "treemendous:alder_logs"
+    }
   ],
   "result": {
     "count": 4,

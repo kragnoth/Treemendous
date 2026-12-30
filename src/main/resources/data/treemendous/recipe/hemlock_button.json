@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:hemlock_planks"
+    {
+      "item": "treemendous:hemlock_planks"
+    }
   ],
   "result": {
     "id": "treemendous:hemlock_button"

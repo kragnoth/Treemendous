@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
@@ -103,8 +103,8 @@ public final class BranchSet {
         }
         Block log = at.variants.getOrDefault(trunk, trunk);
         if (!at.byPair.containsKey(log)) {
-            Identifier id = BuiltInRegistries.BLOCK.getKey(trunk);
-            log = BuiltInRegistries.BLOCK.getValue(id.withPath(path -> path.replaceFirst("^stripped_", "").replaceFirst("_wood$", "_log")));
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(trunk);
+            log = BuiltInRegistries.BLOCK.get(id.withPath(path -> path.replaceFirst("^stripped_", "").replaceFirst("_wood$", "_log")));
         }
         return has(at.byPair.getOrDefault(log, Map.of()), branch);
     }

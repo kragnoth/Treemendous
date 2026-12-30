@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:olive_planks"
+    "#": {
+      "item": "treemendous:olive_planks"
+    }
   },
   "pattern": [
     "# #",

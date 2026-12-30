@@ -20,8 +20,8 @@ public class FallenOrStandingFeature extends Feature<FallenOrStandingFeature.Set
         ).apply(i, Settings::new));
 
         @Override
-        public Stream<Holder<ConfiguredFeature<?, ?>>> getSubFeatures() {
-            return Stream.of(this.standing, this.fallen);
+        public Stream<ConfiguredFeature<?, ?>> getFeatures() {
+            return Stream.of(this.standing, this.fallen).flatMap(tree -> tree.value().getFeatures());
         }
     }
 

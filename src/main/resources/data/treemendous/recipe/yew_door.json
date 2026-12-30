@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "treemendous:yew_planks"
+    "#": {
+      "item": "treemendous:yew_planks"
+    }
   },
   "pattern": [
     "##",

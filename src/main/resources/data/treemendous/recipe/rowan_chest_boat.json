@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "chest_boat",
   "ingredients": [
-    "minecraft:chest",
-    "treemendous:rowan_boat"
+    {
+      "item": "minecraft:chest"
+    },
+    {
+      "item": "treemendous:rowan_boat"
+    }
   ],
   "result": {
     "id": "treemendous:rowan_chest_boat"

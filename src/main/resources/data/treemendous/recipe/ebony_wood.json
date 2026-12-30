@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:ebony_log"
+    "#": {
+      "item": "treemendous:ebony_log"
+    }
   },
   "pattern": [
     "##",

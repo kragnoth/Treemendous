@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:aspen_logs"
+    {
+      "tag": "treemendous:aspen_logs"
+    }
   ],
   "result": {
     "count": 4,

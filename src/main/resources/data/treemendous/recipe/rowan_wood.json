@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:rowan_log"
+    "#": {
+      "item": "treemendous:rowan_log"
+    }
   },
   "pattern": [
     "##",

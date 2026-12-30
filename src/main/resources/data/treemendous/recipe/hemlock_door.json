@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "treemendous:hemlock_planks"
+    "#": {
+      "item": "treemendous:hemlock_planks"
+    }
   },
   "pattern": [
     "##",

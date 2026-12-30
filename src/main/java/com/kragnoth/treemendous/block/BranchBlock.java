@@ -4,20 +4,25 @@ import com.kragnoth.treemendous.Config;
 import com.kragnoth.treemendous.Treemendous;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -26,7 +31,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.ticks.SavedTick;
@@ -113,8 +118,8 @@ public class BranchBlock extends PipeBlock {
      * it up, so that saves it. The foot of a shrub's stem also stays joined to the ground it stands on.
      */
     @Override
-    protected BlockState updateShape(final BlockState state, final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos,
-        final Direction directionToNeighbour, final BlockPos neighbourPos, final BlockState neighbourState, final RandomSource random) {
+    protected BlockState updateShape(final BlockState state, final Direction directionToNeighbour, final BlockState neighbourState, final LevelAccessor level,
+        final BlockPos pos, final BlockPos neighbourPos) {
         BooleanProperty property = PROPERTY_BY_DIRECTION.get(directionToNeighbour);
         boolean wood = connects(neighbourState);
         boolean joined;
@@ -126,7 +131,7 @@ public class BranchBlock extends PipeBlock {
             joined = wood && level instanceof ServerLevel && !state.canSurvive(level, pos);
         }
         if (state.getValue(property) && !(joined && wood) || directionToNeighbour == Direction.DOWN && !wood) {
-            ticks.scheduleTick(pos, this, 1);
+            level.scheduleTick(pos, this, 1);
         }
         return state.setValue(property, joined);
     }
@@ -142,7 +147,7 @@ public class BranchBlock extends PipeBlock {
         }
         boolean fast = Config.branchesDecayFast();
         int step = fast ? FAST_DECAY_STEP : DECAY_STEP;
-        float chance = fast ? FAST_DECAY_CHANCE : step * level.getGameRules().get(GameRules.RANDOM_TICK_SPEED) / (float) LevelChunkSection.SECTION_SIZE;
+        float chance = fast ? FAST_DECAY_CHANCE : step * level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING) / (float) LevelChunkSection.SECTION_SIZE;
         if (random.nextFloat() < chance) {
             level.destroyBlock(pos, true);
             return;
@@ -156,13 +161,21 @@ public class BranchBlock extends PipeBlock {
         }
     }
 
+    /** Every block tick a chunk would save now, those from before it was loaded or generated included. */
+    public static List<SavedTick<Block>> savedTicks(final ServerLevel level, final LevelChunk chunk) {
+        List<SavedTick<Block>> ticks = new ArrayList<>();
+        ListTag saved = (ListTag) chunk.getTicksForSerialization().blocks().save(level.getGameTime(), block -> BuiltInRegistries.BLOCK.getKey(block).toString());
+        SavedTick.loadTickList(saved, id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)), chunk.getPos(), ticks::add);
+        return ticks;
+    }
+
     /**
      * For a new chunk just before its first tick. Where trees and other features grew through a limb
      * while chunks generated, the piece they cut off goes here, all at once and without drops, instead of raining logs.
      */
     public static void clearCutOff(final ServerLevel level, final LevelChunk chunk) {
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        for (SavedTick<Block> tick : chunk.getTicksForSerialization(level.getGameTime()).blocks()) {
+        for (SavedTick<Block> tick : savedTicks(level, chunk)) {
             if (tick.type() instanceof BranchBlock) {
                 queue.add(tick.pos());
             }
@@ -228,7 +241,7 @@ public class BranchBlock extends PipeBlock {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(final BlockState state) {
+    protected boolean propagatesSkylightDown(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return true;
     }
 

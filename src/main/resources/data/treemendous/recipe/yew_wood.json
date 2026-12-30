@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:yew_log"
+    "#": {
+      "item": "treemendous:yew_log"
+    }
   },
   "pattern": [
     "##",

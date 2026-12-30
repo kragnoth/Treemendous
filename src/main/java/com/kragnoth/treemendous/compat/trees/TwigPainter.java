@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -66,11 +66,11 @@ public final class TwigPainter {
         int dark = 0xFF4A3A28;
         int light = 0xFF6B5539;
         if (bark != null) {
-            int[] palette = Arrays.stream(bark.argb).filter(c -> ARGB.alpha(c) > 127).distinct().boxed()
+            int[] palette = Arrays.stream(bark.argb).filter(c -> FastColor.ARGB32.alpha(c) > 127).distinct().boxed()
                 .sorted(Comparator.comparingDouble(TwigPainter::luminance)).mapToInt(Integer::intValue).toArray();
             if (palette.length > 0) {
-                dark = ARGB.opaque(palette[palette.length * 2 / 5]);
-                light = ARGB.opaque(palette[palette.length * 3 / 4]);
+                dark = FastColor.ARGB32.opaque(palette[palette.length * 2 / 5]);
+                light = FastColor.ARGB32.opaque(palette[palette.length * 3 / 4]);
             }
         }
         for (int i = 0; i < shape.stems.length; i++) {
@@ -102,8 +102,8 @@ public final class TwigPainter {
         for (boolean tinted : new boolean[] {false, true}) {
             for (Foliage layer : leaves) {
                 int color = layer.image.at(x, y);
-                if (layer.tinted == tinted && ARGB.alpha(color) > 127) {
-                    (tinted ? foliage : stem)[pixel] = ARGB.opaque(color);
+                if (layer.tinted == tinted && FastColor.ARGB32.alpha(color) > 127) {
+                    (tinted ? foliage : stem)[pixel] = FastColor.ARGB32.opaque(color);
                     (tinted ? stem : foliage)[pixel] = 0;
                     return;
                 }
@@ -116,6 +116,6 @@ public final class TwigPainter {
     }
 
     private static double luminance(final int c) {
-        return 0.299 * ARGB.red(c) + 0.587 * ARGB.green(c) + 0.114 * ARGB.blue(c);
+        return 0.299 * FastColor.ARGB32.red(c) + 0.587 * FastColor.ARGB32.green(c) + 0.114 * FastColor.ARGB32.blue(c);
     }
 }

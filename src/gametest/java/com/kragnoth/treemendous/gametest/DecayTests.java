@@ -11,12 +11,13 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -78,6 +79,7 @@ final class DecayTests {
     /** At a leaf's pace, saved by a log put back in time, written to disk with the chunk, and in moments when leaves decay fast. */
     private static void pace(final GameTestHelper test) {
         ServerLevel level = test.getLevel();
+        level.getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(3, level.getServer()); // the test server turns it off
         Config.Decay before = Config.BRANCH_DECAY.get();
         Config.BRANCH_DECAY.set(Config.Decay.AUTO);
         boolean mod = List.of("leavesbegone", "accelerateddecay", "rapid_leaf_decay").stream().anyMatch(ModList.get()::isLoaded);
@@ -91,7 +93,7 @@ final class DecayTests {
             test.assertTrue(left.size() > all * 3 / 4, "only " + left.size() + " of " + all + " left after a second");
             for (BlockPos pos : left) {
                 test.assertTrue(isDecaying(level, pos, level.getBlockState(pos)), "forgotten: " + pos);
-                test.assertTrue(level.getChunkAt(pos).getTicksForSerialization(level.getGameTime()).blocks().stream().anyMatch(tick -> tick.pos().equals(pos)),
+                test.assertTrue(BranchBlock.savedTicks(level, level.getChunkAt(pos)).stream().anyMatch(tick -> tick.pos().equals(pos)),
                     "its tick would not be saved: " + pos);
             }
             set(test, logs, Blocks.OAK_LOG);
@@ -155,10 +157,10 @@ final class DecayTests {
         set(test, logs.subList(1, logs.size()), Blocks.AIR);
         List<BlockPos> all = standing(test, logs);
         // what a chunk goes through before its first tick, each time it loads
-        all.forEach(pos -> level.getChunkAt(pos).postProcessGeneration(level));
+        all.forEach(pos -> level.getChunkAt(pos).postProcessGeneration());
         test.assertTrue(standing(test, logs).equals(all), "limbs vanished from a chunk that is not new");
         all.forEach(pos -> level.getChunkAt(pos).setData(ModRegistries.NEW_CHUNK, true));
-        all.forEach(pos -> level.getChunkAt(pos).postProcessGeneration(level));
+        all.forEach(pos -> level.getChunkAt(pos).postProcessGeneration());
         test.assertTrue(all.stream().noneMatch(pos -> level.getChunkAt(pos).hasData(ModRegistries.NEW_CHUNK)), "chunk still counts as new");
         test.assertTrue(standing(test, logs).equals(standing(test, logs.subList(0, 1))) && standing(test, logs).size() == LIMB, "wrong limbs left: " + standing(test, logs));
         test.runAfterDelay(20, () -> {
@@ -173,7 +175,7 @@ final class DecayTests {
         BlockPos oak = test.absolutePos(new BlockPos(24, 1, 24));
         level.setBlock(oak.below(), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         var feature = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE)
-            .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.withDefaultNamespace("oak"))).value();
+            .getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.withDefaultNamespace("oak"))).value();
         List<BlockPos> limbs = new ArrayList<>();
         for (int y = 2; y <= 7; y++) {
             level.setBlock(oak.offset(4, y, 1), Blocks.BIRCH_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);

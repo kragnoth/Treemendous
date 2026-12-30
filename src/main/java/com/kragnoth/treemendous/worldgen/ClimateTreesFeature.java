@@ -72,7 +72,7 @@ public class ClimateTreesFeature extends Feature<ClimateTreesFeature.Config> {
         ).apply(i, Config::new));
 
         @Override
-        public Stream<Holder<ConfiguredFeature<?, ?>>> getSubFeatures() {
+        public Stream<ConfiguredFeature<?, ?>> getFeatures() {
             return this.species.stream().flatMap(s -> s.feature().value().getFeatures());
         }
     }

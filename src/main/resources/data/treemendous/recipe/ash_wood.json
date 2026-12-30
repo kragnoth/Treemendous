@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:ash_log"
+    "#": {
+      "item": "treemendous:ash_log"
+    }
   },
   "pattern": [
     "##",

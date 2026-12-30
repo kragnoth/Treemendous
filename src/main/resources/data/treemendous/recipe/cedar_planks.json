@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:cedar_logs"
+    {
+      "tag": "treemendous:cedar_logs"
+    }
   ],
   "result": {
     "count": 4,

@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:alder_branch",
-    "treemendous:alder_leaves"
+    {
+      "item": "treemendous:alder_branch"
+    },
+    {
+      "item": "treemendous:alder_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:alder_leafy_branch",

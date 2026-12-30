@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:banyan_planks"
+    {
+      "item": "treemendous:banyan_planks"
+    }
   ],
   "result": {
     "id": "treemendous:banyan_button"

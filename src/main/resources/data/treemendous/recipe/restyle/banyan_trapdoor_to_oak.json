@@ -1,1 +1,16 @@
-{"neoforge:conditions":[{"type":"treemendous:config","switch":"trapdoorStyles"}],"type":"minecraft:stonecutting","ingredient":"#treemendous:banyan_trapdoors","result":{"id":"treemendous:banyan_trapdoor","count":1}}
+{
+  "neoforge:conditions": [
+    {
+      "type": "treemendous:config",
+      "switch": "trapdoorStyles"
+    }
+  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "treemendous:banyan_trapdoors"
+  },
+  "result": {
+    "id": "treemendous:banyan_trapdoor",
+    "count": 1
+  }
+}

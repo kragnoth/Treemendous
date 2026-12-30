@@ -3,7 +3,9 @@
   "category": "building",
   "group": "bark",
   "key": {
-    "#": "treemendous:blackthorn_log"
+    "#": {
+      "item": "treemendous:blackthorn_log"
+    }
   },
   "pattern": [
     "##",

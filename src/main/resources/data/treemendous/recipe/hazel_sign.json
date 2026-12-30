@@ -3,8 +3,12 @@
   "category": "misc",
   "group": "wooden_sign",
   "key": {
-    "#": "treemendous:hazel_planks",
-    "X": "minecraft:stick"
+    "#": {
+      "item": "treemendous:hazel_planks"
+    },
+    "X": {
+      "item": "minecraft:stick"
+    }
   },
   "pattern": [
     "###",

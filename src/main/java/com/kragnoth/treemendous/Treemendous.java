@@ -6,7 +6,7 @@ import com.kragnoth.treemendous.registry.WoodSet;
 import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,15 +35,14 @@ public final class Treemendous {
         bus.addListener(Treemendous::loadComplete);
     }
 
-    public static Identifier id(final String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation id(final String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
     private static void addBlockEntityBlocks(final BlockEntityTypeAddBlocksEvent event) {
         for (WoodSet wood : WoodSet.ALL) {
             event.modify(BlockEntityType.SIGN, wood.sign.get(), wood.wallSign.get());
             event.modify(BlockEntityType.HANGING_SIGN, wood.hangingSign.get(), wood.wallHangingSign.get());
-            event.modify(BlockEntityType.SHELF, wood.shelf.get());
         }
     }
 
@@ -54,14 +53,13 @@ public final class Treemendous {
                 for (Block block : new Block[] {wood.planks.get(), wood.slab.get(), wood.stairs.get(), wood.fence.get(), wood.fenceGate.get()}) {
                     fire.setFlammable(block, 5, 20);
                 }
-                fire.setFlammable(wood.shelf.get(), 30, 20);
                 for (Block block : new Block[] {wood.log.get(), wood.wood.get(), wood.strippedLog.get(), wood.strippedWood.get()}) {
                     fire.setFlammable(block, 5, 5);
                 }
                 fire.setFlammable(wood.leaves.get(), 30, 60);
                 ((FlowerPotBlock) Blocks.FLOWER_POT).addPlant(wood.sapling.getId(), wood.pottedSapling);
-                DispenserBlock.registerBehavior(wood.boatItem.get(), new BoatDispenseItemBehavior(wood.boat.get()));
-                DispenserBlock.registerBehavior(wood.chestBoatItem.get(), new BoatDispenseItemBehavior(wood.chestBoat.get()));
+                DispenserBlock.registerBehavior(wood.boatItem.get(), new BoatDispenseItemBehavior(wood.boatType));
+                DispenserBlock.registerBehavior(wood.chestBoatItem.get(), new BoatDispenseItemBehavior(wood.boatType, true));
             }
             for (BranchSet set : BranchSet.ALL) {
                 fire.setFlammable(set.branch.get(), 5, 5);

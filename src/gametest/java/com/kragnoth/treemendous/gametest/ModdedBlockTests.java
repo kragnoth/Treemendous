@@ -19,7 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.PackType;
@@ -47,10 +47,10 @@ final class ModdedBlockTests {
         boolean logs = false;
         boolean leaves = false;
         for (String word : json.toString().split("\"")) {
-            Identifier id = word.indexOf(':') > 0 ? Identifier.tryParse(word) : null;
+            ResourceLocation id = word.indexOf(':') > 0 ? ResourceLocation.tryParse(word) : null;
             if (id != null && BuiltInRegistries.BLOCK.containsKey(id)) {
-                logs |= BuiltInRegistries.BLOCK.getValue(id).defaultBlockState().is(BlockTags.LOGS);
-                leaves |= BuiltInRegistries.BLOCK.getValue(id).defaultBlockState().is(BlockTags.LEAVES);
+                logs |= BuiltInRegistries.BLOCK.get(id).defaultBlockState().is(BlockTags.LOGS);
+                leaves |= BuiltInRegistries.BLOCK.get(id).defaultBlockState().is(BlockTags.LEAVES);
             }
         }
         return logs && leaves;
@@ -62,11 +62,11 @@ final class ModdedBlockTests {
         BlockPos pos = test.absolutePos(new BlockPos(1, 2, 1));
         double chance = Config.BRANCH_LOG_CHANCE.get();
         for (BranchSet set : BranchSet.MODDED) {
-            Identifier log = BuiltInRegistries.BLOCK.getKey(set.log.get());
+            ResourceLocation log = BuiltInRegistries.BLOCK.getKey(set.log.get());
             LOGGER.info("[treemendous] pair {} + {}: {}, {}, {}", log, BuiltInRegistries.BLOCK.getKey(set.leaves.get()),
                 BuiltInRegistries.BLOCK.getKey(set.branch.get()), BuiltInRegistries.BLOCK.getKey(set.leafyBranch.get()), BuiltInRegistries.BLOCK.getKey(set.twigs.get()));
             for (BranchBlock branch : List.of(set.branch.get(), set.leafyBranch.get())) {
-                Identifier id = BuiltInRegistries.BLOCK.getKey(branch);
+                ResourceLocation id = BuiltInRegistries.BLOCK.getKey(branch);
                 Config.BRANCH_LOG_CHANCE.set(0.0);
                 if (!Block.getDrops(branch.defaultBlockState(), level, pos, null).isEmpty()) {
                     problems.add(id + " ignores branchLogChance");
@@ -79,7 +79,7 @@ final class ModdedBlockTests {
                 if (!branch.defaultBlockState().is(BranchBlock.BRANCHES) || !branch.defaultBlockState().is(BlockTags.LOGS) || branch.defaultBlockState().is(BlockTags.LEAVES)) {
                     problems.add(id + " has the wrong tags");
                 }
-                if (level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id)).isEmpty()) {
+                if (level.getServer().getRecipeManager().byKey(id).isEmpty()) {
                     problems.add(id + " has no recipe");
                 }
             }
@@ -114,14 +114,14 @@ final class ModdedBlockTests {
             JsonElement json = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8));
             walk(json, "", (key, value) -> {
                 boolean model = key.equals("model") || key.equals("parent");
-                Identifier id = Identifier.tryParse(value);
+                ResourceLocation id = ResourceLocation.tryParse(value);
                 if (id == null || value.equals("minecraft:model")) {
                     return;
                 }
                 String file = "assets/" + id.getNamespace() + (model ? "/models/" : "/textures/") + id.getPath() + (model ? ".json" : ".png");
                 boolean twig = !model && files.containsKey("assets/treemendous/models/" + id.getPath().replace("_foliage", "") + ".json");
                 boolean there = files.containsKey(file) || twig
-                    || ModList.get().getModFiles().stream().anyMatch(info -> info.getFile().getContents().containsFile(file));
+                    || ModList.get().getModFiles().stream().anyMatch(info -> java.nio.file.Files.exists(info.getFile().findResource(file.split("/"))));
                 if (!there && !id.getNamespace().equals("minecraft")) { // a server has no vanilla art to look at
                     missing.add(file + " (from " + path + ")");
                 }

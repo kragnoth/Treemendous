@@ -22,13 +22,12 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.PipeBlock;
-import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
@@ -75,8 +74,6 @@ public final class TreeConverter {
     private final Map<BlockPos, BranchSet> leafyAt = new HashMap<>();
     /** New branch positions. */
     private final Set<BlockPos> branches = new HashSet<>();
-    /** Creaking hearts the decorators put in the trunk. */
-    private final Set<BlockPos> hearts = new HashSet<>();
     /**
      * The faces each branch is joined on: only the way it grew, never every touching neighbour, so limbs that run
      * side by side stay separate instead of closing into rings.
@@ -99,16 +96,13 @@ public final class TreeConverter {
         Map<BlockPos, Block> woods = new HashMap<>();
         Map<BranchBlock, Integer> counts = new HashMap<>();
         Map<BranchBlock, BranchSet> sets = new HashMap<>();
-        Set<BlockPos> hearts = new HashSet<>();
         Set<BlockPos> special = new HashSet<>();
         Map<BlockPos, Block> leaves = new HashMap<>();
         for (Collection<BlockPos> positions : List.of(trunkPositions, foliage)) {
             for (BlockPos at : positions) {
                 BlockPos pos = at.immutable();
                 BlockState state = level.getBlockState(pos);
-                if (state.getBlock() instanceof CreakingHeartBlock) {
-                    hearts.add(pos);
-                } else if (state.getBlock() instanceof BranchBlock) {
+                if (state.getBlock() instanceof BranchBlock) {
                     return; // done already
                 } else if (state.is(BlockTags.LEAVES)) {
                     leaves.put(pos, state.getBlock());
@@ -156,10 +150,8 @@ public final class TreeConverter {
                 converter.foliage.put(pos, leafy);
             }
         });
-        converter.hearts.addAll(hearts);
         Set<BlockPos> logs = new HashSet<>(woods.keySet());
         logs.addAll(special);
-        logs.addAll(hearts);
         converter.run(logs);
     }
 
@@ -169,7 +161,7 @@ public final class TreeConverter {
         if (excluded.isEmpty()) {
             return false;
         }
-        Identifier id = BuiltInRegistries.BLOCK.getKey(leaves ? set.leaves.get() : set.log.get());
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(leaves ? set.leaves.get() : set.log.get());
         return excluded.contains(id.toString()) || excluded.contains(id.getNamespace()) || set.origin != BranchSet.Origin.MODDED && excluded.contains(set.name);
     }
 
@@ -188,15 +180,6 @@ public final class TreeConverter {
         Set<BlockPos> trunk = findTrunk(all);
         if (this.set.origin == BranchSet.Origin.MODDED) {
             followLeader(all, trunk);
-        }
-        // a creaking heart sits in the trunk and only works between two logs along its axis: keep all three whole
-        for (BlockPos heart : this.hearts) {
-            trunk.add(heart);
-            for (Direction direction : this.level.getBlockState(heart).getValue(CreakingHeartBlock.AXIS).getDirections()) {
-                if (all.contains(heart.relative(direction))) {
-                    trunk.add(heart.relative(direction));
-                }
-            }
         }
         boolean thin = Config.THIN_LIMBS.get();
         if (!thin) {
@@ -434,9 +417,6 @@ public final class TreeConverter {
         while (true) {
             while (!queue.isEmpty()) {
                 BlockPos from = queue.remove();
-                if (this.hearts.contains(from)) {
-                    continue; // not wood: limbs grow from the logs around it
-                }
                 reached.add(from);
                 for (Direction direction : DIRECTIONS) {
                     BlockPos to = from.relative(direction);

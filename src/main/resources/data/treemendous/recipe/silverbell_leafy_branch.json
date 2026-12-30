@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:silverbell_branch",
-    "treemendous:silverbell_leaves"
+    {
+      "item": "treemendous:silverbell_branch"
+    },
+    {
+      "item": "treemendous:silverbell_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:silverbell_leafy_branch",

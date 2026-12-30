@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:ebony_logs"
+    {
+      "tag": "treemendous:ebony_logs"
+    }
   ],
   "result": {
     "count": 4,

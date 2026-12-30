@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:hemlock_planks"
+    "#": {
+      "item": "treemendous:hemlock_planks"
+    }
   },
   "pattern": [
     "#  ",

@@ -43,7 +43,6 @@ public final class ModBlocks {
         vanilla("dark_oak", () -> Blocks.DARK_OAK_LOG, () -> Blocks.DARK_OAK_LEAVES);
         vanilla("mangrove", () -> Blocks.MANGROVE_LOG, () -> Blocks.MANGROVE_LEAVES);
         vanilla("cherry", () -> Blocks.CHERRY_LOG, () -> Blocks.CHERRY_LEAVES);
-        vanilla("pale_oak", () -> Blocks.PALE_OAK_LOG, () -> Blocks.PALE_OAK_LEAVES);
     }
 
     /** What hangs under a species' leaves, by wood name; the tree converter hangs them (worldgen/TreeConverter). */
@@ -61,7 +60,7 @@ public final class ModBlocks {
 
     static {
         for (String wood : new String[] {"alder", "willow"}) {
-            ROOTS.put(wood, ModRegistries.BLOCKS.registerBlock(wood + "_root", RootBlock::new, () -> branchProperties()));
+            ROOTS.put(wood, ModRegistries.BLOCKS.register(wood + "_root", () -> new RootBlock(branchProperties())));
         }
     }
 
@@ -90,7 +89,7 @@ public final class ModBlocks {
 
     static <B extends Block> DeferredBlock<B> withItem(final String id, final Function<BlockBehaviour.Properties, B> factory,
         final Supplier<BlockBehaviour.Properties> properties) {
-        DeferredBlock<B> block = ModRegistries.BLOCKS.registerBlock(id, factory, properties);
+        DeferredBlock<B> block = ModRegistries.BLOCKS.register(id, () -> factory.apply(properties.get()));
         ModRegistries.ITEMS.registerSimpleBlockItem(id, block);
         return block;
     }
@@ -135,7 +134,7 @@ public final class ModBlocks {
     }
 
     public static BlockBehaviour.Properties twigProperties(final boolean burns) {
-        return burning(burns, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak()
+        return burning(burns, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak()
             .sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
     }
 }

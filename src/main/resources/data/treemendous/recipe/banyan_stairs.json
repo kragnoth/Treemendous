@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:banyan_planks"
+    "#": {
+      "item": "treemendous:banyan_planks"
+    }
   },
   "pattern": [
     "#  ",

@@ -6,7 +6,9 @@
     }
   ],
   "type": "minecraft:stonecutting",
-  "ingredient": "minecraft:mangrove_log",
+  "ingredient": {
+    "item": "minecraft:mangrove_log"
+  },
   "result": {
     "id": "treemendous:mangrove_branch",
     "count": 1

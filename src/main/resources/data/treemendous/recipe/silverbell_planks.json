@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:silverbell_logs"
+    {
+      "tag": "treemendous:silverbell_logs"
+    }
   ],
   "result": {
     "count": 4,

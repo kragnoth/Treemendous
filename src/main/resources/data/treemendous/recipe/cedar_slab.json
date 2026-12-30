@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_slab",
   "key": {
-    "#": "treemendous:cedar_planks"
+    "#": {
+      "item": "treemendous:cedar_planks"
+    }
   },
   "pattern": [
     "###"

@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:willow_branch",
-    "treemendous:willow_leaves"
+    {
+      "item": "treemendous:willow_branch"
+    },
+    {
+      "item": "treemendous:willow_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:willow_leafy_branch",

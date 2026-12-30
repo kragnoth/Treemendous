@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -48,7 +48,7 @@ final class SwitchTests {
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-14, -1, -14), origin.offset(14, -1, 14))) {
                 level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
-            level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, Identifier.parse(tree)))
+            level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.parse(tree)))
                 .value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), origin);
             for (BlockPos pos : area(origin)) {
                 BlockState state = level.getBlockState(pos);
@@ -176,7 +176,7 @@ final class SwitchTests {
         check(test, hasRecipe(level, "restyle/oak_door_to_spruce") == Config.DOOR_STYLES.get(), "door recipes do not follow the config");
         check(test, hasRecipe(level, "restyle/oak_trapdoor_to_spruce") == Config.TRAPDOOR_STYLES.get(), "trapdoor recipes do not follow the config");
         check(test, hasRecipe(level, "alder_door") && hasRecipe(level, "olive_door"), "the normal alder door lost its recipe");
-        TagKey<net.minecraft.world.item.Item> hidden = TagKey.create(Registries.ITEM, Identifier.parse("c:hidden_from_recipe_viewers"));
+        TagKey<net.minecraft.world.item.Item> hidden = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:hidden_from_recipe_viewers"));
         check(test, new ItemStack(ModBlocks.ALDER.door.get()).is(hidden) == Config.DOOR_STYLES.get(), "alder door hidden from JEI does not follow the config");
         check(test, new ItemStack(ModBlocks.ALDER.trapdoor.get()).is(hidden) == Config.TRAPDOOR_STYLES.get(), "alder trapdoor hidden from JEI does not follow the config");
 
@@ -200,6 +200,6 @@ final class SwitchTests {
     }
 
     private static boolean hasRecipe(final ServerLevel level, final String name) {
-        return level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Treemendous.id(name))).isPresent();
+        return level.getServer().getRecipeManager().byKey(Treemendous.id(name)).isPresent();
     }
 }

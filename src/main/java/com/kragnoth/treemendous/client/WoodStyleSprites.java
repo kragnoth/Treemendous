@@ -17,11 +17,13 @@ import java.util.function.Supplier;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.ARGB;
+import net.minecraft.server.packs.resources.ResourceMetadata;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -34,25 +36,28 @@ import org.slf4j.Logger;
  * @param designs textures to redraw, each with the planks they were drawn in
  * @param woods wood name to its planks texture
  */
-public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woods) implements SpriteSource {
-    public record Design(Identifier planks, List<Identifier> textures) {
+public record WoodStyleSprites(List<Design> designs, Map<String, ResourceLocation> woods) implements SpriteSource {
+    public record Design(ResourceLocation planks, List<ResourceLocation> textures) {
         static final Codec<Design> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Identifier.CODEC.fieldOf("planks").forGetter(Design::planks),
-            Identifier.CODEC.listOf().fieldOf("textures").forGetter(Design::textures)
+            ResourceLocation.CODEC.fieldOf("planks").forGetter(Design::planks),
+            ResourceLocation.CODEC.listOf().fieldOf("textures").forGetter(Design::textures)
         ).apply(i, Design::new));
     }
 
     public static final MapCodec<WoodStyleSprites> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         Design.CODEC.listOf().fieldOf("designs").forGetter(WoodStyleSprites::designs),
-        Codec.unboundedMap(Codec.STRING, Identifier.CODEC).fieldOf("woods").forGetter(WoodStyleSprites::woods)
+        Codec.unboundedMap(Codec.STRING, ResourceLocation.CODEC).fieldOf("woods").forGetter(WoodStyleSprites::woods)
     ).apply(i, WoodStyleSprites::new));
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int RAMP = 8;
 
+    /** Set when the type is registered. */
+    static SpriteSourceType type;
+
     @Override
-    public MapCodec<? extends SpriteSource> codec() {
-        return CODEC;
+    public SpriteSourceType type() {
+        return type;
     }
 
     @Override
@@ -61,7 +66,7 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
         this.woods.forEach((wood, planks) -> palettes.put(wood, Suppliers.memoize(() -> Pixels.load(resources, planks))));
         for (Design design : this.designs) {
             Supplier<Pixels> from = Suppliers.memoize(() -> Pixels.load(resources, design.planks));
-            for (Identifier texture : design.textures) {
+            for (ResourceLocation texture : design.textures) {
                 Supplier<Pixels> image = Suppliers.memoize(() -> Pixels.load(resources, texture));
                 this.woods.forEach((wood, planks) -> {
                     if (planks.equals(design.planks)) {
@@ -69,16 +74,16 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
                     }
                     String path = texture.getPath();
                     int slash = path.indexOf('/');
-                    Identifier id = Identifier.fromNamespaceAndPath("treemendous", path.substring(0, slash) + "/styled/" + wood + path.substring(slash));
+                    ResourceLocation id = ResourceLocation.fromNamespaceAndPath("treemendous", path.substring(0, slash) + "/styled/" + wood + path.substring(slash));
                     output.add(id, new StyledSprite(id, image, from, palettes.get(wood)));
                 });
             }
         }
     }
 
-    private record StyledSprite(Identifier id, Supplier<Pixels> image, Supplier<Pixels> from, Supplier<Pixels> to) implements DiscardableLoader {
+    private record StyledSprite(ResourceLocation id, Supplier<Pixels> image, Supplier<Pixels> from, Supplier<Pixels> to) implements SpriteSupplier {
         @Override
-        public @Nullable SpriteContents get(final SpriteResourceLoader loader) {
+        public @Nullable SpriteContents apply(final SpriteResourceLoader loader) {
             Pixels source = this.image.get();
             Pixels fromPlanks = this.from.get();
             Pixels toPlanks = this.to.get();
@@ -88,16 +93,16 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
             int[] pixels = recolor(source.argb, fromPlanks.argb, toPlanks.argb);
             NativeImage result = new NativeImage(source.width, source.height, false);
             for (int i = 0; i < pixels.length; i++) {
-                result.setPixel(i % source.width, i / source.width, pixels[i]);
+                result.setPixelRGBA(i % source.width, i / source.width, FastColor.ABGR32.fromArgb32(pixels[i]));
             }
-            return new SpriteContents(this.id, new FrameSize(source.width, source.height), result);
+            return new SpriteContents(this.id, new FrameSize(source.width, source.height), result, ResourceMetadata.EMPTY);
         }
     }
 
     /** The first frame of a texture; animated pack textures are used as stills. */
     private record Pixels(int width, int height, int[] argb) {
-        static @Nullable Pixels load(final ResourceManager resources, final Identifier texture) {
-            Identifier file = TEXTURE_ID_CONVERTER.idToFile(texture);
+        static @Nullable Pixels load(final ResourceManager resources, final ResourceLocation texture) {
+            ResourceLocation file = TEXTURE_ID_CONVERTER.idToFile(texture);
             Optional<Resource> resource = resources.getResource(file);
             if (resource.isEmpty()) {
                 LOGGER.warn("Cannot restyle missing texture {}", file);
@@ -108,7 +113,7 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
                 int height = Math.min(image.getHeight(), width);
                 int[] argb = new int[width * height];
                 for (int i = 0; i < argb.length; i++) {
-                    argb[i] = image.getPixel(i % width, i / width);
+                    argb[i] = FastColor.ABGR32.fromArgb32(image.getPixelRGBA(i % width, i / width));
                 }
                 return new Pixels(width, height, argb);
             } catch (IOException e) {
@@ -139,7 +144,7 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
         float[][] ramp = ramp(toPlanks);
         for (int i = 0; i < source.length; i++) {
             if (wood[i]) {
-                out[i] = shade(ramp, (luminance(source[i]) - low) / span, ARGB.alpha(source[i]));
+                out[i] = shade(ramp, (luminance(source[i]) - low) / span, FastColor.ARGB32.alpha(source[i]));
             }
         }
         return out;
@@ -153,9 +158,9 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
         float darkest = 255.0F;
         float lightest = 0.0F;
         for (int c : planks) {
-            r += ARGB.red(c);
-            g += ARGB.green(c);
-            b += ARGB.blue(c);
+            r += FastColor.ARGB32.red(c);
+            g += FastColor.ARGB32.green(c);
+            b += FastColor.ARGB32.blue(c);
             darkest = Math.min(darkest, luminance(c));
             lightest = Math.max(lightest, luminance(c));
         }
@@ -164,12 +169,12 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
         boolean[] wood = new boolean[source.length];
         for (int i = 0; i < source.length; i++) {
             int c = source[i];
-            if (ARGB.alpha(c) < 10) {
+            if (FastColor.ARGB32.alpha(c) < 10) {
                 continue;
             }
             float l = luminance(c);
-            float s = saturation(ARGB.red(c), ARGB.green(c), ARGB.blue(c));
-            float hueGap = Math.abs(Mth.wrapDegrees(hue(ARGB.red(c), ARGB.green(c), ARGB.blue(c)) - woodHue));
+            float s = saturation(FastColor.ARGB32.red(c), FastColor.ARGB32.green(c), FastColor.ARGB32.blue(c));
+            float hueGap = Math.abs(Mth.wrapDegrees(hue(FastColor.ARGB32.red(c), FastColor.ARGB32.green(c), FastColor.ARGB32.blue(c)) - woodHue));
             boolean fitting;
             if (woodSaturation < 0.15F) {
                 fitting = l < 0.62F * darkest; // near-white wood: the fittings are the dark parts
@@ -194,9 +199,9 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
             int start = step * sorted.length / RAMP;
             int end = (step + 1) * sorted.length / RAMP;
             for (int i = start; i < end; i++) {
-                ramp[step][0] += ARGB.red(sorted[i]) / (float) (end - start);
-                ramp[step][1] += ARGB.green(sorted[i]) / (float) (end - start);
-                ramp[step][2] += ARGB.blue(sorted[i]) / (float) (end - start);
+                ramp[step][0] += FastColor.ARGB32.red(sorted[i]) / (float) (end - start);
+                ramp[step][1] += FastColor.ARGB32.green(sorted[i]) / (float) (end - start);
+                ramp[step][2] += FastColor.ARGB32.blue(sorted[i]) / (float) (end - start);
             }
         }
         return ramp;
@@ -217,11 +222,11 @@ public record WoodStyleSprites(List<Design> designs, Map<String, Identifier> woo
             }
             rgb[c] = Mth.clamp((int) v, 0, 255);
         }
-        return ARGB.color(alpha, rgb[0], rgb[1], rgb[2]);
+        return FastColor.ARGB32.color(alpha, rgb[0], rgb[1], rgb[2]);
     }
 
     private static float luminance(final int c) {
-        return 0.299F * ARGB.red(c) + 0.587F * ARGB.green(c) + 0.114F * ARGB.blue(c);
+        return 0.299F * FastColor.ARGB32.red(c) + 0.587F * FastColor.ARGB32.green(c) + 0.114F * FastColor.ARGB32.blue(c);
     }
 
     private static float saturation(final float r, final float g, final float b) {

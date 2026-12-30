@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:ironwood_planks"
+    "#": {
+      "item": "treemendous:ironwood_planks"
+    }
   },
   "pattern": [
     "#  ",

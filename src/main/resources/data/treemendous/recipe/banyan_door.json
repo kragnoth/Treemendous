@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_door",
   "key": {
-    "#": "treemendous:banyan_planks"
+    "#": {
+      "item": "treemendous:banyan_planks"
+    }
   },
   "pattern": [
     "##",

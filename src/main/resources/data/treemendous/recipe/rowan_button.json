@@ -3,7 +3,9 @@
   "category": "redstone",
   "group": "wooden_button",
   "ingredients": [
-    "treemendous:rowan_planks"
+    {
+      "item": "treemendous:rowan_planks"
+    }
   ],
   "result": {
     "id": "treemendous:rowan_button"

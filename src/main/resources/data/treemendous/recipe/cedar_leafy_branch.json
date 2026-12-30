@@ -8,8 +8,12 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    "treemendous:cedar_branch",
-    "treemendous:cedar_leaves"
+    {
+      "item": "treemendous:cedar_branch"
+    },
+    {
+      "item": "treemendous:cedar_leaves"
+    }
   ],
   "result": {
     "id": "treemendous:cedar_leafy_branch",

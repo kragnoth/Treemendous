@@ -3,7 +3,9 @@
   "category": "misc",
   "group": "boat",
   "key": {
-    "#": "treemendous:willow_planks"
+    "#": {
+      "item": "treemendous:willow_planks"
+    }
   },
   "pattern": [
     "# #",

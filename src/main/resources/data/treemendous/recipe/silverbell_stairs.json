@@ -3,7 +3,9 @@
   "category": "building",
   "group": "wooden_stairs",
   "key": {
-    "#": "treemendous:silverbell_planks"
+    "#": {
+      "item": "treemendous:silverbell_planks"
+    }
   },
   "pattern": [
     "#  ",

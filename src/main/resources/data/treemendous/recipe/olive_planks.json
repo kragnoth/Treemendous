@@ -3,7 +3,9 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    "#treemendous:olive_logs"
+    {
+      "tag": "treemendous:olive_logs"
+    }
   ],
   "result": {
     "count": 4,

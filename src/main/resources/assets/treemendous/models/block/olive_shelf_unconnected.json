@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/template_shelf_unconnected",
-  "textures": {
-    "all": "treemendous:block/olive_shelf",
-    "particle": "treemendous:block/stripped_olive_log"
-  }
-}
