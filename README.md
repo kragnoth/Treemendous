@@ -26,6 +26,10 @@ forests, taigas, jungles and swamps, and 0-1% in the pale garden.
 Photos: `./gradlew runTour -Pglamour=all` (or scene names such as `olive,willow`) plants a small grove in a clearing of a
 biome that suits it and photographs it from a few sides. It also works without a GPU, under `xvfb-run` with Mesa's llvmpipe.
 
+Mod page pictures: `TOUR_GLAMOUR=portraits TOUR_SIZE=3840x2160 tools/tour.sh` photographs every species in a biome that suits it, sunsets,
+wild forests and the wood and door designs on the hidden display, from several sides to choose from. `TOUR_GLAMOUR=portraits:olive,willow`
+takes only some, and `TOUR_PACK=<zip in run/resourcepacks>` puts a resource pack on. Shrink the results to 1920x1080 for smooth leaves.
+
 ## How it fits together
 | Part | Where |
 |---|---|

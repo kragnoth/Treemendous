@@ -135,6 +135,9 @@ public final class TourDriver {
             mc.options.renderDistance().set(12);
             if (System.getProperty("treemendous.glamour", "").isEmpty()) {
                 this.plan();
+            } else if (System.getProperty("treemendous.glamour").startsWith("portraits")) {
+                mc.options.renderDistance().set(14);
+                this.portraits(System.getProperty("treemendous.glamour").replaceFirst("^portraits:?", ""));
             } else {
                 mc.options.renderDistance().set(10);
                 mc.options.fov().set(55);
@@ -164,6 +167,15 @@ public final class TourDriver {
 
     private static MinecraftServer server() {
         return Minecraft.getInstance().getSingleplayerServer();
+    }
+
+    /** The commands, one right after the other. */
+    private static Step command(final String... commands) {
+        return () -> {
+            MinecraftServer server = server();
+            server.execute(() -> List.of(commands).forEach(c -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c)));
+            return true;
+        };
     }
 
     private static Step command(final String command) {
@@ -410,6 +422,340 @@ public final class TourDriver {
             }
         }
         return best;
+    }
+
+    // ---- portraits for the mod page: one species a picture, framed to its real size
+
+    /**
+     * @param water stand at a shore; @param from where to start looking for the biome; @param trees the first is the sitter,
+     *     the others stand behind it; @param views compass bearings of the camera, seen from the tree (0 = south, 90 = east)
+     */
+    private record Portrait(String name, ResourceKey<Biome> biome, BlockPos from, boolean water, int time, List<String> trees, int[] views) {}
+
+    private static Portrait portrait(final String name, final ResourceKey<Biome> biome, final int fromX, final int fromZ, final boolean water, final int time, final String... trees) {
+        return new Portrait(name, biome, new BlockPos(fromX, 0, fromZ), water, time, List.of(trees), new int[] {25, -25, 205});
+    }
+
+    private static final List<Portrait> PORTRAITS = List.of(
+        portrait("alder", Biomes.SWAMP, 0, 0, true, 3000, "alder", "alder", "alder"),
+        portrait("ash", Biomes.FOREST, 0, 0, false, 3000, "ash", "ash", "ash"),
+        portrait("aspen", Biomes.TAIGA, 0, 0, false, 3000, "aspen", "aspen", "aspen", "aspen"),
+        portrait("banyan", Biomes.SPARSE_JUNGLE, 0, 0, false, 3000, "banyan", "banyan"),
+        portrait("blackthorn", Biomes.FOREST, 2500, 0, false, 3000, "blackthorn", "blackthorn", "blackthorn"),
+        portrait("cedar", Biomes.BIRCH_FOREST, -2500, 0, false, 3000, "cedar", "cedar", "cedar"),
+        portrait("ebony", Biomes.SAVANNA, 0, 0, false, 3000, "ebony", "ebony", "ebony"),
+        portrait("elder", Biomes.FLOWER_FOREST, 0, 0, false, 3000, "elder", "elder", "elder"),
+        portrait("hazel", Biomes.BIRCH_FOREST, 0, 0, false, 3000, "hazel", "hazel", "hazel"),
+        portrait("hemlock", Biomes.SNOWY_TAIGA, 3500, 2500, false, 3000, "hemlock", "hemlock", "hemlock"),
+        portrait("hemlock_taiga", Biomes.TAIGA, -2500, 0, false, 3000, "hemlock", "hemlock", "hemlock"),
+        portrait("ironwood", Biomes.FOREST, -2500, 0, false, 3000, "ironwood", "ironwood", "ironwood"),
+        portrait("olive", Biomes.SAVANNA_PLATEAU, 0, 0, false, 3000, "olive", "olive", "olive", "olive"),
+        portrait("poplar", Biomes.FOREST, 0, 2500, false, 3000, "poplar", "poplar", "poplar", "poplar"),
+        portrait("rowan", Biomes.TAIGA, 2500, 0, false, 3000, "rowan", "rowan", "rowan"),
+        portrait("silverbell", Biomes.FLOWER_FOREST, 2500, 0, false, 3000, "silverbell", "silverbell", "silverbell"),
+        portrait("willow", Biomes.SWAMP, 2500, 0, true, 3000, "willow", "willow", "willow"),
+        portrait("yew", Biomes.OLD_GROWTH_SPRUCE_TAIGA, 0, 0, false, 3000, "yew", "yew", "yew"),
+        // camera in the east, looking into the evening sun
+        new Portrait("sunset_poplars", Biomes.FOREST, new BlockPos(0, 0, 2500), false, 12300, List.of("poplar", "poplar", "poplar", "poplar", "poplar"), new int[] {80, 100}),
+        new Portrait("sunset_olives", Biomes.SAVANNA_PLATEAU, BlockPos.ZERO, false, 12300, List.of("olive", "ebony", "olive", "olive"), new int[] {80, 100}),
+        new Portrait("sunset_willows", Biomes.SWAMP, new BlockPos(2500, 0, 0), true, 12300, List.of("willow", "alder", "willow", "willow"), new int[] {80, 100}),
+        new Portrait("sunrise_aspens", Biomes.TAIGA, BlockPos.ZERO, false, 23450, List.of("aspen", "aspen", "aspen", "aspen", "aspen"), new int[] {-80, -100}),
+        new Portrait("vanilla_oak", Biomes.FOREST, BlockPos.ZERO, false, 3000, List.of("minecraft:fancy_oak", "minecraft:oak", "minecraft:fancy_oak"), new int[] {25, -25, 205}),
+        new Portrait("vanilla_cherry", Biomes.CHERRY_GROVE, BlockPos.ZERO, false, 3000, List.of("minecraft:cherry", "minecraft:cherry", "minecraft:cherry"), new int[] {25, -25, 205}));
+
+    /** Forests as they generate, nothing planted: the camera looks for the spot with the most of our trees. */
+    private static final Map<String, ResourceKey<Biome>> WILD = new TreeMap<>(Map.of(
+        "wild_forest", Biomes.FOREST, "wild_birch", Biomes.OLD_GROWTH_BIRCH_FOREST, "wild_taiga", Biomes.OLD_GROWTH_PINE_TAIGA, "wild_grove", Biomes.GROVE,
+        "wild_jungle", Biomes.JUNGLE, "wild_savanna", Biomes.SAVANNA_PLATEAU, "wild_swamp", Biomes.SWAMP, "wild_dark", Biomes.DARK_FOREST));
+
+    private void portraits(final String wanted) {
+        Minecraft.getInstance().options.fov().set(45);
+        Minecraft.getInstance().options.gamma().set(0.7);
+        this.steps.add(command("gamemode spectator @p"));
+        this.steps.add(command("weather clear 1000000"));
+        this.steps.add(command("gamerule minecraft:advance_time false"));
+        String pack = System.getProperty("treemendous.tourPack", "");
+        if (!pack.isEmpty()) {
+            this.steps.add(withPack("file/" + pack));
+        }
+        java.util.function.Predicate<String> wants = n -> wanted.isEmpty() || List.of(wanted.split(",")).contains(n);
+        for (Map.Entry<String, ResourceKey<Biome>> wild : WILD.entrySet()) {
+            if (wants.test(wild.getKey())) {
+                this.steps.add(command("time set 3000"));
+                this.steps.add(this.onServer(() -> locate(wild.getValue(), BlockPos.ZERO), near -> near == null ? List.of() : List.of(
+                    teleport(near.getX() + 0.5, 180, near.getZ() + 0.5, 90, 40),
+                    this.waitForChunks(near.getX() - 128, near.getZ() - 128, near.getX() + 128, near.getZ() + 128),
+                    this.onServer(() -> thickest(near), at -> this.wild(wild.getKey(), at)))));
+            }
+        }
+        for (Portrait p : PORTRAITS) {
+            if (wants.test(p.name)) {
+                this.steps.add(this.onServer(() -> locate(p.biome, p.from), near -> near == null ? List.of() : List.of(
+                    command("time set " + p.time),
+                    teleport(near.getX() + 0.5, 180, near.getZ() + 0.5, 90, 40),
+                    this.waitForChunks(near.getX() - 128, near.getZ() - 128, near.getX() + 128, near.getZ() + 128),
+                    this.onServer(() -> p.water ? shore(p.biome, near) : clearing(p.biome, near), at -> this.sit(p, at)))));
+            }
+        }
+        if (wants.test("doors")) {
+            this.steps.add(this.onServer(() -> locate(Biomes.PLAINS, BlockPos.ZERO), near -> List.of(
+                command("time set 3000"),
+                teleport(near.getX() + 0.5, 180, near.getZ() + 0.5, 90, 40),
+                this.waitForChunks(near.getX() - 112, near.getZ() - 112, near.getX() + 112, near.getZ() + 112),
+                this.onServer(() -> clearing(Biomes.PLAINS, near), this::showroom))));
+        }
+        this.steps.add(() -> {
+            LOGGER.info("[tour] done");
+            Minecraft.getInstance().stop();
+            return true;
+        });
+    }
+
+    /** Turns a resource pack from run/resourcepacks on for this run only, also one made for another version. */
+    private static Step withPack(final String id) {
+        CompletableFuture<?>[] reload = {null};
+        return () -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (reload[0] == null) {
+                var packs = mc.getResourcePackRepository();
+                packs.reload();
+                List<String> on = new ArrayList<>(packs.getSelectedIds());
+                if (!packs.getAvailableIds().contains(id)) {
+                    throw new IllegalStateException("no resource pack " + id + ", only " + packs.getAvailableIds());
+                }
+                on.add(id);
+                packs.setSelected(on);
+                LOGGER.info("[tour] resource packs {}", packs.getSelectedIds());
+                reload[0] = mc.reloadResourcePacks();
+            }
+            return reload[0].isDone();
+        };
+    }
+
+    /** Grass beside open water, with few trees in the way. */
+    private static BlockPos shore(final ResourceKey<Biome> biome, final BlockPos near) {
+        ServerLevel level = server().overworld();
+        BlockPos best = near;
+        double bestCost = Double.MAX_VALUE;
+        for (int x = near.getX() - 100; x <= near.getX() + 100; x += 3) {
+            for (int z = near.getZ() - 100; z <= near.getZ() + 100; z += 3) {
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (!level.getBiome(new BlockPos(x, y, z)).is(biome) || !level.getBlockState(new BlockPos(x, y - 1, z)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
+                    continue;
+                }
+                int water = 0;
+                int total = 0;
+                double cost = 0;
+                for (int dx = -20; dx <= 20; dx += 2) {
+                    for (int dz = -20; dz <= 20; dz += 2) {
+                        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x + dx, z + dz);
+                        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz);
+                        total++;
+                        cost += Math.min(6, Math.abs(ground - y)) + (top != ground ? 3 : 0);
+                        water += level.getFluidState(new BlockPos(x + dx, ground - 1, z + dz)).isEmpty() ? 0 : 1;
+                    }
+                }
+                cost += Math.abs(water - total * 0.55) * 6;
+                if (cost < bestCost) {
+                    bestCost = cost;
+                    best = new BlockPos(x, y, z);
+                }
+            }
+        }
+        LOGGER.info("[tour] shore at {} cost {}", best.toShortString(), bestCost);
+        return best;
+    }
+
+    /** Reach of a planted tree: height above its foot and half width. */
+    private static double[] measure(final BlockPos foot) {
+        ServerLevel level = server().overworld();
+        int high = 3;
+        int wide = 2;
+        for (BlockPos p : BlockPos.betweenClosed(foot.offset(-9, 1, -9), foot.offset(9, 30, 9))) {
+            BlockState state = level.getBlockState(p);
+            if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                high = Math.max(high, p.getY() - foot.getY() + 1);
+                wide = Math.max(wide, Math.max(Math.abs(p.getX() - foot.getX()), Math.abs(p.getZ() - foot.getZ())) + 1);
+            }
+        }
+        return new double[] {high, wide};
+    }
+
+    private static Step place(final String tree, final int x, final int y, final int z) {
+        // a layer of snow stops a tree; wild ones grow before the snow falls
+        return command(String.format(Locale.ROOT, "execute positioned %2$d %3$d %4$d run fill ~-2 ~ ~-2 ~2 ~1 ~2 air replace snow", tree, x, y, z), String.format(Locale.ROOT, "place feature %s %d %d %d", tree.contains(":") ? tree : Treemendous.MOD_ID + ":" + tree, x, y, z));
+    }
+
+    /** Trees pick a random height and do not grow where that does not fit, so try a few times. */
+    private List<Step> plant(final String tree, final BlockPos at) {
+        List<Step> out = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            out.add(this.onServer(() -> server().overworld().getBlockState(at).is(BlockTags.LOGS),
+                grown -> grown ? List.of() : List.of(place(tree, at.getX(), at.getY(), at.getZ()), waitTicks(2))));
+        }
+        return out;
+    }
+
+    private List<Step> sit(final Portrait p, final BlockPos at) {
+        ServerLevel level = server().overworld();
+        List<Step> out = new ArrayList<>();
+        out.add(this.onServer(() -> clearWildTrees(at), n -> List.of()));
+        out.add(this.onServer(() -> level.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ()), y -> plant(p.trees.getFirst(), new BlockPos(at.getX(), y, at.getZ()))));
+        out.add(waitTicks(20));
+        out.add(this.onServer(() -> measure(at), size -> {
+            List<Step> more = new ArrayList<>();
+            double[] angles = {180 - 38, 180 + 35, 180 + 4, 180 + 58}; // behind the sitter, to both sides
+            double view = Math.toRadians(p.views[0]);
+            for (int i = 1; i < p.trees.size(); i++) {
+                double a = view + Math.toRadians(angles[i - 1]);
+                double far = size[1] * 2 + 5 + i * 3;
+                int x = at.getX() + (int) Math.round(far * Math.sin(a));
+                int z = at.getZ() + (int) Math.round(far * Math.cos(a));
+                String tree = p.trees.get(i);
+                more.add(this.onServer(() -> level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), y ->
+                    level.getFluidState(new BlockPos(x, y + 2, z)).isEmpty() ? List.of(place(tree, x, y, z)) : List.of()));
+            }
+            more.add(waitTicks(40));
+            for (int bearing : p.views) {
+                double distance = Math.max(size[0] * 1.25, size[1] * 2.1) + size[1] * 0.5 + 1;
+                more.add(this.onServer(() -> eye(at, bearing, distance, 2.2, size[0] * 0.5), c -> this.look(p.name + "_" + bearing, at, c)));
+            }
+            // from under the crown, close by
+            more.add(this.onServer(() -> eye(at, p.views[0], size[1] + 1.5, 1.5, size[0] * 0.62), c -> this.look(p.name + "_close", at, c)));
+            return more;
+        }));
+        return out;
+    }
+
+    private List<Step> look(final String name, final BlockPos at, final double[] c) {
+        return List.of(
+            this.onServer(() -> trimGrass(BlockPos.containing(c[0], c[1], c[2])), n -> List.of()),
+            teleport(c[0], c[1], c[2], (float) c[3], (float) c[4]), waitClient(at, 128), waitRendered(60, 1200), this.shot(name));
+    }
+
+    /** Camera position and angles; it moves sideways a little if something stands in front of it. */
+    private static double[] eye(final BlockPos at, final double bearing, final double distance, final double up, final double target) {
+        ServerLevel level = server().overworld();
+        double[] best = null;
+        double bestCost = Double.MAX_VALUE;
+        for (int swing = -20; swing <= 20; swing += 4) {
+            double a = Math.toRadians(bearing + swing);
+            double x = at.getX() + 0.5 + distance * Math.sin(a);
+            double z = at.getZ() + 0.5 + distance * Math.cos(a);
+            double y = Math.max(at.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z))) + up;
+            double dx = at.getX() + 0.5 - x;
+            double dy = at.getY() + target - y;
+            double dz = at.getZ() + 0.5 - z;
+            double cost = Math.abs(swing) * 0.05;
+            for (int side = -4; side <= 4; side++) {
+                for (int rise = 0; rise <= 2; rise++) {
+                    for (double t = 0; t < 0.6; t += 0.03) {
+                        double s = side * 0.12 * t;
+                        BlockPos p = BlockPos.containing(x + dx * t - dz * s, y + dy * t + rise * target * 0.45 * t, z + dz * t + dx * s);
+                        cost += level.getBlockState(p).isAir() ? 0 : t < 0.2 ? 5 : 1;
+                    }
+                }
+            }
+            if (cost < bestCost) {
+                bestCost = cost;
+                best = new double[] {x, y - 1.62, z, Math.toDegrees(Math.atan2(-dx, dz)), -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)))};
+            }
+        }
+        return best;
+    }
+
+    /** The place near here with the most of our logs and branches. */
+    private static BlockPos thickest(final BlockPos near) {
+        ServerLevel level = server().overworld();
+        Map<Long, Set<String>> kinds = new java.util.HashMap<>();
+        Map<Long, Integer> count = new java.util.HashMap<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = near.getX() - 100; x < near.getX() + 100; x++) {
+            for (int z = near.getZ() - 100; z < near.getZ() + 100; z++) {
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                for (int y = top; y > top - 16; y--) {
+                    BlockState state = level.getBlockState(p.set(x, y, z));
+                    if (state.is(BlockTags.LEAVES) && state.getBlock().builtInRegistryHolder().key().identifier().getNamespace().equals(Treemendous.MOD_ID)) {
+                        long cell = net.minecraft.world.level.ChunkPos.pack(Math.floorDiv(x, 20), Math.floorDiv(z, 20));
+                        count.merge(cell, 1, Integer::sum);
+                        kinds.computeIfAbsent(cell, c -> new HashSet<>()).add(state.getBlock().toString());
+                        break;
+                    }
+                }
+            }
+        }
+        long best = count.keySet().stream().max(Comparator.comparingInt(c -> count.get(c) + 25 * kinds.get(c).size())).orElse(0L);
+        int x = net.minecraft.world.level.ChunkPos.getX(best) * 20 + 10;
+        int z = net.minecraft.world.level.ChunkPos.getZ(best) * 20 + 10;
+        LOGGER.info("[tour] thickest {} {}: {} {}", x, z, count.get(best), kinds.get(best));
+        return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
+    }
+
+    private List<Step> wild(final String name, final BlockPos at) {
+        List<Step> out = new ArrayList<>();
+        ServerLevel level = server().overworld();
+        for (int bearing : new int[] {20, 160, 200, 340}) {
+            double a = Math.toRadians(bearing);
+            double x = at.getX() + 44 * Math.sin(a);
+            double z = at.getZ() + 44 * Math.cos(a);
+            out.add(this.onServer(() -> Math.max(at.getY() + 14, level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) x, (int) z) + 8), y -> {
+                double pitch = Math.toDegrees(Math.atan2(y - at.getY() + 5, 44));
+                return List.of(teleport(x, y, z, (float) (180 - bearing), (float) pitch), waitClient(at, 144), waitRendered(60, 1200), this.shot(name + "_" + bearing));
+            }));
+        }
+        return out;
+    }
+
+    /** A wall with every one of our woods, and one with the door designs. */
+    private List<Step> showroom(final BlockPos at) {
+        List<Step> out = new ArrayList<>();
+        out.add(this.onServer(() -> clearWildTrees(at), n -> List.of()));
+        int y = at.getY() - 1;
+        int n = WoodSet.ALL.size();
+        int x0 = at.getX() - n;
+        int z = at.getZ() - 6;
+        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", x0 - 6, y + 1, z - 3, x0 + 2 * n + 5, y + 20, z + 28)));
+        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d grass_block", x0 - 6, y, z - 3, x0 + 2 * n + 5, y, z + 28)));
+        for (int i = 0; i < n; i++) {
+            String w = Treemendous.MOD_ID + ":" + WoodSet.ALL.get(i).name;
+            int row = i / 9;
+            int x = at.getX() - 9 + 2 * (i % 9) + row;
+            int y1 = y + 8 * row;
+            int z1 = z - row;
+            out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s_planks", x, y1 + (row == 0 ? 1 : 0), z1, x, y1 + 5, z1, w)));
+            out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s_log[axis=y]", x + 1, y1 + (row == 0 ? 1 : 0), z1, x + 1, y1 + 5, z1, w)));
+            out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s_leaves[persistent=true]", x, y1 + 6, z1, x + 1, y1 + 7, z1, w)));
+            out.add(command(String.format(Locale.ROOT, "setblock %d %d %d %s_door[half=lower,facing=south]", x, y1 + 1, z1 + 1, w)));
+            out.add(command(String.format(Locale.ROOT, "setblock %d %d %d %s_door[half=upper,facing=south]", x, y1 + 2, z1 + 1, w)));
+        }
+        out.add(waitTicks(30));
+        out.add(teleport(at.getX(), y + 6, z + 20, 180, 0));
+        out.add(waitClient(at, 128));
+        out.add(waitRendered(60, 1200));
+        out.add(this.shot("woods_wall"));
+        // twelve designs across, six woods down
+        List<String> designs = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped");
+        List<String> woods = List.of("cedar", "olive", "ebony", "silverbell");
+        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", x0 - 6, y + 1, z - 3, x0 + 2 * n + 5, y + 20, z + 28)));
+        for (int row = 0; row < woods.size(); row++) {
+            String w = Treemendous.MOD_ID + ":" + woods.get(row);
+            int base = y + 1 + row * 3;
+            int back = z - row;
+            out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d smooth_quartz", at.getX() - 7, y + 1, back - 1, at.getX() + 6, base + 2, back - 1)));
+            out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s_planks", at.getX() - 7, base - 1, back, at.getX() + 6, base - 1, back, w)));
+            for (int d = 0; d < designs.size(); d++) {
+                String door = designs.get(d).equals("oak") ? w + "_door" : w + "_" + designs.get(d) + "_style_door";
+                int x = at.getX() - 6 + d;
+                out.add(command(String.format(Locale.ROOT, "setblock %d %d %d %s[half=lower,facing=south]", x, base, back, door)));
+                out.add(command(String.format(Locale.ROOT, "setblock %d %d %d %s[half=upper,facing=south]", x, base + 1, back, door)));
+            }
+        }
+        out.add(waitTicks(30));
+        out.add(teleport(at.getX() + 0.0, y + 5.2, z + 14.5, 180, 0));
+        out.add(waitClient(at, 128));
+        out.add(waitRendered(60, 1200));
+        out.add(this.shot("door_designs"));
+        return out;
     }
 
     // ---- 1. every tree on a sky platform
