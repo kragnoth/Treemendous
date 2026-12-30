@@ -1,15 +1,14 @@
 # Treemendous
 
-NeoForge mod for Minecraft 26.1.2 by Kragnoth. 17 new woods, trees placed by climate instead of by biome list, and
+NeoForge mod for Minecraft 1.21.1 by Kragnoth (this branch; `main` is for 26.1.2). 17 new woods, trees placed by climate instead of by biome list, and
 thin branches, leafy branches and twigs for every tree: ours, vanilla's and other mods'.
 
-Build: JDK 25, `./gradlew build` (or `./gradlew runClient`). Dev runs also load JEI, JourneyMap and Profet's Timber
+Build: JDK 21, `./gradlew build` (or `./gradlew runClient`). Dev runs also load JEI, JourneyMap and Profet's Timber
 for playtesting; they are `runtimeOnly` and never dependencies of the mod.
 
 Tests: `./gradlew runGameTestServer` grows every vanilla tree and every one of ours from 6 seeds each and fails on branch
 loops, one-sided joins, anything that would pop off, or limbs that do not start to decay after felling. It logs twigs per 100 leaves
-for review. Willow, alder and swamp oak are also grown in two blocks of water, and creaking hearts must keep their
-logs. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
+for review. Willow, alder and swamp oak are also grown in two blocks of water. In a dev client, `/test runall` runs the same tests. The tests live in `src/gametest` and never ship.
 
 Other mods' trees: `./gradlew runGameTestServer -Pcompat` adds Biomes O' Plenty (from Modrinth) and every jar in the
 git-ignored `compat-mods` folder, and grows each of their trees the same way. It also checks the drops, tags, recipes and
@@ -29,6 +28,14 @@ biome that suits it and photographs it from a few sides. It also works without a
 Mod page pictures: `TOUR_GLAMOUR=portraits TOUR_SIZE=3840x2160 tools/tour.sh` photographs every species in a biome that suits it, sunsets,
 wild forests and the wood and door designs on the hidden display, from several sides to choose from. `TOUR_GLAMOUR=portraits:olive,willow`
 takes only some, and `TOUR_PACK=<zip in run/resourcepacks>` puts a resource pack on. Shrink the results to 1920x1080 for smooth leaves.
+
+## What differs from the 26.1.2 version
+1.21.1 has no shelves and no pale oak, so our shelves and the pale oak branches and door designs are left out. With
+Vanilla Backport installed, its pale oak and poplar get branches and twigs like any other mod's trees; nothing of ours is
+registered under `minecraft:`. Its creaking hearts keep their logs. To test it, put its jar and Platform's in `compat-mods`.
+
+`python3 tools/to_1_21_1.py` turns `main`'s `src/main/resources` into the 1.21.1 formats (recipes, item models, atlases,
+trees). Run it after merging `main` into this branch; running it twice changes nothing.
 
 ## License
 MIT, see [LICENSE](LICENSE). It covers this mod's code and its own art. The vanilla patterns behind the recoloured textures
@@ -122,8 +129,8 @@ on the ground would hold the crown up once the trunk is cut.
 **Roots.** Roots slope from the foot of willow and alder trunks into the ground or the bed of the water they stand in
 (`block/RootBlock`). They have no item, drop a log, and fall with the trunk.
 
-**Art.** The barks, leaves, fruit, catkins, cones and bells are drawn for this mod. Planks, saplings, doors, trapdoors, signs, boats and
-shelves are vanilla's patterns recoloured by `tools/art/gen_woods.py`, except the ash and yew planks. Homespun (its author asks that the assets not be reused) and Rustic (no
+**Art.** The barks, leaves, fruit, catkins, cones and bells are drawn for this mod. Planks, saplings, doors, trapdoors, signs and boats
+are vanilla's patterns recoloured by `tools/art/gen_woods.py`, except the ash and yew planks. Homespun (its author asks that the assets not be reused) and Rustic (no
 licence in its repo) were looked at while choosing woods; nothing of theirs is in here.
 
 **Random faces.** Every bark and all leaves of ours come in three textures (`<wood>_log_b.png`, `<wood>_leaves_c.png`; aspen's are
@@ -149,7 +156,8 @@ JEI and our creative tab show one entry per design (the vanilla original). Holdi
 item tag page (`#treemendous:door_designs/<design>`) lists them clickably. See docs/PLAN.md for what comes next.
 
 ## Regenerating assets and data
-`tools/` holds the generators; all need an extracted 26.1.2 client jar as `<vanilla>` (never commit it). Work in a scratch folder:
+`tools/` holds the generators; all need an extracted 26.1.2 client jar as `<vanilla>` (never commit it), so run them on
+`main`, merge, and convert with `tools/to_1_21_1.py`. Work in a scratch folder:
 
     python3 tools/art/draw_logs.py --out logs
     python3 tools/art/draw_leaves.py --out leaves

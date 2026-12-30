@@ -1,6 +1,7 @@
 package com.kragnoth.treemendous.gametest;
 
 import com.kragnoth.treemendous.Treemendous;
+import com.kragnoth.treemendous.registry.BranchSet;
 import com.kragnoth.treemendous.registry.WoodSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
@@ -25,6 +26,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
@@ -756,7 +758,43 @@ public final class TourDriver {
         out.add(waitClient(at, 128));
         out.add(waitRendered(60, 1200));
         out.add(this.shot("door_designs"));
+        out.addAll(this.boatsAndItems(at, x0, y, z));
         return out;
+    }
+
+    /** Every wood's boat, signs and items as inventories show them, then the same items of vanilla's and other mods' trees. */
+    private List<Step> boatsAndItems(final BlockPos at, final int x0, final int y, final int z) {
+        List<Step> out = new ArrayList<>();
+        int n = WoodSet.ALL.size();
+        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", x0 - 6, y + 1, z - 3, x0 + 2 * n + 5, y + 20, z + 28)));
+        out.add(command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d smooth_quartz", x0 - 6, y + 1, z - 3, x0 + 2 * n + 5, y + 12, z - 3)));
+        for (int i = 0; i < n; i++) {
+            String w = Treemendous.MOD_ID + ":" + WoodSet.ALL.get(i).name;
+            int x = x0 + 2 * i;
+            out.add(command(String.format(Locale.ROOT, "summon %s %d.5 %d %d {Type:\"%s\",Rotation:[20f,0f]}", i % 2 == 0 ? "boat" : "chest_boat", x, y + 1, z + 4 - 2 * (i % 2), w)));
+            out.add(command(String.format(Locale.ROOT, "setblock %d %d %d %s_wall_sign[facing=south]", x, y + 3, z - 2, w)));
+            out.add(command(String.format(Locale.ROOT, "setblock %d %d %d %s_wall_hanging_sign[facing=south]", x, y + 4, z - 2, w)));
+            List<String> kinds = List.of("_boat", "_chest_boat", "_leafy_branch", "_twigs", "_sapling", "_door");
+            for (int k = 0; k < kinds.size(); k++) {
+                out.add(item(w + kinds.get(k), x + 0.5, y + 5.8 + 1.1 * k, z - 1.5));
+            }
+        }
+        List<BranchSet> others = new ArrayList<>(BranchSet.ALL.stream().filter(set -> set.origin != BranchSet.Origin.OURS).toList());
+        others.addAll(BranchSet.MODDED);
+        for (int i = 0; i < Math.min(others.size(), n); i++) {
+            out.add(item(BuiltInRegistries.BLOCK.getKey(others.get(i).leafyBranch.get()).toString(), x0 + 2 * i + 0.1, y + 12.6, z - 1.5));
+            out.add(item(BuiltInRegistries.BLOCK.getKey(others.get(i).twigs.get()).toString(), x0 + 2 * i + 1.1, y + 12.6, z - 1.5));
+        }
+        out.add(waitTicks(30));
+        out.add(teleport(at.getX(), y + 5.5, z + 20, 180, 0));
+        out.add(waitClient(at, 128));
+        out.add(waitRendered(60, 1200));
+        out.add(this.shot("boats_and_items"));
+        return out;
+    }
+
+    private static Step item(final String id, final double x, final double y, final double z) {
+        return command(String.format(Locale.ROOT, "summon item_display %.2f %.2f %.2f {item:{id:\"%s\",count:1},item_display:\"gui\",brightness:{sky:15,block:15}}", x, y, z, id));
     }
 
     // ---- 1. every tree on a sky platform
